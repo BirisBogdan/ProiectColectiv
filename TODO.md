@@ -47,7 +47,7 @@
 | TODO-29 | `[ ]`    | Backend | Importul automat pe GitHub Actions | _(liber)_      |
 | TODO-30 | `[~]`    | Backend | `room_status` în SQL: săptămâni pare/impare și perioada de cursuri | Buruian Bogdan |
 | TODO-31 | `[ ]`    | Backend | Aplicația citește sălile și orarul din Supabase | _(liber)_      |
-| TODO-32 | `[ ]`    | Backend | Adaptorul FSEGA și sălile FSEGA | _(liber)_      |
+| TODO-32 | `[POSTPONED]`    | Backend | Adaptorul FSEGA și sălile FSEGA | _(liber)_      |
 | TODO-33 | `[~]`    | Backend | Tabelul `room_checkins`: check-in-uri care rămân după restart | Buruian Bogdan |
 | TODO-34 | `[ ]`    | Backend | Check-in-ul trece pe baza de date | _(liber)_      |
 | TODO-35 | `[ ]`    | Frontend | Check-in-uri live pentru toată lumea | _(liber)_      |
@@ -1103,7 +1103,7 @@ TODO-30 pe `main` și un proiect Supabase la care să se conecteze aplicația (l
 - [ ] `curl localhost:3000/api/rooms` are aceeași formă ca înainte (comparația în PR).
 - [ ] Lint, typecheck, teste verzi. PR revizuit de un coleg din cealaltă jumătate.
 
-### TODO-32 `[ ]` Adaptorul FSEGA și sălile FSEGA
+### TODO-32 `[POSTPONED]` Adaptorul FSEGA și sălile FSEGA
 
 **Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be19-fsega-adapter` · **Backlog:** #28
 
