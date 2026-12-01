@@ -1,6 +1,7 @@
 """A fake FMI site on 127.0.0.1, so the download code runs for real but pytest never needs the
 internet (TODO-26). The pages are the fixtures saved from the real site."""
 
+import json
 import threading
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,6 +35,7 @@ class FakeSite:
     base: str  # http://127.0.0.1:<port>/files/orar/2026-1/
     pages: dict[str, Page | list[Page]] = field(default_factory=dict)  # path -> page, or one page per request
     requests: list[tuple[str, str]] = field(default_factory=list)  # (path, User-Agent)
+    posts: list[dict] = field(default_factory=list)  # {"path", "headers", "body"} of every POST
 
     def add(self, path: str, page: Page | list[Page]) -> None:
         self.pages["/files/orar/2026-1/" + path] = page
@@ -70,6 +72,20 @@ def site(monkeypatch):
             path = unquote(urlsplit(self.path).path)
             fake.requests.append((path, self.headers.get("User-Agent", "")))
             page = fake.pages.get(path, Page(b"<h1>Not Found</h1>", status=404))
+            if isinstance(page, list):
+                page = page.pop(0) if len(page) > 1 else page[0]
+            self.send_response(page.status)
+            self.send_header("Content-Type", page.content_type)
+            self.send_header("Content-Length", str(len(page.body)))
+            self.end_headers()
+            self.wfile.write(page.body)
+
+        def do_POST(self):  # the name is fixed by http.server
+            fake: FakeSite = state["site"]
+            path = unquote(urlsplit(self.path).path)
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            fake.posts.append({"path": path, "headers": {k.lower(): v for k, v in self.headers.items()}, "body": json.loads(body or b"null")})
+            page = fake.pages.get(path, Page(b'{"message": "not found"}', status=404))
             if isinstance(page, list):
                 page = page.pop(0) if len(page) > 1 else page[0]
             self.send_response(page.status)

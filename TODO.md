@@ -43,7 +43,7 @@
 | TODO-25 | `[DONE]` | Frontend | Restul textelor pe `lib/i18n` | Raul           |
 | TODO-26 | `[DONE]`    | Backend | Importerul FMI descarcă singur orarul | Diana     |
 | TODO-27 | `[ ]`    | Backend | Importerul scrie orarul în Supabase, cu loturi și verificări | _(liber)_      |
-| TODO-28 | `[ ]`    | Backend | Catalogul real al sălilor FMI | _(liber)_      |
+| TODO-28 | `[DONE]`    | Backend | Catalogul real al sălilor FMI | Diana      |
 | TODO-29 | `[ ]`    | Backend | Importul automat pe GitHub Actions | _(liber)_      |
 | TODO-30 | `[~]`    | Backend | `room_status` în SQL: săptămâni pare/impare și perioada de cursuri | Buruian Bogdan |
 | TODO-31 | `[ ]`    | Backend | Aplicația citește sălile și orarul din Supabase | _(liber)_      |
@@ -1009,9 +1009,9 @@ TODO-28 pe `main` înainte de PR, pentru că verificarea „fiecare cod de sală
 - [ ] Un import cu un cod de sală inventat e respins și orarul rămâne cel vechi (dovada în PR).
 - [ ] `pytest` și `supabase test db` trec. PR revizuit de un coleg din cealaltă jumătate.
 
-### TODO-28 `[ ]` Catalogul real al sălilor FMI
+### TODO-28 `[DONE]` Catalogul real al sălilor FMI
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be15-fmi-catalog` · **Backlog:** #16
+**Asignat:** Diana · **Branch:** `feat/srf-be15-fmi-catalog` · **Backlog:** #16
 
 #### De ce
 Orarul spune doar codul sălii. Capacitatea, prizele, proiectorul, clădirea și etajul nu apar nicăieri, iar filtrele depind de ele. Cele 9 săli de acum sunt demo.

@@ -76,6 +76,44 @@ structura paginilor `sali/index.html` și `sali/legenda.html`. Au intenționat d
 **Nu deschide și nu salva fixture-urile `.html` în editor:** sunt în `ISO-8859-2`, iar `.editorconfig` (`charset = utf-8`)
 le-ar recodifica și ar strica diacriticele.
 
+## Catalogul sălilor (TODO-28)
+
+Orarul dă doar codul sălii. Restul stă în `catalog/`, în UTF-8:
+
+- `faculties.csv`: `id,name`. Doar `FMI`: importăm doar orarul FMI, nu și pe cel al facultății FSEGA (TODO-32 nu se face).
+- `fmi-buildings.csv`: `id,name,faculty,address`. Doar **FSEGA** (`fsega`) și **Universitatea Dimitrie Cantemir**
+  (`dimitrie-cantemir`). `faculty` e facultatea al cărei orar îl folosim pentru clădire, nu proprietarul (de aceea ambele au `FMI`).
+- `fmi-rooms.csv`: `code,building_id,floor,capacity,has_outlets,has_projector,checked_on,checked_by`. **Doar cele 27 de
+  săli FMI din aceste două clădiri**: 13 FSEGA (`C036` … `S01`) și 14 DC (`DC401`–`DC405`, `DC501`–`DC509`).
+
+**Decizie de echipă:** aplicația acoperă deocamdată doar FSEGA și Dimitrie Cantemir. Celelalte săli din orarul FMI
+(Clădirea Centrală, Mathematica etc.) nu sunt în catalog, așa că orarul se importă **mereu** cu
+`--building fsega --building dc`; altfel importul (TODO-27) ar respinge lotul pentru codurile necunoscute.
+
+Reguli:
+
+- `code` e exact ca în orar (`C310`, `5/I`, `226 (5/2)`, `gamma` cu literă mică).
+- `building_id` și `floor` sunt luate din `sali/legenda.html` (1 decembrie 2026): `demisol` = `-1`. Unde legenda nu
+  spune etajul (`C036`, „Amfiteatru”), `floor` e gol.
+- **Nimic ghicit.** `capacity`, `has_outlets` și `has_projector` se completează doar după ce cineva a fost în sală, și
+  atunci se completează și `checked_on` (`2026-12-01`) și `checked_by`. Altfel validarea dă eroare. Gol = necunoscut:
+  capacitatea rămâne `null`, iar prizele și proiectorul `false` (un filtru nu promite ce n-a văzut nimeni).
+- `Virtual`, `Catedra`, `neprecizat` nu intră în catalog (`PSEUDO_ROOMS` din `catalog.py` și verificarea
+  `rooms_not_pseudo` din baza de date).
+- Dacă editezi în Excel: „Save As” → **CSV UTF-8**, altfel se strică diacriticele.
+
+```bash
+python -m schedule_import.catalog                       # verifică CSV-urile, nu scrie nimic
+python -m schedule_import --faculty fmi --dry-run --building fsega --building dc > orar.json
+python -m schedule_import.catalog --codes orar.json     # acoperă catalogul toate codurile din orar?
+python -m schedule_import.catalog --write               # upsert în Supabase
+```
+
+`--write` cere `SUPABASE_URL` și `SUPABASE_SERVICE_ROLE_KEY` (local: `supabase status` le afișează; cheia nu apare
+niciodată în mesaje). Apelează funcția SQL `upsert_room_catalog`, într-o singură tranzacție: săli noi inserate, cele
+existente actualizate după `code` (id-ul lor nu se schimbă), **nicio sală ștearsă**. O sală din baza de date care
+lipsește din CSV e raportată la stderr. A doua rulare identică nu schimbă nimic.
+
 ## Ce e neobișnuit în format
 
 - Câte o pagină pe sală. Codul sălii e în titlu (`Orar: Sala 5/I`), nu în numele fișierului (`5-I.html`).
@@ -84,7 +122,7 @@ le-ar recodifica și ar strica diacriticele.
 - Aproape fiecare celulă conține un link; textul e în interiorul lui.
 - Același interval apare pe mai multe rânduri când un curs e comun mai multor formații.
 - Unele rânduri nu sunt cursuri: `Rezervat curs ...`, `Sedinta Consiliul Facultatii`, `Sustineri doctorate`. Au anul, formația și tipul goale.
-- `Virtual` e tratată ca sală, deși nu e una fizică.
+- `Virtual`, `Catedra` și `neprecizat` apar ca săli, dar nu sunt locuri reale. Rândurile lor se ignoră la import (TODO-28), iar rezumatul le arată la `ignored (not rooms)`.
 - Textul vine din pagină, cu greșelile lui (`Sofware matematic`).
 
 ## Ce nu e sigur încă
