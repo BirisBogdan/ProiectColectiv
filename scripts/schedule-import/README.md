@@ -27,6 +27,9 @@ python -m schedule_import --faculty fmi --dry-run --url https://www.cs.ubbcluj.r
 # o pagină salvată de mână, fără rețea
 python -m schedule_import --faculty fmi --dry-run --from-file tests/fixtures/C310.html
 
+# verifică și scrie în Supabase ca lot nou (TODO-27), vezi „Scrierea în Supabase” mai jos
+python -m schedule_import --faculty fmi --write --building fsega --building dc
+
 python -m pytest
 ```
 
@@ -38,9 +41,27 @@ python -m pytest
   „Cladirea FSEGA” (Teodor Mihali 58-60) sau „Dimitrie Cantemir” (Teodor Mihali 56). Fără el, se descarcă toate sălile din index.
   O clădire fără nicio sală în legendă dă eroare, nu un orar gol.
 - `--save-raw <dir>`: salvează nemodificate toate paginile descărcate (index, legendă, săli).
-- `--from-file` se poate repeta; nu merge împreună cu `--url`, `--building` sau `--save-raw`. Fără `--dry-run` refuză să ruleze.
+- `--from-file` se poate repeta; nu merge împreună cu `--url`, `--building` sau `--save-raw`. Trebuie ales exact unul dintre `--dry-run` și `--write`.
 - Coduri de ieșire: `0` ok, `1` pagină în format necunoscut, pagină care nu se poate descărca (de ex. 404) sau fișier lipsă,
-  `2` folosire greșită.
+  `2` folosire greșită (inclusiv `--write` fără variabilele `SUPABASE_URL` și `SUPABASE_SERVICE_ROLE_KEY`),
+  `3` lot respins la verificări (orarul vechi rămâne activ; vezi mai jos).
+
+## Scrierea în Supabase (TODO-27)
+
+`--write` nu mai afișează rândurile: le verifică și le încarcă. Are nevoie de `SUPABASE_URL` și
+`SUPABASE_SERVICE_ROLE_KEY` în mediu (cheia nu se salvează și nu apare în mesaje). Local, valorile le dă
+`pnpm dlx supabase status -o env`; catalogul sălilor trebuie încărcat înainte (`python -m schedule_import.catalog --write`).
+
+1. Se citește din Supabase câte rânduri are lotul activ al facultății și ce coduri de săli există (`schedule_import_state`).
+2. `check_batch` (în `load.py`) respinge lotul dacă: nu are rânduri, are sub 70% din rândurile lotului activ,
+   sau conține coduri de săli care nu sunt în catalog (le numește, maxim 20).
+3. Lot bun: o singură funcție SQL (`activate_schedule_batch`) creează lotul, inserează rândurile și îl face activ;
+   lotul vechi devine `rejected` cu motivul `replaced by batch N`, iar rândurile lui se șterg. Totul într-o tranzacție.
+4. Lot rău: `reject_schedule_batch` doar notează lotul (`status = 'rejected'`, cu motivele), fără rânduri. Lotul activ și
+   `room_schedule` rămân neatinse, deci aplicația merge mai departe pe ultimul orar bun (CLAUDE.md §3.3).
+
+Un lot per facultate poate fi activ (index unic în baza de date), iar scrierea unei facultăți nu atinge pe alta.
+`--write` merge și cu `--from-file`, utile pentru probe locale.
 
 ## Reguli pentru descărcare (`fetch.py`)
 

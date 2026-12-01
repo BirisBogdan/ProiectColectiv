@@ -85,17 +85,23 @@ isOneToOne: false
                   ]
                 },"room_schedule": {
                   Row: {
-                    "day": number,"end_time": string,"group_name": string,"id": number,"parity": string,"room_id": string,"start_time": string,"subject": string
+                    "batch_id": number | null,"day": number,"end_time": string,"group_name": string,"id": number,"parity": string,"room_id": string,"start_time": string,"subject": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "day": number,"end_time": string,"group_name": string,"id"?: number,"parity"?: string,"room_id": string,"start_time": string,"subject": string
+                    "batch_id"?: number | null,"day": number,"end_time": string,"group_name": string,"id"?: number,"parity"?: string,"room_id": string,"start_time": string,"subject": string
                   }
                   Update: {
-                    "day"?: number,"end_time"?: string,"group_name"?: string,"id"?: number,"parity"?: string,"room_id"?: string,"start_time"?: string,"subject"?: string
+                    "batch_id"?: number | null,"day"?: number,"end_time"?: string,"group_name"?: string,"id"?: number,"parity"?: string,"room_id"?: string,"start_time"?: string,"subject"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "room_schedule_batch_id_fkey"
+      columns: ["batch_id"]
+isOneToOne: false
+      referencedRelation: "schedule_import_batches"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "room_schedule_room_id_fkey"
       columns: ["room_id"]
 isOneToOne: false
@@ -129,6 +135,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"schedule_import_batches": {
+                  Row: {
+                    "created_at": string,"faculty_id": string,"id": number,"reason": string | null,"row_count": number,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"faculty_id": string,"id"?: number,"reason"?: string | null,"row_count": number,"status": string
+                  }
+                  Update: {
+                    "created_at"?: string,"faculty_id"?: string,"id"?: number,"reason"?: string | null,"row_count"?: number,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "schedule_import_batches_faculty_id_fkey"
+      columns: ["faculty_id"]
+isOneToOne: false
+      referencedRelation: "faculties"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"teaching_periods": {
                   Row: {
                     "end_date": string,"id": number,"start_date": string
@@ -157,7 +183,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "checkin_room":
+            "activate_schedule_batch":
+{ Args: { "p_faculty_id": string,"p_rows": Json }; Returns: number
+                           },
+"checkin_room":
 { Args: { "p_room_id": string }; Returns: {
               "created_at": string,"expires_at": string,"id": string,"room_id": string
             }[]
@@ -165,10 +194,16 @@ isOneToOne: false
 "checkout":
 { Args: { "p_checkin_id": string }; Returns: boolean
                            },
+"reject_schedule_batch":
+{ Args: { "p_faculty_id": string,"p_reason": string,"p_row_count": number }; Returns: number
+                           },
 "room_status":
 { Args: { "p_at": string,"p_room_id": string }; Returns: {
               "status": string,"until": string
             }[]
+                           },
+"schedule_import_state":
+{ Args: { "p_faculty_id": string }; Returns: Json
                            },
 "teaching_week":
 { Args: { "p_at": string }; Returns: number
