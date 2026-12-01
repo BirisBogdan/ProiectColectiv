@@ -51,7 +51,7 @@
 | TODO-33 | `[~]`    | Backend | Tabelul `room_checkins`: check-in-uri care rămân după restart | Buruian Bogdan |
 | TODO-34 | `[ ]`    | Backend | Check-in-ul trece pe baza de date | _(liber)_      |
 | TODO-35 | `[ ]`    | Frontend | Check-in-uri live pentru toată lumea | _(liber)_      |
-| TODO-36 | `[ ]`    | Backend | Raportarea problemelor dintr-o sală: tabelul și endpointul | _(liber)_      |
+| TODO-36 | `[~]`    | Backend | Raportarea problemelor dintr-o sală: tabelul și endpointul | Alexia         |
 | TODO-37 | `[DONE]` | Frontend | „Raportează o problemă” pe pagina sălii | Tudor          |
 | TODO-38 | `[POSTPONED]` | Extra | Sălile favorite | _(amânat)_      |
 | TODO-39 | `[POSTPONED]` | Extra | Alerta „sala se eliberează în 10 minute” | _(amânat)_      |
@@ -1171,9 +1171,9 @@ TODO-33 și TODO-31 pe `main` (același client Supabase).
 - [ ] Un check-in făcut dintr-un browser apare în `GET /api/rooms` din alt browser.
 - [ ] `status` nu se schimbă din cauza check-in-urilor (testul de la TODO-09 trece). PR revizuit de un coleg din cealaltă jumătate.
 
-### TODO-36 `[ ]` Raportarea problemelor dintr-o sală: tabelul și endpointul
+### TODO-36 `[~]` Raportarea problemelor dintr-o sală: tabelul și endpointul
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be22-room-reports` · **Backlog:** #23 (extins)
+**Asignat:** Alexia · **Branch:** `feat/srf-be22-room-reports` · **Backlog:** #23 (extins)
 
 #### De ce
 Studenții văd primii că proiectorul nu merge, că nu sunt prize sau că orarul arată liber o sală în care se ține curs. Backlog #23 acoperea doar „marcată liberă, dar ocupată”; aici îl extindem la orice problemă a sălii și îl scoatem din `[POSTPONED]`, pentru că fără rapoarte datele greșite din import nu le vede nimeni.

@@ -13,6 +13,7 @@ function placed(overrides: Partial<PlacedRoom> & Pick<PlacedRoom, "id" | "code" 
     status: "free",
     until: null,
     activeCheckins: 0,
+    recentReports: [],
     row: 1,
     col: 1,
     ...overrides,

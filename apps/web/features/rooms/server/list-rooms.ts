@@ -4,6 +4,7 @@ import { scheduleEntries } from "../data/schedule";
 import type { RoomListItem, RoomStatus, RoomWithStatus } from "../types";
 import { entriesToday } from "./calendar";
 import { countActiveCheckins } from "./checkins";
+import { recentReportsFor } from "./reports";
 import { isFreeFor } from "./free-for";
 import { computeStatus } from "./status";
 
@@ -39,6 +40,7 @@ export function listRooms(filters: RoomFilters, now: Date): RoomWithStatus[] {
         status,
         until,
         activeCheckins: countActiveCheckins(room.id, now),
+        recentReports: recentReportsFor(room.id, now),
       };
     })
     .filter((room) => {
