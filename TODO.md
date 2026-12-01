@@ -41,7 +41,7 @@
 | TODO-23 | `[DONE]` | Frontend | Aplicație instalabilă: manifest, iconițe și pagină offline | Buruian Bogdan |
 | TODO-24 | `[DONE]` | Frontend | Teste end-to-end cu Playwright | Tudor          |
 | TODO-25 | `[DONE]` | Frontend | Restul textelor pe `lib/i18n` | Raul           |
-| TODO-26 | `[ ]`    | Backend | Importerul FMI descarcă singur orarul | _(liber)_      |
+| TODO-26 | `[DONE]`    | Backend | Importerul FMI descarcă singur orarul | Diana     |
 | TODO-27 | `[ ]`    | Backend | Importerul scrie orarul în Supabase, cu loturi și verificări | _(liber)_      |
 | TODO-28 | `[ ]`    | Backend | Catalogul real al sălilor FMI | _(liber)_      |
 | TODO-29 | `[ ]`    | Backend | Importul automat pe GitHub Actions | _(liber)_      |
@@ -949,9 +949,9 @@ Nimic. Ține tipurile în fișierul tău, nu în `types.ts`.
 - [ ] `curl -i localhost:3000/api/rooms/nu-exista/week` întoarce 404.
 - [ ] Lint, typecheck, teste verzi; PR revizuit de cine are TODO-21.
 
-### TODO-26 `[ ]` Importerul FMI descarcă singur orarul
+### TODO-26 `[DONE]` Importerul FMI descarcă singur orarul
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be13-importer-fetch` · **Backlog:** #17
+**Asignat:** Diana · **Branch:** `feat/srf-be13-importer-fetch` · **Backlog:** #17
 
 #### De ce
 Azi importerul citește doar pagini salvate de mână (TODO-12). Ca orarul din aplicație să fie cel real și la zi, trebuie să-l poată lua singur de pe site-ul FMI, fără ca cineva să salveze zeci de pagini în fiecare săptămână.
