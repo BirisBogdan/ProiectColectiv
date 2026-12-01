@@ -15,14 +15,12 @@ class ParseError(ImporterError):
     turn into an empty timetable."""
 
 
-class FetchNotAllowed(ImporterError):
-    """Raised instead of fetching anything from the network."""
-
-
 @dataclass(frozen=True)
 class RawPage:
     name: str  # where it came from, for error messages
-    content: bytes  # the bytes as saved; the HTML declares its own encoding
+    content: bytes  # the bytes as saved or downloaded, unchanged
+    # charset sent by the server (HTTP header). None = let the page's own <meta> decide.
+    encoding: str | None = None
 
 
 class Adapter(ABC):
