@@ -42,7 +42,7 @@
 | TODO-24 | `[DONE]` | Frontend | Teste end-to-end cu Playwright | Tudor          |
 | TODO-25 | `[DONE]` | Frontend | Restul textelor pe `lib/i18n` | Raul           |
 | TODO-26 | `[DONE]`    | Backend | Importerul FMI descarcă singur orarul | Diana     |
-| TODO-27 | `[ ]`    | Backend | Importerul scrie orarul în Supabase, cu loturi și verificări | _(liber)_      |
+| TODO-27 | `[~]`    | Backend | Importerul scrie orarul în Supabase, cu loturi și verificări | Alexia         |
 | TODO-28 | `[DONE]`    | Backend | Catalogul real al sălilor FMI | Diana      |
 | TODO-29 | `[ ]`    | Backend | Importul automat pe GitHub Actions | _(liber)_      |
 | TODO-30 | `[~]`    | Backend | `room_status` în SQL: săptămâni pare/impare și perioada de cursuri | Buruian Bogdan |
@@ -977,9 +977,9 @@ Azi importerul citește doar pagini salvate de mână (TODO-12). Ca orarul din a
 - [ ] `pytest` trece fără rețea, local și în CI.
 - [ ] În PR: răspunsul la OQ-8 (link sau mesajul de la facultate), câte pagini s-au descărcat și cât a durat. PR revizuit de cine a făcut TODO-12.
 
-### TODO-27 `[ ]` Importerul scrie orarul în Supabase, cu loturi și verificări
+### TODO-27 `[~]` Importerul scrie orarul în Supabase, cu loturi și verificări
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be14-importer-load` · **Backlog:** #17
+**Asignat:** Alexia · **Branch:** `feat/srf-be14-importer-load` · **Backlog:** #17
 
 #### De ce
 Un import care șterge orarul și apoi pică la jumătate face toate sălile să pară libere. De aceea fiecare import e un lot nou, care înlocuiește lotul vechi doar dacă trece verificările (CLAUDE.md §3.3). Asta e regula care face importul automat sigur.
