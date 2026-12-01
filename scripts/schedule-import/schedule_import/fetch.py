@@ -7,6 +7,7 @@ Rules (TODO-26):
 """
 
 import http.client
+import json
 import re
 import time
 import urllib.error
@@ -57,6 +58,27 @@ def file_name(url: str) -> str:
     """The name a downloaded page is saved under with --save-raw: the last part of the path."""
     name = unquote(urlsplit(url).path.rsplit("/", 1)[-1]) or "index.html"
     return name.replace("\\", "_")
+
+
+def post_json(url: str, payload: object, headers: dict[str, str], timeout: float = 20.0) -> object:
+    """One JSON POST, for writing (e.g. the Supabase RPC of the room catalog). Not retried: a
+    write that may have half-happened is reported, not repeated. The headers (they may hold a
+    key) never appear in an error message."""
+    request = urllib.request.Request(
+        to_uri(url),
+        data=json.dumps(payload).encode("utf-8"),
+        method="POST",
+        headers={"User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "application/json", **headers},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as resp:
+            body = resp.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read()[:500].decode("utf-8", "replace")
+        raise FetchError(f"{url}: HTTP {exc.code}: {detail}") from None
+    except (OSError, http.client.HTTPException) as exc:
+        raise FetchError(f"{url}: {getattr(exc, 'reason', exc)}") from None
+    return json.loads(body) if body.strip() else None
 
 
 class Fetcher:

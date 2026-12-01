@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .adapters import ADAPTERS
 from .adapters.base import ImporterError
+from .catalog import drop_pseudo_rooms
 from .fetch import Fetcher
 
 DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -71,6 +72,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     elapsed = time.monotonic() - started
+    # Pseudo-rooms (Virtual, Catedra, neprecizat) are not places: see PSEUDO_ROOMS in catalog.py.
+    rows, ignored = drop_pseudo_rooms(rows)
 
     json.dump([asdict(r) for r in rows], sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
@@ -81,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"downloaded: {fetcher.pages} pages from {adapter.semester_url} in {elapsed:.1f} s", file=sys.stderr)
         if args.save_raw:
             print(f"raw pages saved in: {args.save_raw}", file=sys.stderr)
+    if ignored:
+        print("ignored (not rooms): " + ", ".join(f"{c} {n}" for c, n in sorted(ignored.items())), file=sys.stderr)
     print(f"rows: {len(rows)}", file=sys.stderr)
     print("per day: " + ", ".join(f"{DAY_NAMES[d - 1]} {per_day[d]}" for d in sorted(per_day)), file=sys.stderr)
     print("parity: " + ", ".join(f"{p} {parity[p]}" for p in sorted(parity)), file=sys.stderr)

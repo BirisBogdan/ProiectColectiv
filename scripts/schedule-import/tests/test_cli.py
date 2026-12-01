@@ -42,7 +42,8 @@ def test_without_building_every_room_of_the_index_is_downloaded(site, fast_fetch
     assert main(["--faculty", "fmi", "--dry-run", "--url", site.base]) == 0
     err = capsys.readouterr().err
     assert "downloaded: 8 pages" in err
-    assert "room codes: 226 (5/2), 5/I, C310, DC401, DC509, L404, Virtual" in err
+    assert "room codes: 226 (5/2), 5/I, C310, DC401, DC509, L404" in err  # Virtual is not a room (TODO-28)
+    assert "ignored (not rooms): Virtual 13" in err
 
 
 def test_save_raw_keeps_every_downloaded_page(site, fast_fetcher, capsys, tmp_path):
@@ -109,8 +110,9 @@ def test_several_files_list_every_room_code():
     files = [str(FIXTURES / n) for n in ("C310.html", "5-I.html", "Virtual.html")]
     result = run("--faculty", "fmi", "--dry-run", "--from-file", files[0], "--from-file", files[1], "--from-file", files[2])
     assert result.returncode == 0
-    assert len(json.loads(result.stdout)) == 59 + 68 + 13
-    assert "room codes: 5/I, C310, Virtual" in result.stderr
+    assert len(json.loads(result.stdout)) == 59 + 68  # the 13 rows of Virtual are dropped (TODO-28)
+    assert "room codes: 5/I, C310" in result.stderr
+    assert "ignored (not rooms): Virtual 13" in result.stderr
 
 
 def test_a_file_in_the_wrong_format_fails_with_a_clear_message(tmp_path):

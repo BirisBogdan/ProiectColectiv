@@ -111,14 +111,14 @@ isOneToOne: false
                   ]
                 },"rooms": {
                   Row: {
-                    "building_id": string,"capacity": number,"code": string,"floor": number,"has_outlets": boolean,"has_projector": boolean,"id": string
+                    "building_id": string,"capacity": number | null,"checked_by": string | null,"checked_on": string | null,"code": string,"floor": number | null,"has_outlets": boolean,"has_projector": boolean,"id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "building_id": string,"capacity": number,"code": string,"floor": number,"has_outlets"?: boolean,"has_projector"?: boolean,"id": string
+                    "building_id": string,"capacity"?: number | null,"checked_by"?: string | null,"checked_on"?: string | null,"code": string,"floor"?: number | null,"has_outlets"?: boolean,"has_projector"?: boolean,"id": string
                   }
                   Update: {
-                    "building_id"?: string,"capacity"?: number,"code"?: string,"floor"?: number,"has_outlets"?: boolean,"has_projector"?: boolean,"id"?: string
+                    "building_id"?: string,"capacity"?: number | null,"checked_by"?: string | null,"checked_on"?: string | null,"code"?: string,"floor"?: number | null,"has_outlets"?: boolean,"has_projector"?: boolean,"id"?: string
                   }
                   Relationships: [
                     {
@@ -172,6 +172,11 @@ isOneToOne: false
                            },
 "teaching_week":
 { Args: { "p_at": string }; Returns: number
+                           },
+"upsert_room_catalog":
+{ Args: { "p_buildings": Json,"p_faculties": Json,"p_rooms": Json }; Returns: {
+              "code": string,"kind": string
+            }[]
                            }
           }
           Enums: {
