@@ -1,24 +1,20 @@
 "use client";
 
-import type { RoomWithStatus } from "@/features/rooms/types";
+import type { RecentReport, RoomReportKind, RoomWithStatus } from "@/features/rooms/types";
 import type { Messages } from "@/lib/i18n/messages";
 import { messages } from "@/lib/i18n/messages";
 import { useMessages } from "@/lib/i18n/use-locale";
 
-// The kinds and the recentReports shape are TODO-36's contract (room_reports.kind).
+// The kinds and the recentReports shape are TODO-36's contract (room_reports.kind);
+// the types live in features/rooms/types.ts.
 export const ROOM_REPORT_KINDS = [
   "occupied",
   "projector",
   "outlets",
   "wrong_schedule",
   "other",
-] as const;
-export type RoomReportKind = (typeof ROOM_REPORT_KINDS)[number];
-
-export interface RecentReport {
-  kind: RoomReportKind;
-  count: number;
-}
+] as const satisfies readonly RoomReportKind[];
+export type { RecentReport, RoomReportKind };
 
 function isReportKind(value: unknown): value is RoomReportKind {
   return ROOM_REPORT_KINDS.some((kind) => kind === value);

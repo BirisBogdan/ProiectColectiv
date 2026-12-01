@@ -32,9 +32,20 @@ export interface StatusResult {
   until: string | null; // "HH:MM": ocupată până la / liberă până la; null = toată ziua
 }
 
+/** What a report is about (room_reports.kind in the database). */
+export type RoomReportKind = "occupied" | "projector" | "outlets" | "wrong_schedule" | "other";
+
+/** How many unresolved reports of one kind the room has (room_recent_reports). */
+export interface RecentReport {
+  kind: RoomReportKind;
+  count: number;
+}
+
 export interface RoomWithStatus extends Room, StatusResult {
   buildingName: string;
   activeCheckins: number; // câte check-in-uri neexpirate are sala acum
+  // Doar tipurile cu cel puțin un raport nerezolvat; nu schimbă `status` (CLAUDE.md §4).
+  recentReports: RecentReport[];
 }
 
 /** A start–end pair, "HH:MM" in Romanian time. */

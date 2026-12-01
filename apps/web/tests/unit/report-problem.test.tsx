@@ -31,6 +31,7 @@ const room: RoomWithStatus = {
   status: "free",
   until: "14:00",
   activeCheckins: 0,
+  recentReports: [],
 };
 
 function withReports(recentReports: unknown): RoomWithStatus {
@@ -122,8 +123,12 @@ describe("ReportProblem", () => {
 });
 
 describe("recentReportsOf", () => {
-  it("is null while the API does not send recentReports", () => {
-    expect(recentReportsOf(room)).toBeNull();
+  it("is null when the API does not send recentReports (an older server)", () => {
+    expect(recentReportsOf(withReports(undefined))).toBeNull();
+  });
+
+  it("is an empty list for a room without reports", () => {
+    expect(recentReportsOf(room)).toEqual([]);
   });
 
   it("keeps valid entries and drops unknown kinds and empty counts", () => {

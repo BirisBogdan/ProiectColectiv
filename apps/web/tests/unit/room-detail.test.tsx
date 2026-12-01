@@ -21,6 +21,7 @@ const room: RoomWithStatus = {
   status: "occupied",
   until: "12:00",
   activeCheckins: 0,
+  recentReports: [],
 };
 
 function entry(overrides: Partial<ScheduleEntry> = {}): ScheduleEntry {

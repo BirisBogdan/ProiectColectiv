@@ -19,6 +19,7 @@ const room: RoomWithStatus = {
   status: "free",
   until: "14:00",
   activeCheckins: 2,
+  recentReports: [],
 };
 
 describe("checkinLabel", () => {
