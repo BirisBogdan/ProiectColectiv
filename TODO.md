@@ -51,7 +51,7 @@
 | TODO-33 | `[~]`    | Backend | Tabelul `room_checkins`: check-in-uri care rămân după restart | Buruian Bogdan |
 | TODO-34 | `[ ]`    | Backend | Check-in-ul trece pe baza de date | _(liber)_      |
 | TODO-35 | `[ ]`    | Frontend | Check-in-uri live pentru toată lumea | _(liber)_      |
-| TODO-36 | `[~]`    | Backend | Raportarea problemelor dintr-o sală: tabelul și endpointul | Alexia         |
+| TODO-36 | `[DONE]` | Backend | Raportarea problemelor dintr-o sală: tabelul și endpointul | Alexia         |
 | TODO-37 | `[DONE]` | Frontend | „Raportează o problemă” pe pagina sălii | Tudor          |
 | TODO-38 | `[POSTPONED]` | Extra | Sălile favorite | _(amânat)_      |
 | TODO-39 | `[POSTPONED]` | Extra | Alerta „sala se eliberează în 10 minute” | _(amânat)_      |
@@ -1171,7 +1171,7 @@ TODO-33 și TODO-31 pe `main` (același client Supabase).
 - [ ] Un check-in făcut dintr-un browser apare în `GET /api/rooms` din alt browser.
 - [ ] `status` nu se schimbă din cauza check-in-urilor (testul de la TODO-09 trece). PR revizuit de un coleg din cealaltă jumătate.
 
-### TODO-36 `[~]` Raportarea problemelor dintr-o sală: tabelul și endpointul
+### TODO-36 `[DONE]` Raportarea problemelor dintr-o sală: tabelul și endpointul
 
 **Asignat:** Alexia · **Branch:** `feat/srf-be22-room-reports` · **Backlog:** #23 (extins)
 
