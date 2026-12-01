@@ -42,7 +42,7 @@
 | TODO-24 | `[DONE]` | Frontend | Teste end-to-end cu Playwright | Tudor          |
 | TODO-25 | `[DONE]` | Frontend | Restul textelor pe `lib/i18n` | Raul           |
 | TODO-26 | `[DONE]`    | Backend | Importerul FMI descarcă singur orarul | Diana     |
-| TODO-27 | `[~]`    | Backend | Importerul scrie orarul în Supabase, cu loturi și verificări | Alexia         |
+| TODO-27 | `[DONE]` | Backend | Importerul scrie orarul în Supabase, cu loturi și verificări | Alexia         |
 | TODO-28 | `[DONE]`    | Backend | Catalogul real al sălilor FMI | Diana      |
 | TODO-29 | `[ ]`    | Backend | Importul automat pe GitHub Actions | _(liber)_      |
 | TODO-30 | `[~]`    | Backend | `room_status` în SQL: săptămâni pare/impare și perioada de cursuri | Buruian Bogdan |
