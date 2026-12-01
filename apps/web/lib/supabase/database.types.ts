@@ -83,6 +83,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"room_reports": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"note": string | null,"resolved_at": string | null,"room_id": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"note"?: string | null,"resolved_at"?: string | null,"room_id": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"resolved_at"?: string | null,"room_id"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "room_reports_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "room_checkin_counts"
+      referencedColumns: ["room_id"]
+    },{
+      foreignKeyName: "room_reports_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "rooms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"room_schedule": {
                   Row: {
                     "batch_id": number | null,"day": number,"end_time": string,"group_name": string,"id": number,"parity": string,"room_id": string,"start_time": string,"subject": string
@@ -180,6 +206,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"room_recent_reports": {
+                  Row: {
+                    "kind": string,"report_count": number | null,"room_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "room_reports_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "room_checkin_counts"
+      referencedColumns: ["room_id"]
+    },{
+      foreignKeyName: "room_reports_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "rooms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
@@ -196,6 +242,9 @@ isOneToOne: false
                            },
 "reject_schedule_batch":
 { Args: { "p_faculty_id": string,"p_reason": string,"p_row_count": number }; Returns: number
+                           },
+"report_room_problem":
+{ Args: { "p_kind": string,"p_note"?: string,"p_room_id": string }; Returns: string
                            },
 "room_status":
 { Args: { "p_at": string,"p_room_id": string }; Returns: {
