@@ -80,10 +80,16 @@ def test_download_options_together_with_from_file_are_refused():
 # --- reading saved pages (TODO-12) ------------------------------------------------------------------
 
 
-def test_without_dry_run_it_refuses_to_write():
+def test_without_dry_run_or_write_it_does_nothing():
     result = run("--faculty", "fmi", "--from-file", str(FIXTURES / "C310.html"))
     assert result.returncode == 2
-    assert "--dry-run" in result.stderr
+    assert "--dry-run" in result.stderr and "--write" in result.stderr
+    assert result.stdout == ""
+
+
+def test_dry_run_and_write_together_are_refused():
+    result = run("--faculty", "fmi", "--dry-run", "--write", "--from-file", str(FIXTURES / "C310.html"))
+    assert result.returncode == 2
     assert result.stdout == ""
 
 
@@ -139,3 +145,70 @@ def test_only_fetch_py_talks_to_the_network():
             for word in network:
                 assert word not in source, f"{path.name} mentions {word}: network code goes in fetch.py"
         assert "apps/web" not in source
+
+
+# --- writing to Supabase (TODO-27) ---------------------------------------------------------------------
+
+
+def supabase_env(monkeypatch, site, key="secret-key-123"):
+    monkeypatch.setenv("SUPABASE_URL", site.base.split("/files/")[0])
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", key)
+
+
+def answer_supabase(site, state, batch_id=5):
+    from conftest import Page
+
+    as_json = lambda v: Page(json.dumps(v).encode(), content_type="application/json")  # noqa: E731
+    for path in ("/rest/v1/rpc/schedule_import_state",):
+        site.pages[path] = as_json(state)
+    for path in ("/rest/v1/rpc/activate_schedule_batch", "/rest/v1/rpc/reject_schedule_batch"):
+        site.pages[path] = as_json(batch_id)
+
+
+GOOD_STATE = {"active_row_count": None, "room_codes": ["C310", "L404", "DC401", "DC509"]}
+
+
+def test_write_without_the_supabase_settings_is_a_usage_error(monkeypatch, capsys):
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    assert main(["--faculty", "fmi", "--write", "--from-file", str(FIXTURES / "C310.html")]) == 2
+    err = capsys.readouterr().err
+    assert "SUPABASE_URL" in err and "SUPABASE_SERVICE_ROLE_KEY" in err
+
+
+def test_write_loads_the_downloaded_rows_and_never_prints_the_key(site, fast_fetcher, monkeypatch, capsys):
+    fmi_semester(site)
+    supabase_env(monkeypatch, site)
+    answer_supabase(site, GOOD_STATE, batch_id=5)
+    code = main(["--faculty", "fmi", "--write", "--url", site.base, "--building", "fsega", "--building", "dc"])
+    out, err = capsys.readouterr()
+    assert code == 0
+    assert out == ""  # --write does not print the rows
+    assert "written: batch 5 is now the active FMI timetable" in err
+    assert "secret-key-123" not in out + err
+    calls = [p["path"] for p in site.posts]
+    assert calls == ["/rest/v1/rpc/schedule_import_state", "/rest/v1/rpc/activate_schedule_batch"]
+    sent = site.posts[1]["body"]
+    assert sent["p_faculty_id"] == "FMI" and len(sent["p_rows"]) == 199
+
+
+def test_write_with_an_unknown_room_is_rejected_with_exit_code_3(site, fast_fetcher, monkeypatch, capsys):
+    fmi_semester(site)
+    supabase_env(monkeypatch, site)
+    answer_supabase(site, {"active_row_count": None, "room_codes": ["C310"]}, batch_id=6)
+    code = main(["--faculty", "fmi", "--write", "--url", site.base, "--building", "fsega", "--building", "dc"])
+    err = capsys.readouterr().err
+    assert code == 3
+    assert "REJECTED: batch 6" in err and "the previous timetable stays active" in err
+    assert "L404" in err
+    assert [p["path"] for p in site.posts][-1] == "/rest/v1/rpc/reject_schedule_batch"
+
+
+def test_write_when_supabase_fails_is_an_error_without_the_key(site, fast_fetcher, monkeypatch, capsys):
+    fmi_semester(site)
+    supabase_env(monkeypatch, site)  # the fake answers 404 to the unknown RPC path
+    code = main(["--faculty", "fmi", "--write", "--url", site.base, "--building", "fsega"])
+    out, err = capsys.readouterr()
+    assert code == 1
+    assert "error:" in err and "secret-key-123" not in out + err
+    assert "Traceback" not in err
