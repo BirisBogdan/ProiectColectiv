@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(34);
 
 -- RLS: clients may read the batches, never write them, never call the functions
 set local role anon;
@@ -89,6 +89,31 @@ select results_eq(
   $$select count(*)::int from public.room_schedule where batch_id = (select old_fmi from ctx)$$,
   array[8],
   'the demo FMI batch owns its 8 rows'
+);
+
+-- schedule_import_state: what the importer reads before it writes
+select ok(
+  has_function_privilege('service_role', 'public.schedule_import_state(text)', 'execute')
+    and not has_function_privilege('anon', 'public.schedule_import_state(text)', 'execute')
+    and not has_function_privilege('authenticated', 'public.schedule_import_state(text)', 'execute'),
+  'only service_role can call schedule_import_state'
+);
+
+select results_eq(
+  $$select public.schedule_import_state('FMI')->>'active_row_count'$$,
+  array['8'],
+  'the state gives the rows of the active FMI batch'
+);
+
+select ok(
+  (public.schedule_import_state('FMI')->'room_codes') @> '["C510", "Gamma", "5/I"]'::jsonb,
+  'the state lists the room codes that exist'
+);
+
+select results_eq(
+  $$select public.schedule_import_state('XYZ')->>'active_row_count'$$,
+  array['0'],
+  'a faculty without an active batch has 0 rows'
 );
 
 -- activate_schedule_batch: the checks passed, the new batch replaces the old one
