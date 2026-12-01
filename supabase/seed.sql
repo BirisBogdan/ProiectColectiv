@@ -21,17 +21,27 @@ insert into public.rooms (id, building_id, code, floor, capacity, has_outlets, h
   ('a-101', 'fsega', 'A101', 1, 120, false, true);
 
 -- Demo schedule rows (subset of apps/web/features/rooms/data/schedule.ts).
-insert into public.room_schedule (room_id, day, start_time, end_time, subject, group_name, parity) values
-  ('c-510', 1, '08:00', '10:00', 'Structuri de date și algoritmi', 'Seminar 211', 'all'),
-  ('c-510', 1, '10:00', '12:00', 'Baze de date', 'Seminar 212', 'all'),
-  ('c-510', 1, '12:00', '14:00', 'Sisteme de operare', 'Seminar 213', 'all'),
-  ('c-510', 1, '14:00', '16:00', 'Programare orientată pe obiecte', 'Laborator 214', 'all'),
-  ('c-512', 1, '10:00', '12:00', 'Baze de date', 'Seminar 221', 'all'),
-  ('c-512', 1, '14:00', '16:00', 'Sisteme de operare', 'Seminar 222', 'all'),
-  ('gamma', 4, '08:00', '10:00', 'Sisteme de operare', 'Curs anul 2', 'all'),
-  ('gamma', 4, '12:00', '14:00', 'Analiză matematică', 'Curs anul 1', 'even'),
-  ('a-101', 5, '10:00', '12:00', 'Programare orientată pe obiecte', 'Curs anul 2', 'odd'),
-  ('a-101', 5, '12:00', '14:00', 'Structuri de date și algoritmi', 'Curs anul 2', 'even');
+-- Demo batches: the demo rows below belong to one active batch per faculty, so the first real
+-- import of a faculty replaces its demo rows (TODO-27). row_count = the rows listed below.
+insert into public.schedule_import_batches (faculty_id, row_count, status, reason) values
+  ('FMI', 8, 'active', 'demo seed'),
+  ('FSEGA', 2, 'active', 'demo seed');
+
+insert into public.room_schedule (batch_id, room_id, day, start_time, end_time, subject, group_name, parity)
+select b.id, v.room_id, v.day, v.start_time::time, v.end_time::time, v.subject, v.group_name, v.parity
+from (values
+  ('FMI', 'c-510', 1, '08:00', '10:00', 'Structuri de date și algoritmi', 'Seminar 211', 'all'),
+  ('FMI', 'c-510', 1, '10:00', '12:00', 'Baze de date', 'Seminar 212', 'all'),
+  ('FMI', 'c-510', 1, '12:00', '14:00', 'Sisteme de operare', 'Seminar 213', 'all'),
+  ('FMI', 'c-510', 1, '14:00', '16:00', 'Programare orientată pe obiecte', 'Laborator 214', 'all'),
+  ('FMI', 'c-512', 1, '10:00', '12:00', 'Baze de date', 'Seminar 221', 'all'),
+  ('FMI', 'c-512', 1, '14:00', '16:00', 'Sisteme de operare', 'Seminar 222', 'all'),
+  ('FMI', 'gamma', 4, '08:00', '10:00', 'Sisteme de operare', 'Curs anul 2', 'all'),
+  ('FMI', 'gamma', 4, '12:00', '14:00', 'Analiză matematică', 'Curs anul 1', 'even'),
+  ('FSEGA', 'a-101', 5, '10:00', '12:00', 'Programare orientată pe obiecte', 'Curs anul 2', 'odd'),
+  ('FSEGA', 'a-101', 5, '12:00', '14:00', 'Structuri de date și algoritmi', 'Curs anul 2', 'even')
+) as v (faculty_id, room_id, day, start_time, end_time, subject, group_name, parity)
+join public.schedule_import_batches b on b.faculty_id = v.faculty_id and b.status = 'active';
 
 -- Demo teaching periods, the same as apps/web/features/rooms/data/calendar.ts
 -- (not the official academic calendar). Both ends included.
