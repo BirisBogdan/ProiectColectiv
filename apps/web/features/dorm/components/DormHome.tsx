@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { leaveDormRoom } from "@/features/dorm/backend";
+import { countTodayAnnouncements, leaveDormRoom } from "@/features/dorm/backend";
 import { InviteButton } from "@/features/dorm/components/InviteButton";
 import type { MyDorm } from "@/features/dorm/mock/types";
 import { useMessages } from "@/lib/i18n/use-locale";
@@ -13,6 +13,7 @@ const TOUCH = "min-h-11";
 const CARDS = [
   { href: "/dorm/laundry", key: "laundry" },
   { href: "/dorm/reports", key: "reports" },
+  { href: "/dorm/announcements", key: "announcements" },
 ] as const;
 
 export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void }) {
@@ -21,6 +22,19 @@ export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void })
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const stayRef = useRef<HTMLButtonElement>(null);
+  // "N anunțuri noi azi" on the announcements card (TODO-54); null until it is known, or if
+  // it fails: the card still works without it.
+  const [newToday, setNewToday] = useState<number | null>(null);
+
+  useEffect(() => {
+    let disposed = false;
+    countTodayAnnouncements()
+      .then((count) => !disposed && setNewToday(count))
+      .catch(() => {});
+    return () => {
+      disposed = true;
+    };
+  }, []);
 
   // The confirmation is in the page (no window.confirm): move focus to its safe choice.
   useEffect(() => {
@@ -62,6 +76,13 @@ export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void })
             >
               <span className="block font-semibold">{t.dorm.home.cards[key].title} →</span>
               <span className="block text-sm text-fg-muted">{t.dorm.home.cards[key].text}</span>
+              {key === "announcements" && newToday !== null && (
+                <span
+                  className={`block text-sm ${newToday > 0 ? "font-medium text-fg" : "text-fg-subtle"}`}
+                >
+                  {t.dorm.announcements.newToday(newToday)}
+                </span>
+              )}
             </Link>
           </li>
         ))}

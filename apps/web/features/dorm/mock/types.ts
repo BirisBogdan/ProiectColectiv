@@ -141,5 +141,58 @@ export interface NewReport {
 }
 
 export type CreateReportError = "not_member" | "invalid" | "too_many_reports" | "failed";
+
+// ---- Announcements (TODO-48) ----
+
+/** The categories of announcements.category in TODO-48. */
+export const ANNOUNCEMENT_CATEGORIES = [
+  "noise",
+  "water",
+  "electricity",
+  "heating",
+  "event",
+  "lost_found",
+  "other",
+] as const;
+export type AnnouncementCategory = (typeof ANNOUNCEMENT_CATEGORIES)[number];
+
+/** How long an announcement stays visible, in days ("1, 3, 7 zile" in TODO-54). */
+export const ANNOUNCEMENT_DURATIONS = [1, 3, 7] as const;
+export type AnnouncementDuration = (typeof ANNOUNCEMENT_DURATIONS)[number];
+
+/** A row of dorm_announcements(): the author only by display name, never by email or id. */
+export interface Announcement {
+  id: string;
+  /** The floor it is for; null = the whole dorm. */
+  floor: number | null;
+  category: AnnouncementCategory;
+  title: string;
+  body: string;
+  /** "Anunț oficial": only a dorm_admin can set it. */
+  isOfficial: boolean;
+  authorName: string;
+  createdAt: string; // ISO timestamptz
+  expiresAt: string; // ISO timestamptz
+  /** The author and the dorm_admin may delete it (delete_announcement). */
+  canDelete: boolean;
+}
+
+export interface NewAnnouncement {
+  category: AnnouncementCategory;
+  /** True: the whole dorm. False: the author's own floor (the only other choice). */
+  wholeDorm: boolean;
+  title: string;
+  body: string;
+  durationDays: AnnouncementDuration;
+  isOfficial: boolean;
+}
+
+export type PostAnnouncementError =
+  | "not_member"
+  | "invalid"
+  | "not_dorm_admin"
+  | "too_many_announcements"
+  | "failed";
+export type DeleteAnnouncementError = "not_found" | "not_allowed" | "failed";
 export type AttachPhotoError = "too_large" | "failed";
 export type SetReportStatusError = "not_dorm_admin" | "invalid_transition" | "failed";

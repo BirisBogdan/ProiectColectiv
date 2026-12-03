@@ -14,66 +14,66 @@
 
 ## Index
 
-| ID | Status   | Parte | Titlu | Asignat        |
-|---|----------|---|---|----------------|
-| TODO-01 | `[DONE]` | Backend | Fundația: tipuri, date hardcodate și `GET /api/buildings` | Bogdan         |
-| TODO-02 | `[DONE]` | Backend | `GET /api/rooms`: lista sălilor cu filtre | Darius         |
-| TODO-03 | `[DONE]` | Backend | Motorul de stare: e sala liberă acum? | Alexia         |
-| TODO-04 | `[DONE]` | Backend | Orarul hardcodat și `GET /api/rooms/[id]` | Diana          |
-| TODO-05 | `[DONE]` | Frontend | Layout, navigare, pagina de start și `StatusBadge` | Tudor          |
-| TODO-06 | `[DONE]` | Frontend | Pagina `/rooms`: lista de săli | Raul           |
-| TODO-07 | `[DONE]` | Frontend | Pagina `/rooms/[id]`: detaliul unei săli | Bogdan Buruian |
-| TODO-08 | `[DONE]` | Frontend | Bara de filtre și checklist-ul de QA | Bogdan         |
-| TODO-09 | `[DONE]` | Backend | Check-in: contractul, stocarea și endpointurile | Diana          |
-| TODO-10 | `[DONE]` | Backend | Filtrul „liberă cel puțin N ore” | Luca           |
-| TODO-11 | `[DONE]` | Backend | Planul clădirii: date și `GET /api/buildings/[id]/plan` | Luca           |
-| TODO-12 | `[DONE]` | Backend | Importerul de orar: parser FMI pe fișiere salvate | Alexia         |
-| TODO-13 | `[DONE]` | Frontend | Butonul de check-in pe pagina sălii | Tudor          |
-| TODO-14 | `[DONE]` | Frontend | Semnalul „persoane aici” și lista care se actualizează singură | Bogdan Buruian |
-| TODO-15 | `[DONE]` | Frontend | Pagina `/rooms/plan`: planul clădirii | Bogdan         |
-| TODO-16 | `[DONE]` | Frontend | Filtrul „liberă cel puțin” în UI și QA pentru etapa a 2-a | Bogdan         |
-| TODO-17 | `[DONE]` | Backend | Supabase local: prima migrație, RLS și seed pentru săli | Darius         |
-| TODO-18 | `[DONE]` | Backend | `room_schedule` și funcția SQL `room_status` | Darius         |
-| TODO-19 | `[DONE]` | Backend | Săptămâni pare/impare și perioada de cursuri | Alexia         |
+| ID | Status   | Parte | Titlu                                                                 | Asignat        |
+|---|----------|---|-----------------------------------------------------------------------|----------------|
+| TODO-01 | `[DONE]` | Backend | Fundația: tipuri, date hardcodate și `GET /api/buildings`             | Bogdan         |
+| TODO-02 | `[DONE]` | Backend | `GET /api/rooms`: lista sălilor cu filtre                             | Darius         |
+| TODO-03 | `[DONE]` | Backend | Motorul de stare: e sala liberă acum?                                 | Alexia         |
+| TODO-04 | `[DONE]` | Backend | Orarul hardcodat și `GET /api/rooms/[id]`                             | Diana          |
+| TODO-05 | `[DONE]` | Frontend | Layout, navigare, pagina de start și `StatusBadge`                    | Tudor          |
+| TODO-06 | `[DONE]` | Frontend | Pagina `/rooms`: lista de săli                                        | Raul           |
+| TODO-07 | `[DONE]` | Frontend | Pagina `/rooms/[id]`: detaliul unei săli                              | Bogdan Buruian |
+| TODO-08 | `[DONE]` | Frontend | Bara de filtre și checklist-ul de QA                                  | Bogdan         |
+| TODO-09 | `[DONE]` | Backend | Check-in: contractul, stocarea și endpointurile                       | Diana          |
+| TODO-10 | `[DONE]` | Backend | Filtrul „liberă cel puțin N ore”                                      | Luca           |
+| TODO-11 | `[DONE]` | Backend | Planul clădirii: date și `GET /api/buildings/[id]/plan`               | Luca           |
+| TODO-12 | `[DONE]` | Backend | Importerul de orar: parser FMI pe fișiere salvate                     | Alexia         |
+| TODO-13 | `[DONE]` | Frontend | Butonul de check-in pe pagina sălii                                   | Tudor          |
+| TODO-14 | `[DONE]` | Frontend | Semnalul „persoane aici” și lista care se actualizează singură        | Bogdan Buruian |
+| TODO-15 | `[DONE]` | Frontend | Pagina `/rooms/plan`: planul clădirii                                 | Bogdan         |
+| TODO-16 | `[DONE]` | Frontend | Filtrul „liberă cel puțin” în UI și QA pentru etapa a 2-a             | Bogdan         |
+| TODO-17 | `[DONE]` | Backend | Supabase local: prima migrație, RLS și seed pentru săli               | Darius         |
+| TODO-18 | `[DONE]` | Backend | `room_schedule` și funcția SQL `room_status`                          | Darius         |
+| TODO-19 | `[DONE]` | Backend | Săptămâni pare/impare și perioada de cursuri                          | Alexia         |
 | TODO-20 | `[DONE]` | Backend | `GET /api/rooms/[id]/week`: orarul pe săptămână și intervalele libere | Diana          |
-| TODO-21 | `[DONE]` | Frontend | Pagina `/rooms/[id]/week`: orarul pe săptămână | Raul           |
-| TODO-22 | `[DONE]` | Frontend | Bazele traducerilor RO / EN | Tudor          |
-| TODO-23 | `[DONE]` | Frontend | Aplicație instalabilă: manifest, iconițe și pagină offline | Buruian Bogdan |
-| TODO-24 | `[DONE]` | Frontend | Teste end-to-end cu Playwright | Tudor          |
-| TODO-25 | `[DONE]` | Frontend | Restul textelor pe `lib/i18n` | Raul           |
-| TODO-26 | `[DONE]`    | Backend | Importerul FMI descarcă singur orarul | Diana     |
-| TODO-27 | `[DONE]` | Backend | Importerul scrie orarul în Supabase, cu loturi și verificări | Alexia         |
-| TODO-28 | `[DONE]`    | Backend | Catalogul real al sălilor FMI | Diana      |
-| TODO-29 | `[ ]`    | Backend | Importul automat pe GitHub Actions | _(liber)_      |
-| TODO-30 | `[~]`    | Backend | `room_status` în SQL: săptămâni pare/impare și perioada de cursuri | Buruian Bogdan |
-| TODO-31 | `[DONE]`    | Backend | Aplicația citește sălile și orarul din Supabase | Diana     |
-| TODO-32 | `[POSTPONED]`    | Backend | Adaptorul FSEGA și sălile FSEGA | _(liber)_      |
-| TODO-33 | `[~]`    | Backend | Tabelul `room_checkins`: check-in-uri care rămân după restart | Buruian Bogdan |
-| TODO-34 | `[DONE]`    | Backend | Check-in-ul trece pe baza de date | Diana      |
-| TODO-35 | `[ ]`    | Frontend | Check-in-uri live pentru toată lumea | _(liber)_      |
-| TODO-36 | `[DONE]` | Backend | Raportarea problemelor dintr-o sală: tabelul și endpointul | Alexia         |
-| TODO-37 | `[DONE]` | Frontend | „Raportează o problemă” pe pagina sălii | Tudor          |
-| TODO-38 | `[POSTPONED]` | Extra | Sălile favorite | _(amânat)_      |
-| TODO-39 | `[POSTPONED]` | Extra | Alerta „sala se eliberează în 10 minute” | _(amânat)_      |
-| TODO-40 | `[POSTPONED]` | Extra | „Vin la 14:00”: check-in în avans | _(amânat)_      |
-| TODO-41 | `[ ]`    | Backend | Login cu `@stud.ubbcluj.ro` și tabelul `profiles` | _(liber)_      |
-| TODO-42 | `[ ]`    | Backend | Tabelele căminului, rolurile și datele demo | _(liber)_      |
+| TODO-21 | `[DONE]` | Frontend | Pagina `/rooms/[id]/week`: orarul pe săptămână                        | Raul           |
+| TODO-22 | `[DONE]` | Frontend | Bazele traducerilor RO / EN                                           | Tudor          |
+| TODO-23 | `[DONE]` | Frontend | Aplicație instalabilă: manifest, iconițe și pagină offline            | Buruian Bogdan |
+| TODO-24 | `[DONE]` | Frontend | Teste end-to-end cu Playwright                                        | Tudor          |
+| TODO-25 | `[DONE]` | Frontend | Restul textelor pe `lib/i18n`                                         | Raul           |
+| TODO-26 | `[DONE]`    | Backend | Importerul FMI descarcă singur orarul                                 | Diana     |
+| TODO-27 | `[DONE]` | Backend | Importerul scrie orarul în Supabase, cu loturi și verificări          | Alexia         |
+| TODO-28 | `[DONE]`    | Backend | Catalogul real al sălilor FMI                                         | Diana      |
+| TODO-29 | `[ ]`    | Backend | Importul automat pe GitHub Actions                                    | _(liber)_      |
+| TODO-30 | `[~]`    | Backend | `room_status` în SQL: săptămâni pare/impare și perioada de cursuri    | Buruian Bogdan |
+| TODO-31 | `[DONE]`    | Backend | Aplicația citește sălile și orarul din Supabase                       | Diana     |
+| TODO-32 | `[POSTPONED]`    | Backend | Adaptorul FSEGA și sălile FSEGA                                       | _(liber)_      |
+| TODO-33 | `[~]`    | Backend | Tabelul `room_checkins`: check-in-uri care rămân după restart         | Buruian Bogdan |
+| TODO-34 | `[DONE]`    | Backend | Check-in-ul trece pe baza de date                                     | Diana      |
+| TODO-35 | `[DONE]`    | Frontend | Check-in-uri live pentru toată lumea                                  | Raul           |
+| TODO-36 | `[DONE]` | Backend | Raportarea problemelor dintr-o sală: tabelul și endpointul            | Alexia         |
+| TODO-37 | `[DONE]` | Frontend | „Raportează o problemă” pe pagina sălii                               | Tudor          |
+| TODO-38 | `[POSTPONED]` | Extra | Sălile favorite                                                       | _(amânat)_      |
+| TODO-39 | `[POSTPONED]` | Extra | Alerta „sala se eliberează în 10 minute”                              | _(amânat)_      |
+| TODO-40 | `[POSTPONED]` | Extra | „Vin la 14:00”: check-in în avans                                     | _(amânat)_      |
+| TODO-41 | `[ ]`    | Backend | Login cu `@stud.ubbcluj.ro` și tabelul `profiles`                     | _(liber)_      |
+| TODO-42 | `[ ]`    | Backend | Tabelele căminului, rolurile și datele demo                           | _(liber)_      |
 | TODO-43 | `[ ]`    | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | _(liber)_      |
-| TODO-44 | `[ ]`    | Backend | Rezervările la spălătorie, fără suprapuneri | _(liber)_      |
-| TODO-45 | `[ ]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți | _(liber)_      |
-| TODO-46 | `[ ]`    | Backend | Raportările administrative: tabelul, poza și statusul | _(liber)_      |
-| TODO-47 | `[ ]`    | Backend | Emailul automat către administratorul căminului | _(liber)_      |
-| TODO-48 | `[ ]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile | _(liber)_      |
-| TODO-49 | `[ ]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele | _(liber)_      |
-| TODO-50 | `[ ]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile | _(liber)_      |
-| TODO-51 | `[~]`    | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod” | Bogdan         |
-| TODO-52 | `[~]`    | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor | Bogdan         |
-| TODO-53 | `[~]`    | Frontend | Formularul de raportare și „Rapoartele mele” | Bogdan         |
-| TODO-54 | `[ ]`    | Frontend | Anunțurile: lista, formularul și „Trimite pe WhatsApp” | _(liber)_      |
-| TODO-55 | `[ ]`    | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează” | _(liber)_      |
-| TODO-56 | `[ ]`    | Frontend | Împrumuturile între vecini: cereri și oferte | _(liber)_      |
-| TODO-57 | `[ ]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a | _(liber)_      |
-| TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp | _(amânat)_      |
+| TODO-44 | `[ ]`    | Backend | Rezervările la spălătorie, fără suprapuneri                           | _(liber)_      |
+| TODO-45 | `[ ]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | _(liber)_      |
+| TODO-46 | `[ ]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | _(liber)_      |
+| TODO-47 | `[ ]`    | Backend | Emailul automat către administratorul căminului                       | _(liber)_      |
+| TODO-48 | `[ ]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | _(liber)_      |
+| TODO-49 | `[ ]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele                         | _(liber)_      |
+| TODO-50 | `[ ]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile          | _(liber)_      |
+| TODO-51 | `[~]`    | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod”                | Bogdan         |
+| TODO-52 | `[~]`    | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor          | Bogdan         |
+| TODO-53 | `[~]`    | Frontend | Formularul de raportare și „Rapoartele mele”                          | Bogdan         |
+| TODO-54 | `[~]`    | Frontend | Anunțurile: lista, formularul și e„Trimite pe WhatsApp”               | Raul           |
+| TODO-55 | `[ ]`    | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează”              | _(liber)_      |
+| TODO-56 | `[ ]`    | Frontend | Împrumuturile între vecini: cereri și oferte                          | _(liber)_      |
+| TODO-57 | `[ ]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | _(liber)_      |
+| TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp                    | _(amânat)_      |
 
 ---
 
@@ -1902,9 +1902,11 @@ TODO-22 pe `main`. Ca să nu existe conflicte, pornește după ce itemii care at
 - [ ] Niciun text vizibil scris direct în componentele de mai sus (`grep` după diacritice în `app/` și `features/` găsește doar comentarii și `metadata`).
 - [ ] În consolă nu apar erori de hidratare. Lint, typecheck, teste verzi; PR revizuit de un coleg din cealaltă jumătate.
 
-### TODO-35 `[ ]` Check-in-uri live pentru toată lumea
+### TODO-35 `[DONE]` Check-in-uri live pentru toată lumea
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-fe14-live-checkins` · **Backlog:** #20, #22
+**Asignat:** Raul · **Branch:** `feat/srf-fe14-live-checkins` · **Backlog:** #20, #22
+
+Gata: RLS-ul din TODO-33 nu lasă `anon` să asculte `room_checkins`, așa că am folosit varianta cu broadcast. Migrația `checkin_counts_broadcast` pune un trigger care, la fiecare check-in și check-out, trimite pe topicul public `room-checkins` (evenimentul `count`) doar `{ room_id, active_count }`, niciodată `user_id`. Trimite totalul, ca un mesaj pierdut să nu lase un număr greșit. În aplicație, `features/rooms/live-checkins.ts` ține un singur canal pe pagină, iar `hooks/useLiveCheckins.ts` îl leagă de `RoomList` și `RoomHeader`. Reîncărcarea de 60 de secunde rămâne ca rezervă: pentru stare, pentru check-in-urile expirate (care nu produc niciun eveniment) și când Realtime nu e configurat. Teste: `tests/unit/live-checkins.test.ts` (canal fals) și `supabase/tests/checkin_counts_broadcast.test.sql`. Testul pgTAP nu a fost rulat local (fără Docker); rulează-l cu `supabase test db` înainte de merge, iar video-ul cu cele două browsere se pune în PR.
 
 #### De ce
 Azi lista se reîncarcă o dată pe minut (TODO-14), iar check-in-ul „meu” e ținut în `localStorage`. Cu check-in-urile în baza de date, numărul de oameni dintr-o sală se poate schimba pe ecran în aceeași secundă pentru toți, fără să bombardăm serverul.
@@ -2035,9 +2037,11 @@ TODO-46. Până intră, lucrezi pe un mock.
 - [ ] Ca `dorm_admin`, „Marchează rezolvat” schimbă statusul și la autor. Screenshot-uri în PR, la 375px.
 - [ ] Niciun mock rămas. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-46.
 
-### TODO-54 `[ ]` Anunțurile: lista, formularul și „Trimite pe WhatsApp”
+### TODO-54 `[~]` Anunțurile: lista, formularul și „Trimite pe WhatsApp”
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-fe4-announcements` · **Backlog:** #45
+**Asignat:** Raul · **Branch:** `feat/dorm-fe4-announcements` · **Backlog:** #45
+
+**Stare:** UI-ul e făcut pe mock-uri, cu teste Vitest (`tests/unit/dorm-announcements.test.tsx`): `/dorm/announcements` (filtrul „Tot căminul” / „Etajul meu” în URL, `?scope=floor`; „Etajul meu” arată și anunțurile pentru tot căminul), `/dorm/announcements/new`, `AnnouncementList`, `AnnouncementForm`, `ShareOnWhatsApp` și cardul „Anunțuri” din `DormHome`, cu textele sub `dorm.announcements`. Datele vin din `features/dorm/backend.ts`, din `features/dorm/mock/announcements.ts`, care urmează regulile din TODO-48 (3 pe zi, inclusiv cele șterse; „oficial” doar pentru `dorm_admin`; ștergere logică de autor sau admin; doar etajul tău sau tot căminul). Tipurile `Announcement` și `NewAnnouncement` sunt în `features/dorm/mock/types.ts`; TODO-48 le preia (sau le înlocuiește) în `features/dorm/types.ts`. Rămâne `[~]` până intră TODO-48 și se scot mock-urile.
 
 #### De ce
 Partea vizibilă a lui TODO-48. Butonul „Trimite pe WhatsApp” e primul pas spre WhatsApp: azi toată lumea e pe grupul căminului, așa că un anunț scris în aplicație trebuie să ajungă ușor și acolo, fără nicio integrare cu WhatsApp.

@@ -3,6 +3,7 @@
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CheckinSignal } from "@/features/rooms/components/CheckinSignal";
 import { ReportSignal } from "@/features/rooms/components/ReportSignal";
+import { useLiveCheckinCount } from "@/features/rooms/hooks/useLiveCheckins";
 import type { RoomWithStatus } from "@/features/rooms/types";
 import { useMessages } from "@/lib/i18n/use-locale";
 
@@ -10,6 +11,9 @@ const CELL = "border-line px-4 py-3 sm:px-5";
 
 export function RoomHeader({ room }: { room: RoomWithStatus }) {
   const t = useMessages();
+  // Changes the moment someone checks in or leaves (TODO-35); the page's 60-second refresh
+  // still brings the status and catches expired check-ins.
+  const liveCount = useLiveCheckinCount(room.id, room.activeCheckins);
   return (
     <header className="panel overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
@@ -21,7 +25,7 @@ export function RoomHeader({ room }: { room: RoomWithStatus }) {
         </div>
         <div className="flex min-w-0 flex-col items-start gap-1 sm:items-end">
           <StatusBadge status={room.status} until={room.until} />
-          <CheckinSignal count={room.activeCheckins} />
+          <CheckinSignal count={liveCount} />
           <ReportSignal room={room} />
         </div>
       </div>

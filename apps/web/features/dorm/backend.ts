@@ -1,7 +1,14 @@
 // The one place the dorm pages get their data from. Today: the demo mocks in ./mock, which
-// keep their state in localStorage. When TODO-41..46 are on main, each line switches to the
-// typed functions in ./queries (same names and signatures), and ./mock goes away.
+// keep their state in localStorage. When TODO-41..46 (and TODO-48 for announcements) are on
+// main, each line switches to the typed functions in ./queries (same names and signatures), and
+// ./mock goes away.
 
+export {
+  countTodayAnnouncements,
+  deleteAnnouncement,
+  getDormAnnouncements,
+  postAnnouncement,
+} from "./mock/announcements";
 export { DEMO_OTP, getSession, sendCode, signOut, verifyCode } from "./mock/auth";
 export { getMyDorm, leaveDormRoom } from "./mock/dorm";
 export { createInvite, redeemInvite } from "./mock/invites";
