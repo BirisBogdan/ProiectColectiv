@@ -66,9 +66,9 @@
 | TODO-48 | `[ ]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile | _(liber)_      |
 | TODO-49 | `[ ]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele | _(liber)_      |
 | TODO-50 | `[ ]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile | _(liber)_      |
-| TODO-51 | `[ ]`    | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod” | _(liber)_      |
-| TODO-52 | `[ ]`    | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor | _(liber)_      |
-| TODO-53 | `[ ]`    | Frontend | Formularul de raportare și „Rapoartele mele” | _(liber)_      |
+| TODO-51 | `[~]`    | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod” | Bogdan         |
+| TODO-52 | `[~]`    | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor | Bogdan         |
+| TODO-53 | `[~]`    | Frontend | Formularul de raportare și „Rapoartele mele” | Bogdan         |
 | TODO-54 | `[ ]`    | Frontend | Anunțurile: lista, formularul și „Trimite pe WhatsApp” | _(liber)_      |
 | TODO-55 | `[ ]`    | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează” | _(liber)_      |
 | TODO-56 | `[ ]`    | Frontend | Împrumuturile între vecini: cereri și oferte | _(liber)_      |
@@ -1213,6 +1213,7 @@ Nimic. Supabase local și Docker; emailurile cu codul apar local în Mailpit, f�
 2. **Hook-ul before-user-created** (CLAUDE.md §3.1): o funcție SQL care respinge orice email care nu se termină exact în `@stud.ubbcluj.ro`, fără să conteze literele mari. Atenție la `x@stud.ubbcluj.ro.evil.com` și `x@ubbcluj.ro`. Configurat în `config.toml`. Verificarea din formular (TODO-51) e doar pentru UX; regula e aici.
 3. **Migrație** `profiles`: `id uuid primary key references auth.users on delete cascade`, `display_name text check (char_length(display_name) between 1 and 60)`, `created_at`. Un trigger pe insert în `auth.users` creează rândul, cu `display_name` luat din partea dinainte de `@` (de ex. `ion.popescu`). RLS: fiecare își citește și își modifică doar rândul lui. Colegii de cameră se văd prin funcțiile din TODO-42, nu prin `select` direct.
 4. **`lib/supabase/client.ts`** (browser) și **`lib/supabase/server.ts`** (server, cu cookie-uri; dacă TODO-31 l-a creat deja, îl refolosești). Cu `@supabase/ssr`; ești singurul din etapa asta care adaugă dependențe în `apps/web/package.json`.
+   - **De la TODO-51:** `app/(auth)/auth/callback/route.ts` există deja, dar fără Supabase doar trimite înapoi la `/login` (vezi `TODO-41` în cod); aici devine `exchangeCodeForSession`. Tot TODO-51 a pus în `app/(app)/dorm/layout.tsx` o verificare de sesiune pe client, care rămâne doar ca rezervă după `proxy.ts`.
 5. **`proxy.ts`** (în versiunea noastră de Next.js, `middleware.ts` s-a redenumit; citește `AGENTS.md` și ghidul din `node_modules/next/dist/docs/`): reîmprospătează sesiunea și trimite spre `/login?next=...` orice cerere spre `/dorm` fără sesiune. `/rooms` rămâne public.
 6. **Teste** pgTAP `supabase/tests/auth.test.sql`: hook-ul acceptă `ion.popescu@stud.ubbcluj.ro` și `ION@STUD.UBBCLUJ.RO`, respinge `x@gmail.com`, `x@ubbcluj.ro` și `x@stud.ubbcluj.ro.evil.com`; trigger-ul creează profilul; un utilizator nu citește profilul altuia.
 7. Actualizează nota de status și §3.1 din `CLAUDE.md`.
@@ -1326,6 +1327,7 @@ TODO-44 pe `main`, pentru că anulează rezervări.
 3. **Regula automată, ca și constantă:** de la 3 semnalări `not_working` de la oameni diferiți în 24 de ore, mașina apare cu avertismentul „Posibil defectă” în `laundry_day`, dar rămâne rezervabilă până o trece `dorm_admin` pe `out_of_order`. Așa un singur om nu poate bloca o mașină.
 4. Opțional, o semnalare `not_working` creează și un raport administrativ (TODO-46) cu categoria „spălătorie”, dacă TODO-46 e pe `main`. Altfel, notează în PR.
 5. **`features/dorm/queries/machines.ts`**: wrapper-e tipate.
+   - **Găsit la TODO-52, încă nedecis:** confirmarea „Scoate din uz” din UI spune câte rezervări viitoare se anulează, dar nicio funcție de aici nu întoarce numărul. Ce trebuie: fie `count_future_bookings(p_machine_id)` (doar `dorm_admin`, fără `user_id`), fie un pas „previzualizare” în `set_machine_status`. Până atunci UI-ul folosește mock-ul `countFutureBookings` din `features/dorm/mock/laundry.ts`.
 6. **Teste** pgTAP `supabase/tests/laundry_machines.test.sql`: un student nu poate schimba statusul; `out_of_order` anulează rezervările viitoare și nu le atinge pe cele trecute; pragul de 3; o mașină `out_of_order` nu se poate rezerva.
 
 #### Gata când
@@ -1950,9 +1952,11 @@ TODO-36 pentru endpoint. Până atunci, lucrezi pe un mock.
 - [ ] Lint, typecheck, teste verzi. PR revizuit de cine a făcut TODO-36.
 
 
-### TODO-51 `[ ]` Pagina de login și pagina `/dorm` cu „Intră cu un cod”
+### TODO-51 `[~]` Pagina de login și pagina `/dorm` cu „Intră cu un cod”
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-fe1-login-and-join` · **Backlog:** #08, #41
+**Asignat:** Bogdan · **Branch:** `feat/TODODorm` · **Backlog:** #08, #41
+
+**Stare:** UI-ul e făcut pe mock-uri, cu teste Vitest: datele vin din `features/dorm/backend.ts`, singurul loc de comutat pe `features/dorm/queries/` când intră backendul (mock-urile stau în `features/dorm/mock/`, cu starea în `localStorage`; login demo cu orice `…@stud.ubbcluj.ro` și codul `123456`, contul care începe cu `admin` e `dorm_admin`). Rămâne `[~]` până intră TODO-41 și TODO-43 și se scot mock-urile.
 
 #### De ce
 E ușa de intrare în modul: te loghezi cu emailul de student, introduci codul primit de la administrator sau de la un coleg și ajungi în camera ta.
@@ -1977,9 +1981,11 @@ TODO-41 (login) și TODO-43 (coduri). Până intră, lucrezi pe mock-uri cu acee
 - [ ] Un cod greșit și unul expirat arată mesajele corecte. Fără scroll orizontal la 375px; screenshot-uri în PR.
 - [ ] Niciun mock rămas. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-43.
 
-### TODO-52 `[ ]` Spălătoria: grila de sloturi, rezervarea și starea mașinilor
+### TODO-52 `[~]` Spălătoria: grila de sloturi, rezervarea și starea mașinilor
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-fe2-laundry` · **Backlog:** #42
+**Asignat:** Bogdan · **Branch:** `feat/TODODorm` · **Backlog:** #42
+
+**Stare:** UI-ul e făcut pe mock-uri, cu teste Vitest: datele vin din `features/dorm/backend.ts`, singurul loc de comutat pe `features/dorm/queries/` când intră backendul (mock-urile stau în `features/dorm/mock/`, cu starea în `localStorage`; login demo cu orice `…@stud.ubbcluj.ro` și codul `123456`, contul care începe cu `admin` e `dorm_admin`). Rămâne `[~]` până intră TODO-44 și TODO-45 și se scot mock-urile.
 
 #### De ce
 E ecranul pe care studenții îl vor deschide cel mai des: „când e liberă o mașină azi?”, din două atingeri.
@@ -2002,9 +2008,11 @@ TODO-44 (rezervări) și TODO-45 (starea mașinilor). Până intră, lucrezi pe 
 - [ ] Ca `dorm_admin`, „Scoate din uz” face mașina „Defectă”, iar rezervarea celuilalt apare anulată, cu motivul.
 - [ ] Fără scroll orizontal la 375px; screenshot-uri în PR. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-44.
 
-### TODO-53 `[ ]` Formularul de raportare și „Rapoartele mele”
+### TODO-53 `[~]` Formularul de raportare și „Rapoartele mele”
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-fe3-reports` · **Backlog:** #43
+**Asignat:** Bogdan · **Branch:** `feat/TODODorm` · **Backlog:** #43
+
+**Stare:** UI-ul e făcut pe mock-uri, cu teste Vitest: datele vin din `features/dorm/backend.ts`, singurul loc de comutat pe `features/dorm/queries/` când intră backendul (mock-urile stau în `features/dorm/mock/`, cu starea în `localStorage`; login demo cu orice `…@stud.ubbcluj.ro` și codul `123456`, contul care începe cu `admin` e `dorm_admin`). Rămâne `[~]` până intră TODO-46 și se scot mock-urile.
 
 #### De ce
 Raportul trebuie să se poată face în 30 de secunde, de pe telefon, cu o poză făcută pe loc. Iar studentul trebuie să vadă după aceea dacă problema e „în lucru” sau „rezolvată”.

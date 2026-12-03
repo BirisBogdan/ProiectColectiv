@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { signOut } from "@/features/dorm/backend";
+import { loginPath } from "@/features/dorm/lib/auth";
+import { useSession } from "@/features/dorm/use-session";
 import { useMessages } from "@/lib/i18n/use-locale";
 
 // Header and content share one width: edge padding grows with the screen, and the content
@@ -15,11 +18,14 @@ const NAV_CLASS =
 export default function AppLayout({ children }: LayoutProps<"/">) {
   const t = useMessages();
   const pathname = usePathname();
+  const router = useRouter();
+  const session = useSession();
   // /rooms/plan is its own tab; every other /rooms page belongs to "Săli".
   const onPlan = pathname.startsWith("/rooms/plan");
   const links = [
-    { href: "/rooms", label: t.nav.rooms, active: !onPlan },
+    { href: "/rooms", label: t.nav.rooms, active: pathname.startsWith("/rooms") && !onPlan },
     { href: "/rooms/plan", label: t.nav.plan, active: onPlan },
+    { href: "/dorm", label: t.nav.dorm, active: pathname.startsWith("/dorm") },
   ];
 
   return (
@@ -35,7 +41,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </span>
             <span className="hidden sm:inline">StudyRoom Finder</span>
           </Link>
-          <nav className="flex items-center gap-5">
+          <nav className="flex items-center gap-3 sm:gap-5">
             {links.map(({ href, label, active }) => (
               <Link
                 key={href}
@@ -48,6 +54,23 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
                 {label}
               </Link>
             ))}
+            {/* Nothing until the session is known, so a signed-in user never sees "Intră". */}
+            {session === null && (
+              <Link href={loginPath(pathname)} className="link text-xs whitespace-nowrap sm:text-sm">
+                {t.nav.signIn}
+              </Link>
+            )}
+            {session && (
+              <button
+                type="button"
+                onClick={() => {
+                  void signOut().then(() => router.push("/"));
+                }}
+                className="link text-xs whitespace-nowrap sm:text-sm"
+              >
+                {t.nav.signOut}
+              </button>
+            )}
             <LanguageSwitcher />
           </nav>
         </div>
