@@ -90,7 +90,7 @@ describe("getBuildingPlan", () => {
     vi.spyOn(statusModule, "computeStatus").mockImplementation((roomId) =>
       roomId === "c-510" ? { status: "occupied", until: "12:00" } : { status: "free", until: null },
     );
-    addCheckin("c-510", monday("09:30"));
+    await addCheckin("c-510", monday("09:30"));
 
     const plan = (await getBuildingPlan("fmi-central", monday("10:00")))!;
     const c510 = plan.floors.flatMap((f) => f.rooms).find((r) => r.id === "c-510")!;
