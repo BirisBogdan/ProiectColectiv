@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ROOM_ROW_COLUMNS, RoomCard } from "@/features/rooms/components/RoomCard";
 import { DayStripAxis } from "@/features/rooms/components/DayStrip";
+import { useLiveCheckins } from "@/features/rooms/hooks/useLiveCheckins";
+import { applyLiveCount } from "@/features/rooms/live-checkins";
 import { bucharestNow } from "@/features/rooms/server/time";
 import type { RoomWithStatus, TimeRange } from "@/features/rooms/types";
 import { useMessages } from "@/lib/i18n/use-locale";
@@ -90,6 +92,10 @@ export function RoomList({ selectedId = null }: { selectedId?: string | null }) 
   const [retry, setRetry] = useState(0);
   const [refreshFailed, setRefreshFailed] = useState(false);
 
+  // Live check-in counts (TODO-35): a check-in anywhere changes the matching card in the same
+  // second, without asking the server for the whole list.
+  useLiveCheckins((update) => setRooms((current) => applyLiveCount(current, update)));
+
   useEffect(() => {
     let disposed = false;
     let activeRequest: AbortController | null = null;
@@ -132,6 +138,9 @@ export function RoomList({ selectedId = null }: { selectedId?: string | null }) 
     }
 
     void loadRooms(true);
+    // Kept next to the live counts on purpose: it brings the status (a class starts or ends),
+    // drops check-ins that expired (no live event for those), and keeps the list right when
+    // Realtime is not connected or not configured (demo data, end-to-end tests).
     const interval = setInterval(() => void loadRooms(), 60_000);
 
     return () => {

@@ -10,5 +10,10 @@ export function CheckinSignal({ count }: { count: number }) {
   const t = useMessages();
   if (count === 0) return null;
 
-  return <span className="text-xs text-fg-muted tabular-nums">{checkinLabel(count, t.checkin)}</span>;
+  // The count changes live (TODO-35); a polite live region lets screen readers hear it.
+  return (
+    <span aria-live="polite" className="text-xs text-fg-muted tabular-nums">
+      {checkinLabel(count, t.checkin)}
+    </span>
+  );
 }

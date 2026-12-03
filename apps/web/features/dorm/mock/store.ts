@@ -4,6 +4,7 @@
 // Everything here goes away when features/dorm/backend.ts switches to Supabase.
 
 import type {
+  AnnouncementCategory,
   LaundryMachine,
   MachineIssueKind,
   MachineStatusValue,
@@ -79,6 +80,20 @@ export interface DemoIssue {
 
 export type DemoReport = MaintenanceReport & { email: string };
 
+/** An announcements row (TODO-48), with the author's email that the UI never receives. */
+export interface DemoAnnouncement {
+  id: string;
+  email: string;
+  floor: number | null;
+  category: AnnouncementCategory;
+  title: string;
+  body: string;
+  isOfficial: boolean;
+  createdAt: string;
+  expiresAt: string;
+  deletedAt: string | null;
+}
+
 export interface DemoState {
   version: 1;
   /** Active room of each demo account, by email. */
@@ -88,9 +103,67 @@ export interface DemoState {
   machineStatus: Record<string, MachineStatusValue>;
   issues: DemoIssue[];
   reports: DemoReport[];
+  announcements: DemoAnnouncement[];
 }
 
 const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+
+// Like the demo rows TODO-48 adds to seed.sql: one official, one per floor, and one expired
+// that must never show up.
+function seedAnnouncements(now: Date): DemoAnnouncement[] {
+  const at = (offset: number) => new Date(now.getTime() + offset).toISOString();
+  return [
+    {
+      id: "announcement-seed-1",
+      email: "admin.camin@stud.ubbcluj.ro",
+      floor: null,
+      category: "water",
+      title: "Oprire apă caldă joi, 09:00–13:00",
+      body: "Se schimbă o țeavă la subsol. Apa rece merge normal.",
+      isOfficial: true,
+      createdAt: at(-5 * HOUR),
+      expiresAt: at(3 * DAY),
+      deletedAt: null,
+    },
+    {
+      id: "announcement-seed-2",
+      email: "ana.pop@stud.ubbcluj.ro",
+      floor: 1,
+      category: "noise",
+      title: "Liniște după 22:00, avem sesiune",
+      body: "Mulțumim! Camera 101",
+      isOfficial: false,
+      createdAt: at(-2 * HOUR),
+      expiresAt: at(7 * DAY),
+      deletedAt: null,
+    },
+    {
+      id: "announcement-seed-3",
+      email: "andrei.toma@stud.ubbcluj.ro",
+      floor: 2,
+      category: "event",
+      title: "Seară de jocuri în sala de lectură",
+      body: "Vineri de la 20:00. Aduceți ce jocuri aveți.",
+      isOfficial: false,
+      createdAt: at(-DAY - 3 * HOUR),
+      expiresAt: at(2 * DAY),
+      deletedAt: null,
+    },
+    {
+      id: "announcement-seed-4",
+      email: "elena.rus@stud.ubbcluj.ro",
+      floor: null,
+      category: "lost_found",
+      title: "Am găsit o cheie la spălătorie",
+      body: "Expirat: nu trebuie să apară în listă.",
+      isOfficial: false,
+      createdAt: at(-8 * DAY),
+      expiresAt: at(-DAY),
+      deletedAt: null,
+    },
+  ];
+}
 
 function seed(now: Date): DemoState {
   const at = (offset: number) => new Date(now.getTime() + offset).toISOString();
@@ -174,6 +247,7 @@ function seed(now: Date): DemoState {
         statusChangedAt: at(-DAY / 2),
       },
     ],
+    announcements: seedAnnouncements(now),
   };
 }
 
@@ -195,7 +269,12 @@ export function readState(now = new Date()): DemoState {
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as DemoState;
-      if (parsed.version === 1) return parsed;
+      // A demo state saved before TODO-54 has no announcements: add the demo ones and keep
+      // the rest (room, bookings, reports), instead of a new version that would reset it all.
+      if (parsed.version === 1) {
+        parsed.announcements ??= seedAnnouncements(now);
+        return parsed;
+      }
     } catch {
       // Broken demo state: start again.
     }

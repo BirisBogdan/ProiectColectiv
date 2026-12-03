@@ -100,6 +100,17 @@ Butonul apare doar după ce endpointul din TODO-36 e pe `main` (API-ul trimite `
 - [ ] Cu „EN” ales, toate textele de mai sus sunt în engleză.
 - [ ] La 375px, butoanele au cel puțin 44px și nu apare scroll orizontal.
 
+## Etapa a 4-a: check-in-uri live
+
+Cu Supabase local pornit (`supabase start`, apoi `supabase db reset`) și `apps/web/.env.local` completat. Fără Supabase (`ROOMS_DATA_SOURCE=demo`) nu există actualizări live, doar reîncărcarea la un minut.
+
+- [ ] Două browsere (sau o fereastră normală și una privată) pe `/rooms`. „Sunt aici” pe `/rooms/c-510` în primul: în al doilea, cardul C510 arată „1 persoană aici” în cel mult 2 secunde, fără refresh.
+- [ ] „Am plecat” în primul: semnalul dispare din al doilea, tot fără refresh.
+- [ ] Cu `/rooms/c-510` deschis în al doilea browser (desktop, lista lângă sală): numărul se schimbă și în header, și pe card.
+- [ ] `StatusBadge` nu se schimbă din cauza unui check-in.
+- [ ] Cu Realtime oprit (`docker stop supabase_realtime_ubb-campus` sau rețeaua întreruptă din DevTools): lista se actualizează în continuare la un minut.
+- [ ] În consolă nu apar erori de hidratare; după ce pleci de pe `/rooms`, în tabul Network (WS) nu mai rămâne niciun canal `room-checkins` deschis.
+
 ## Telefon
 
 - [ ] Lățime 375px (DevTools): fără scroll orizontal pe `/`, `/rooms`, `/rooms/c-510`, `/rooms/plan`.

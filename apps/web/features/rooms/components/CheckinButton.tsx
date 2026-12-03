@@ -6,8 +6,10 @@ import { bucharestNow } from "@/features/rooms/server/time";
 import type { Checkin } from "@/features/rooms/types";
 import { useMessages } from "@/lib/i18n/use-locale";
 
-// No login yet, so the browser remembers its own check-in. Supabase replaces this
-// with a per-user row (backlog #08, #22).
+// No login yet, so the browser remembers its own check-in. The check-ins themselves are in
+// Supabase (TODO-34) and their counts arrive live (TODO-35), but without auth.uid() the server
+// cannot say which check-in is "mine". After sign-in (TODO-41) "mine" comes from the server
+// (room_checkins, the "Users can read their own check-ins" policy) and this key goes away.
 export const CHECKIN_STORAGE_KEY = "ubb.checkin";
 
 export type CheckinState = "none" | "here" | "elsewhere";
