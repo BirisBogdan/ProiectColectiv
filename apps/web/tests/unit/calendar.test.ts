@@ -103,13 +103,13 @@ describe("entriesToday", () => {
 describe("24 December 2026 (holiday)", () => {
   const christmasEve = new Date("2026-12-24T10:30:00Z");
 
-  it("every room is unknown", () => {
-    const all = listRooms({}, christmasEve);
+  it("every room is unknown", async () => {
+    const all = await listRooms({}, christmasEve);
     expect(all.length).toBeGreaterThan(0);
     expect(all.every((r) => r.status === "unknown")).toBe(true);
   });
 
-  it("the free-now filter shows no room", () => {
-    expect(listRooms({ freeOnly: true }, christmasEve)).toEqual([]);
+  it("the free-now filter shows no room", async () => {
+    expect(await listRooms({ freeOnly: true }, christmasEve)).toEqual([]);
   });
 });

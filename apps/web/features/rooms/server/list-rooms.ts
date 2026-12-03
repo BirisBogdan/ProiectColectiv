@@ -1,12 +1,8 @@
-import { buildings } from "../data/buildings";
-import { rooms } from "../data/rooms";
-import { scheduleEntries } from "../data/schedule";
-import type { RoomListItem, RoomStatus, RoomWithStatus } from "../types";
-import { entriesToday } from "./calendar";
+import type { RoomListItem, RoomStatus, RoomWithStatus, TimeRange } from "../types";
 import { countActiveCheckins } from "./checkins";
 import { recentReportsFor } from "./reports";
 import { isFreeFor } from "./free-for";
-import { computeStatus } from "./status";
+import { getRoomsSource } from "./source";
 
 export interface RoomFilters {
   buildingId?: string;
@@ -27,27 +23,29 @@ const STATUS_ORDER: Record<RoomStatus, number> = {
  * Lists rooms enriched with their building name and current status,
  * filtered by the given criteria and sorted by status (free -> occupied -> unknown)
  * then alphabetically by room code.
+ *
+ * Rooms and status come from the rooms source (Supabase, TODO-31). Check-ins and reports are
+ * still the in-memory stores until TODO-34 moves them to the database.
  */
-export function listRooms(filters: RoomFilters, now: Date): RoomWithStatus[] {
-  const buildingNames = new Map(buildings.map((b) => [b.id, b.name]));
+export async function listRooms(filters: RoomFilters, now: Date): Promise<RoomWithStatus[]> {
+  const rows = await getRoomsSource().roomsWithStatus(now);
 
-  return rooms
-    .map((room): RoomWithStatus => {
-      const { status, until } = computeStatus(room.id, scheduleEntries, now);
-      return {
-        ...room,
-        buildingName: buildingNames.get(room.buildingId) ?? "",
-        status,
-        until,
-        activeCheckins: countActiveCheckins(room.id, now),
-        recentReports: recentReportsFor(room.id, now),
-      };
-    })
+  return rows
+    .map((room): RoomWithStatus => ({
+      ...room,
+      activeCheckins: countActiveCheckins(room.id, now),
+      recentReports: recentReportsFor(room.id, now),
+    }))
     .filter((room) => {
       if (filters.buildingId && room.buildingId !== filters.buildingId) {
         return false;
       }
-      if (filters.minCapacity !== undefined && room.capacity < filters.minCapacity) {
+      // A room whose capacity is not checked yet (null) never passes a minimum: we do not
+      // promise seats we have not counted.
+      if (
+        filters.minCapacity !== undefined &&
+        (room.capacity === null || room.capacity < filters.minCapacity)
+      ) {
         return false;
       }
       if (filters.outlets && !room.hasOutlets) {
@@ -74,9 +72,20 @@ export function listRooms(filters: RoomFilters, now: Date): RoomWithStatus[] {
 }
 
 /** listRooms plus each room's classes today (start and end only), for the list's day strip. */
-export function listRoomsWithToday(filters: RoomFilters, now: Date): RoomListItem[] {
-  return listRooms(filters, now).map((room) => ({
+export async function listRoomsWithToday(filters: RoomFilters, now: Date): Promise<RoomListItem[]> {
+  // One query for every room's classes today, not one per room.
+  const [rooms, entries] = await Promise.all([
+    listRooms(filters, now),
+    getRoomsSource().entriesOn(now),
+  ]);
+  const byRoom = new Map<string, TimeRange[]>();
+  for (const { roomId, start, end } of entries) {
+    const list = byRoom.get(roomId) ?? [];
+    list.push({ start, end });
+    byRoom.set(roomId, list);
+  }
+  return rooms.map((room) => ({
     ...room,
-    today: entriesToday(room.id, scheduleEntries, now).map(({ start, end }) => ({ start, end })),
+    today: (byRoom.get(room.id) ?? []).sort((a, b) => a.start.localeCompare(b.start)),
   }));
 }

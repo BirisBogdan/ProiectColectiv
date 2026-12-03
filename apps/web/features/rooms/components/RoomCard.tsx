@@ -34,9 +34,13 @@ export function RoomCard({
   const t = useMessages();
   // Classes for the wide, one-row-per-room layout; dropped when the row is compact.
   const wide = (classes: string) => (compact ? "" : classes);
-  const location = `${room.buildingName} · ${
-    room.floor === 0 ? t.room.groundFloor : `${t.room.floor} ${room.floor}`
-  }`;
+  // A floor not checked yet (null) is left out rather than guessed.
+  const location =
+    room.floor === null
+      ? room.buildingName
+      : `${room.buildingName} · ${room.floor === 0 ? t.room.groundFloor : `${t.room.floor} ${room.floor}`}`;
+  const capacity =
+    room.capacity === null ? t.room.capacityNotChecked : t.room.capacity(room.capacity);
   const amenities = [
     room.hasOutlets && t.room.outlets,
     room.hasProjector && t.room.projector,
@@ -74,14 +78,12 @@ export function RoomCard({
 
         {/* Compact rows: one muted line. Wide rows put the same facts in their own columns. */}
         <p className={`order-last col-span-2 truncate text-xs text-fg-subtle ${wide("lg:hidden")}`}>
-          {[location, t.room.capacity(room.capacity), ...amenities].join(" · ")}
+          {[location, capacity, ...amenities].join(" · ")}
         </p>
         {!compact && (
           <>
             <span className="hidden truncate text-sm text-fg-muted lg:block">{location}</span>
-            <span className="hidden text-sm text-fg-muted tabular-nums lg:block">
-              {t.room.capacity(room.capacity)}
-            </span>
+            <span className="hidden text-sm text-fg-muted tabular-nums lg:block">{capacity}</span>
             <span
               className={`hidden truncate text-sm lg:block ${amenities.length ? "text-fg-muted" : "text-fg-subtle"}`}
             >

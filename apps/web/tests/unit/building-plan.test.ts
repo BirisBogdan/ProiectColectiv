@@ -53,12 +53,12 @@ describe("getBuildingPlan", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns null for an unknown building", () => {
-    expect(getBuildingPlan("nu-exista", monday("10:00"))).toBeNull();
+  it("returns null for an unknown building", async () => {
+    expect(await getBuildingPlan("nu-exista", monday("10:00"))).toBeNull();
   });
 
-  it("contains only the building's rooms, each exactly once", () => {
-    const plan = getBuildingPlan("fmi-central", monday("10:00"))!;
+  it("contains only the building's rooms, each exactly once", async () => {
+    const plan = (await getBuildingPlan("fmi-central", monday("10:00")))!;
     expect(plan.building.id).toBe("fmi-central");
 
     const placed = plan.floors.flatMap((f) => f.rooms.map((r) => r.id)).sort();
@@ -69,16 +69,16 @@ describe("getBuildingPlan", () => {
     expect(placed).toEqual(expected);
   });
 
-  it("sorts floors ascending and puts each room on its own floor", () => {
-    const plan = getBuildingPlan("fmi-central", monday("10:00"))!;
+  it("sorts floors ascending and puts each room on its own floor", async () => {
+    const plan = (await getBuildingPlan("fmi-central", monday("10:00")))!;
     expect(plan.floors.map((f) => f.floor)).toEqual([0, 1, 5]);
     for (const floor of plan.floors) {
       expect(floor.rooms.every((r) => r.floor === floor.floor)).toBe(true);
     }
   });
 
-  it("sorts rooms within a floor by row, then column", () => {
-    const plan = getBuildingPlan("fsega", monday("10:00"))!;
+  it("sorts rooms within a floor by row, then column", async () => {
+    const plan = (await getBuildingPlan("fsega", monday("10:00")))!;
     for (const floor of plan.floors) {
       const cells = floor.rooms.map((r) => [r.row, r.col]);
       const sorted = [...cells].sort(([ra, ca], [rb, cb]) => ra - rb || ca - cb);
@@ -86,13 +86,13 @@ describe("getBuildingPlan", () => {
     }
   });
 
-  it("carries the position, status and check-ins of each room", () => {
+  it("carries the position, status and check-ins of each room", async () => {
     vi.spyOn(statusModule, "computeStatus").mockImplementation((roomId) =>
       roomId === "c-510" ? { status: "occupied", until: "12:00" } : { status: "free", until: null },
     );
     addCheckin("c-510", monday("09:30"));
 
-    const plan = getBuildingPlan("fmi-central", monday("10:00"))!;
+    const plan = (await getBuildingPlan("fmi-central", monday("10:00")))!;
     const c510 = plan.floors.flatMap((f) => f.rooms).find((r) => r.id === "c-510")!;
     expect(c510).toMatchObject({
       ...roomPositions["c-510"],

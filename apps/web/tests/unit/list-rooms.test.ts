@@ -47,8 +47,8 @@ describe("listRooms", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns all rooms with buildingName and status when no filters are applied", () => {
-    const result = listRooms({}, monday("10:30"));
+  it("returns all rooms with buildingName and status when no filters are applied", async () => {
+    const result = await listRooms({}, monday("10:30"));
     expect(result).toHaveLength(rooms.length);
     for (const room of result) {
       expect(room.buildingName).toBeTruthy();
@@ -56,37 +56,37 @@ describe("listRooms", () => {
     }
   });
 
-  it("filters by buildingId", () => {
-    const fmiRooms = listRooms({ buildingId: "fmi-central" }, monday("10:30"));
+  it("filters by buildingId", async () => {
+    const fmiRooms = await listRooms({ buildingId: "fmi-central" }, monday("10:30"));
     expect(fmiRooms.length).toBeGreaterThan(0);
     expect(fmiRooms.every((r) => r.buildingId === "fmi-central")).toBe(true);
     expect(fmiRooms.every((r) => r.buildingName === "Clădirea Centrală")).toBe(true);
 
-    const fsegaRooms = listRooms({ buildingId: "fsega" }, monday("10:30"));
+    const fsegaRooms = await listRooms({ buildingId: "fsega" }, monday("10:30"));
     expect(fsegaRooms.length).toBeGreaterThan(0);
     expect(fsegaRooms.every((r) => r.buildingId === "fsega")).toBe(true);
     expect(fsegaRooms.every((r) => r.buildingName === "FSEGA")).toBe(true);
   });
 
-  it("filters by minCapacity", () => {
-    const result = listRooms({ minCapacity: 80 }, monday("10:30"));
+  it("filters by minCapacity", async () => {
+    const result = await listRooms({ minCapacity: 80 }, monday("10:30"));
     expect(result.length).toBeGreaterThan(0);
-    expect(result.every((r) => r.capacity >= 80)).toBe(true);
+    expect(result.every((r) => r.capacity !== null && r.capacity >= 80)).toBe(true);
   });
 
-  it("filters by outlets", () => {
-    const result = listRooms({ outlets: true }, monday("10:30"));
+  it("filters by outlets", async () => {
+    const result = await listRooms({ outlets: true }, monday("10:30"));
     expect(result.length).toBeGreaterThan(0);
     expect(result.every((r) => r.hasOutlets)).toBe(true);
   });
 
-  it("filters by projector", () => {
-    const result = listRooms({ projector: true }, monday("10:30"));
+  it("filters by projector", async () => {
+    const result = await listRooms({ projector: true }, monday("10:30"));
     expect(result.length).toBeGreaterThan(0);
     expect(result.every((r) => r.hasProjector)).toBe(true);
   });
 
-  it("filters by freeOnly", () => {
+  it("filters by freeOnly", async () => {
     const statusMap: Record<string, RoomStatus> = {
       "c-510": "occupied",
       "c-512": "free",
@@ -97,23 +97,29 @@ describe("listRooms", () => {
       until: null,
     }));
 
-    const result = listRooms({ freeOnly: true }, monday("10:30"));
+    const result = await listRooms({ freeOnly: true }, monday("10:30"));
     expect(result.map((r) => r.id)).toEqual(["c-512"]);
     expect(result.every((r) => r.status === "free")).toBe(true);
   });
 
-  it("applies multiple filters combined", () => {
-    const result = listRooms(
+  it("applies multiple filters combined", async () => {
+    const result = await listRooms(
       { buildingId: "fmi-central", projector: true, minCapacity: 100 },
       monday("10:30"),
     );
     expect(result.length).toBeGreaterThan(0);
     expect(
-      result.every((r) => r.buildingId === "fmi-central" && r.hasProjector && r.capacity >= 100),
+      result.every(
+        (r) =>
+          r.buildingId === "fmi-central" &&
+          r.hasProjector &&
+          r.capacity !== null &&
+          r.capacity >= 100,
+      ),
     ).toBe(true);
   });
 
-  it("sorts rooms by status (free -> occupied -> unknown) and then by code", () => {
+  it("sorts rooms by status (free -> occupied -> unknown) and then by code", async () => {
     const statusByRoom: Record<string, RoomStatus> = {
       "c-510": "occupied", // C510
       "c-512": "free", // C512
@@ -131,7 +137,7 @@ describe("listRooms", () => {
       until: null,
     }));
 
-    const result = listRooms({}, monday("10:30"));
+    const result = await listRooms({}, monday("10:30"));
 
     expect(result.map((r) => `${r.status}:${r.code}`)).toEqual([
       "free:2/I",
@@ -152,7 +158,7 @@ describe("GET /api/rooms", () => {
     const req = new NextRequest(
       "http://localhost:3000/api/rooms?buildingId=fmi-central&projector=1",
     );
-    const res = GET(req);
+    const res = await GET(req);
     expect(res.status).toBe(200);
     const data = (await res.json()) as RoomWithStatus[];
     expect(data.length).toBeGreaterThan(0);
@@ -161,7 +167,7 @@ describe("GET /api/rooms", () => {
 
   it("returns all rooms instead of an error when minCapacity=abc", async () => {
     const req = new NextRequest("http://localhost:3000/api/rooms?minCapacity=abc");
-    const res = GET(req);
+    const res = await GET(req);
     expect(res.status).toBe(200);
     const data = (await res.json()) as RoomWithStatus[];
     expect(data).toHaveLength(rooms.length);

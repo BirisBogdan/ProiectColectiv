@@ -46,7 +46,7 @@
 | TODO-28 | `[DONE]`    | Backend | Catalogul real al sălilor FMI | Diana      |
 | TODO-29 | `[ ]`    | Backend | Importul automat pe GitHub Actions | _(liber)_      |
 | TODO-30 | `[~]`    | Backend | `room_status` în SQL: săptămâni pare/impare și perioada de cursuri | Buruian Bogdan |
-| TODO-31 | `[ ]`    | Backend | Aplicația citește sălile și orarul din Supabase | _(liber)_      |
+| TODO-31 | `[DONE]`    | Backend | Aplicația citește sălile și orarul din Supabase | Diana     |
 | TODO-32 | `[POSTPONED]`    | Backend | Adaptorul FSEGA și sălile FSEGA | _(liber)_      |
 | TODO-33 | `[~]`    | Backend | Tabelul `room_checkins`: check-in-uri care rămân după restart | Buruian Bogdan |
 | TODO-34 | `[ ]`    | Backend | Check-in-ul trece pe baza de date | _(liber)_      |
@@ -1078,9 +1078,9 @@ Nimic. Supabase local și Docker.
 - [ ] `room_status` pentru 24 decembrie 2026 întoarce `unknown` pentru orice sală.
 - [ ] PR revizuit de cine a făcut TODO-19.
 
-### TODO-31 `[ ]` Aplicația citește sălile și orarul din Supabase
+### TODO-31 `[DONE]` Aplicația citește sălile și orarul din Supabase
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be18-read-supabase` · **Backlog:** #16, #19, #20
+**Asignat:** Diana · **Branch:** `feat/srf-be18-read-supabase` · **Backlog:** #16, #19, #20
 
 #### De ce
 Până nu face pasul ăsta, tot importul de mai sus nu se vede în aplicație: rutele citesc în continuare `features/rooms/data/*.ts`. Contractul din `types.ts` a fost gândit tocmai ca frontendul să nu se schimbe la trecere.

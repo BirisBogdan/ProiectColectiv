@@ -28,11 +28,19 @@ export function RoomHeader({ room }: { room: RoomWithStatus }) {
       <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-4">
         <div className={`${CELL} border-r border-b sm:border-b-0`}>
           <dt className="text-xs text-fg-subtle">{t.room.floor}</dt>
-          <dd className="text-sm font-semibold">{room.floor === 0 ? t.room.groundFloor : room.floor}</dd>
+          <dd className="text-sm font-semibold">
+            {room.floor === null
+              ? t.room.notChecked
+              : room.floor === 0
+                ? t.room.groundFloor
+                : room.floor}
+          </dd>
         </div>
         <div className={`${CELL} border-b sm:border-r sm:border-b-0`}>
           <dt className="text-xs text-fg-subtle">{t.room.capacityLabel}</dt>
-          <dd className="text-sm font-semibold tabular-nums">{t.room.capacity(room.capacity)}</dd>
+          <dd className="text-sm font-semibold tabular-nums">
+            {room.capacity === null ? t.room.notChecked : t.room.capacity(room.capacity)}
+          </dd>
         </div>
         <div className={`${CELL} border-r`}>
           <dt className="text-xs text-fg-subtle">{t.room.outlets}</dt>

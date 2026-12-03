@@ -11,8 +11,9 @@ export interface Room {
   id: string; // ex. "c-510"
   buildingId: string;
   code: string; // codul din orar, ex. "C510"
-  floor: number;
-  capacity: number;
+  // null = not checked yet (the real catalog, TODO-28): never guessed, never shown as a number.
+  floor: number | null;
+  capacity: number | null;
   hasOutlets: boolean; // prize
   hasProjector: boolean;
 }

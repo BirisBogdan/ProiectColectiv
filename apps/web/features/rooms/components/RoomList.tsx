@@ -51,11 +51,12 @@ export function isRoomList(value: unknown): value is ListedRoom[] {
         typeof room.code === "string" &&
         "buildingName" in room &&
         typeof room.buildingName === "string" &&
+        // null = not checked yet (TODO-28, TODO-31).
         "floor" in room &&
-        Number.isInteger(room.floor) &&
+        (room.floor === null || Number.isInteger(room.floor)) &&
         "capacity" in room &&
-        typeof room.capacity === "number" &&
-        Number.isFinite(room.capacity) &&
+        (room.capacity === null ||
+          (typeof room.capacity === "number" && Number.isFinite(room.capacity))) &&
         "hasOutlets" in room &&
         typeof room.hasOutlets === "boolean" &&
         "hasProjector" in room &&

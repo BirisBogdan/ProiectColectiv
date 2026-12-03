@@ -1,3 +1,6 @@
+// Since TODO-31 the app reads Supabase; this file is only a fixture for the unit and end-to-end
+// tests (ROOMS_DATA_SOURCE=demo, server/demo-source.ts). Keep it in step with supabase/seed.sql.
+//
 // DEMO data, not the official academic calendar. Replace it with the real calendar of the
 // university year when we have it (see "Ce rămâne deschis" in TODO.md).
 //

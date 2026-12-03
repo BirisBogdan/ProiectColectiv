@@ -8,12 +8,12 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(60);
 
--- 1-5: RLS on room_schedule (anon cannot read/write; authenticated can read, cannot insert/update/delete)
+-- 1-5: RLS on room_schedule (anon can read since TODO-31 but cannot write; authenticated can read, cannot insert/update/delete)
 set local role anon;
 
-select is_empty(
+select isnt_empty(
   'select * from public.room_schedule',
-  'anon cannot read room_schedule'
+  'anon can read room_schedule (TODO-31)'
 );
 
 select throws_ok(
@@ -326,9 +326,9 @@ select results_eq(
 -- teaching_periods: RLS and constraints (like TODO-17)
 set local role anon;
 
-select is_empty(
+select isnt_empty(
   'select * from public.teaching_periods',
-  'anon cannot read teaching_periods'
+  'anon can read teaching_periods (TODO-31)'
 );
 
 select throws_ok(

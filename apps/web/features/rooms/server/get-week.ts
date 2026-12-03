@@ -1,7 +1,5 @@
-import { buildings } from "../data/buildings";
-import { rooms } from "../data/rooms";
-import { scheduleEntries } from "../data/schedule";
 import type { ScheduleEntry } from "../types";
+import { getRoomsSource } from "./source";
 
 export interface FreeSlot {
   start: string; // "HH:MM"
@@ -53,12 +51,15 @@ export function freeSlots(entries: ScheduleEntry[]): FreeSlot[] {
 }
 
 /** The whole week of a room (7 days, with free slots), or null if the room does not exist. */
-export function getRoomWeek(id: string): RoomWeek | null {
-  const room = rooms.find((r) => r.id === id);
+export async function getRoomWeek(id: string): Promise<RoomWeek | null> {
+  const source = getRoomsSource();
+  // The status is not used here; any moment works to read the room's code and building name.
+  const [rows, roomEntries] = await Promise.all([
+    source.roomsWithStatus(new Date(), id),
+    source.weekEntries(id),
+  ]);
+  const room = rows[0];
   if (!room) return null;
-
-  const building = buildings.find((b) => b.id === room.buildingId);
-  const roomEntries = scheduleEntries.filter((e) => e.roomId === room.id);
 
   const days = DAYS.map((day) => {
     const entries = roomEntries
@@ -70,7 +71,7 @@ export function getRoomWeek(id: string): RoomWeek | null {
   return {
     roomId: room.id,
     code: room.code,
-    buildingName: building?.name ?? "",
+    buildingName: room.buildingName,
     days,
   };
 }

@@ -90,34 +90,34 @@ describe("freeSlots", () => {
 });
 
 describe("getRoomWeek", () => {
-  it("returns null for an unknown room id", () => {
-    expect(getRoomWeek("nu-exista")).toBeNull();
+  it("returns null for an unknown room id", async () => {
+    expect(await getRoomWeek("nu-exista")).toBeNull();
   });
 
-  it("returns the room, its code and its building name", () => {
-    const week = getRoomWeek("c-512");
+  it("returns the room, its code and its building name", async () => {
+    const week = await getRoomWeek("c-512");
     expect(week?.roomId).toBe("c-512");
     expect(week?.code).toBe("C512");
     expect(week?.buildingName).toBe("Clădirea Centrală");
-    expect(getRoomWeek("s-12")?.buildingName).toBe("FSEGA");
+    expect((await getRoomWeek("s-12"))?.buildingName).toBe("FSEGA");
   });
 
-  it("always returns 7 days, Monday to Sunday, even for a room without classes", () => {
+  it("always returns 7 days, Monday to Sunday, even for a room without classes", async () => {
     for (const id of ["c-510", "5-i"]) {
-      expect(getRoomWeek(id)?.days.map((d) => d.day)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+      expect((await getRoomWeek(id))?.days.map((d) => d.day)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     }
   });
 
-  it("gives an empty room the whole window every day", () => {
-    const week = getRoomWeek("5-i");
+  it("gives an empty room the whole window every day", async () => {
+    const week = await getRoomWeek("5-i");
     for (const d of week!.days) {
       expect(d.entries).toEqual([]);
       expect(d.freeSlots).toEqual([{ start: "08:00", end: "20:00" }]);
     }
   });
 
-  it("has only the entries of the requested room, on the right day, sorted by start", () => {
-    const week = getRoomWeek("c-510")!;
+  it("has only the entries of the requested room, on the right day, sorted by start", async () => {
+    const week = (await getRoomWeek("c-510"))!;
     for (const d of week.days) {
       expect(d.entries.every((e) => e.roomId === "c-510" && e.day === d.day)).toBe(true);
       const starts = d.entries.map((e) => e.start);
@@ -127,8 +127,8 @@ describe("getRoomWeek", () => {
     expect(total).toBe(scheduleEntries.filter((e) => e.roomId === "c-510").length);
   });
 
-  it("computes the free slots from each day's entries", () => {
-    const week = getRoomWeek("c-510")!;
+  it("computes the free slots from each day's entries", async () => {
+    const week = (await getRoomWeek("c-510"))!;
     // c-510 has back-to-back classes 08:00-16:00 on weekdays, nothing on weekends.
     expect(week.days[0].freeSlots).toEqual([{ start: "16:00", end: "20:00" }]);
     expect(week.days[5].freeSlots).toEqual([{ start: "08:00", end: "20:00" }]);

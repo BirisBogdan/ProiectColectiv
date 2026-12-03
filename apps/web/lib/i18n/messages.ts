@@ -74,6 +74,9 @@ const ro = {
     capacityLabel: "Capacitate",
     groundFloor: "Parter",
     capacity: (count: number) => `${count} locuri`,
+    // Floor or capacity not checked yet (null in the catalog, TODO-28).
+    notChecked: "Neverificat",
+    capacityNotChecked: "Locuri neverificate",
     outlets: "Prize",
     projector: "Proiector",
     yes: "Da",
@@ -440,6 +443,8 @@ const en: Messages = {
     capacityLabel: "Capacity",
     groundFloor: "Ground floor",
     capacity: (count) => `${count} seats`,
+    notChecked: "Not checked",
+    capacityNotChecked: "Seats not checked",
     outlets: "Outlets",
     projector: "Projector",
     yes: "Yes",

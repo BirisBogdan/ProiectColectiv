@@ -172,23 +172,23 @@ describe("POST /api/rooms/[id]/reports", () => {
 });
 
 describe("reports in the room data", () => {
-  it("every room has recentReports, empty by default", () => {
-    expect(getRoomDetail("c-510", NOW)!.room.recentReports).toEqual([]);
-    expect(listRooms({}, NOW).every((room) => Array.isArray(room.recentReports))).toBe(true);
+  it("every room has recentReports, empty by default", async () => {
+    expect((await getRoomDetail("c-510", NOW))!.room.recentReports).toEqual([]);
+    expect((await listRooms({}, NOW)).every((room) => Array.isArray(room.recentReports))).toBe(true);
   });
 
-  it("do not change the status of the room", () => {
-    const before = getRoomDetail("c-510", NOW)!.room;
+  it("do not change the status of the room", async () => {
+    const before = (await getRoomDetail("c-510", NOW))!.room;
     addReport("c-510", { kind: "occupied", note: null }, NOW);
     addReport("c-510", { kind: "wrong_schedule", note: null }, NOW);
-    const after = getRoomDetail("c-510", NOW)!.room;
+    const after = (await getRoomDetail("c-510", NOW))!.room;
     expect(after.recentReports).toHaveLength(2);
     expect({ status: after.status, until: after.until }).toEqual({ status: before.status, until: before.until });
   });
 
-  it("show up in the list of rooms too", () => {
+  it("show up in the list of rooms too", async () => {
     addReport("c-510", { kind: "outlets", note: null }, NOW);
-    const room = listRooms({}, NOW).find((r) => r.id === "c-510")!;
+    const room = (await listRooms({}, NOW)).find((r) => r.id === "c-510")!;
     expect(room.recentReports).toEqual([{ kind: "outlets", count: 1 }]);
   });
 });

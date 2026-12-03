@@ -23,6 +23,8 @@ export default defineConfig({
   // The production build, as users get it. Locally, a server already on 3100 is reused.
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
+    // The demo data of features/rooms/data/, not Supabase: CI has no database (TODO-31).
+    env: { ROOMS_DATA_SOURCE: "demo" },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

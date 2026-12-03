@@ -84,22 +84,22 @@ describe("listRooms with minFreeHours", () => {
     );
   }
 
-  it("keeps only rooms free for at least N hours", () => {
+  it("keeps only rooms free for at least N hours", async () => {
     mockStatus();
-    const result = listRooms({ minFreeHours: 2 }, monday("10:00"));
+    const result = await listRooms({ minFreeHours: 2 }, monday("10:00"));
     expect(result.map((r) => r.id).sort()).toEqual(["c-510", "gamma", "l-001", "s-10"]);
   });
 
-  it("combines with buildingId", () => {
+  it("combines with buildingId", async () => {
     mockStatus();
-    const result = listRooms({ buildingId: "fmi-central", minFreeHours: 2 }, monday("10:00"));
+    const result = await listRooms({ buildingId: "fmi-central", minFreeHours: 2 }, monday("10:00"));
     expect(result.map((r) => r.id).sort()).toEqual(["c-510", "gamma", "l-001"]);
     expect(result.every((r) => r.buildingId === "fmi-central")).toBe(true);
   });
 
-  it("keeps the usual sort order", () => {
+  it("keeps the usual sort order", async () => {
     mockStatus();
-    const result = listRooms({ minFreeHours: 1 }, monday("10:00"));
+    const result = await listRooms({ minFreeHours: 1 }, monday("10:00"));
     const codes = result.map((r) => r.code);
     expect(codes).toEqual([...codes].sort((a, b) => a.localeCompare(b)));
   });
@@ -107,14 +107,14 @@ describe("listRooms with minFreeHours", () => {
 
 describe("GET /api/rooms?minFreeHours", () => {
   it("returns all rooms instead of an error when minFreeHours=abc", async () => {
-    const res = GET(new NextRequest("http://localhost:3000/api/rooms?minFreeHours=abc"));
+    const res = await GET(new NextRequest("http://localhost:3000/api/rooms?minFreeHours=abc"));
     expect(res.status).toBe(200);
     const data = (await res.json()) as RoomWithStatus[];
     expect(data).toHaveLength(rooms.length);
   });
 
   it("never returns an occupied or unknown room", async () => {
-    const res = GET(new NextRequest("http://localhost:3000/api/rooms?minFreeHours=2"));
+    const res = await GET(new NextRequest("http://localhost:3000/api/rooms?minFreeHours=2"));
     expect(res.status).toBe(200);
     const data = (await res.json()) as RoomWithStatus[];
     expect(data.every((r) => r.status === "free")).toBe(true);

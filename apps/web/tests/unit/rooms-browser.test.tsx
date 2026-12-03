@@ -37,17 +37,19 @@ describe("selectedRoomId", () => {
 });
 
 describe("listRoomsWithToday", () => {
-  it("adds today's class times to the same rooms, in the same order", () => {
+  it("adds today's class times to the same rooms, in the same order", async () => {
     const now = monday("10:30");
-    const withToday = listRoomsWithToday({}, now);
-    expect(withToday.map((r) => r.id)).toEqual(listRooms({}, now).map((r) => r.id));
+    const withToday = await listRoomsWithToday({}, now);
+    expect(withToday.map((r) => r.id)).toEqual((await listRooms({}, now)).map((r) => r.id));
     const c510 = withToday.find((r) => r.id === "c-510")!;
     expect(c510.today[0]).toEqual({ start: "08:00", end: "10:00" });
     expect(c510.today.every((range) => Object.keys(range).join() === "start,end")).toBe(true);
   });
 
-  it("gives rooms without classes an empty day", () => {
-    expect(listRoomsWithToday({}, monday("10:30")).find((r) => r.id === "5-i")?.today).toEqual([]);
+  it("gives rooms without classes an empty day", async () => {
+    expect(
+      (await listRoomsWithToday({}, monday("10:30"))).find((r) => r.id === "5-i")?.today,
+    ).toEqual([]);
   });
 });
 
