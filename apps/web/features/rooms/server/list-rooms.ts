@@ -1,5 +1,5 @@
 import type { RoomListItem, RoomStatus, RoomWithStatus, TimeRange } from "../types";
-import { countActiveCheckins } from "./checkins";
+import { activeCheckinCounts } from "./checkins";
 import { recentReportsFor } from "./reports";
 import { isFreeFor } from "./free-for";
 import { getRoomsSource } from "./source";
@@ -24,16 +24,20 @@ const STATUS_ORDER: Record<RoomStatus, number> = {
  * filtered by the given criteria and sorted by status (free -> occupied -> unknown)
  * then alphabetically by room code.
  *
- * Rooms and status come from the rooms source (Supabase, TODO-31). Check-ins and reports are
- * still the in-memory stores until TODO-34 moves them to the database.
+ * Rooms and status come from the rooms source (Supabase, TODO-31); check-ins from
+ * room_checkin_counts, in one query for the whole list (TODO-34). Reports are still the
+ * in-memory store of reports.ts.
  */
 export async function listRooms(filters: RoomFilters, now: Date): Promise<RoomWithStatus[]> {
-  const rows = await getRoomsSource().roomsWithStatus(now);
+  const [rows, checkins] = await Promise.all([
+    getRoomsSource().roomsWithStatus(now),
+    activeCheckinCounts(now),
+  ]);
 
   return rows
     .map((room): RoomWithStatus => ({
       ...room,
-      activeCheckins: countActiveCheckins(room.id, now),
+      activeCheckins: checkins.get(room.id) ?? 0,
       recentReports: recentReportsFor(room.id, now),
     }))
     .filter((room) => {

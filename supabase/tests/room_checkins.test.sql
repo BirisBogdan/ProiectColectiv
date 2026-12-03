@@ -108,11 +108,9 @@ select throws_ok(
   'anon cannot delete from room_checkins directly'
 );
 
-select throws_ok(
+select lives_ok(
   'select * from public.room_checkin_counts',
-  '42501',
-  null,
-  'anon cannot read room_checkin_counts (it would leak the room catalog)'
+  'anon can read room_checkin_counts (TODO-34: the catalog is public since TODO-31)'
 );
 
 -- countActiveCheckins: per room, rooms kept separate, empty rooms are 0 -----------------

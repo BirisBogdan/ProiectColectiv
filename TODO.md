@@ -49,7 +49,7 @@
 | TODO-31 | `[DONE]`    | Backend | Aplicația citește sălile și orarul din Supabase | Diana     |
 | TODO-32 | `[POSTPONED]`    | Backend | Adaptorul FSEGA și sălile FSEGA | _(liber)_      |
 | TODO-33 | `[~]`    | Backend | Tabelul `room_checkins`: check-in-uri care rămân după restart | Buruian Bogdan |
-| TODO-34 | `[ ]`    | Backend | Check-in-ul trece pe baza de date | _(liber)_      |
+| TODO-34 | `[DONE]`    | Backend | Check-in-ul trece pe baza de date | Diana      |
 | TODO-35 | `[ ]`    | Frontend | Check-in-uri live pentru toată lumea | _(liber)_      |
 | TODO-36 | `[DONE]` | Backend | Raportarea problemelor dintr-o sală: tabelul și endpointul | Alexia         |
 | TODO-37 | `[DONE]` | Frontend | „Raportează o problemă” pe pagina sălii | Tudor          |
@@ -1149,9 +1149,9 @@ Nimic. Supabase local și Docker.
 - [ ] În PR: tabelul caz TypeScript → caz SQL.
 - [ ] PR revizuit de cine a făcut TODO-09.
 
-### TODO-34 `[ ]` Check-in-ul trece pe baza de date
+### TODO-34 `[DONE]` Check-in-ul trece pe baza de date
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be21-checkins-db` · **Backlog:** #22
+**Asignat:** Diana · **Branch:** `feat/srf-be21-checkins-db` · **Backlog:** #22
 
 #### De ce
 Cu tabelul din TODO-33 gata, endpointurile trebuie să-l folosească, ca un check-in făcut pe telefon să se vadă pe orice alt dispozitiv și după un deploy.

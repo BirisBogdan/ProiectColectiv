@@ -41,7 +41,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </span>
             <span className="hidden sm:inline">StudyRoom Finder</span>
           </Link>
-          <nav className="flex items-center gap-3 sm:gap-5">
+          <nav className="flex items-center gap-2 sm:gap-5">
             {links.map(({ href, label, active }) => (
               <Link
                 key={href}

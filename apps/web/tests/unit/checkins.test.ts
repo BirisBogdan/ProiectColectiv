@@ -43,32 +43,34 @@ beforeEach(() => {
 });
 
 describe("countActiveCheckins", () => {
-  it("counts check-ins per room", () => {
-    addCheckin("c-510", NOW);
-    addCheckin("c-510", NOW);
-    expect(countActiveCheckins("c-510", NOW)).toBe(2);
+  it("counts check-ins per room", async () => {
+    await addCheckin("c-510", NOW);
+    await addCheckin("c-510", NOW);
+    expect(await countActiveCheckins("c-510", NOW)).toBe(2);
   });
 
-  it("keeps rooms separate", () => {
-    addCheckin("c-510", NOW);
-    addCheckin("c-512", NOW);
-    addCheckin("c-512", NOW);
-    expect(countActiveCheckins("c-510", NOW)).toBe(1);
-    expect(countActiveCheckins("c-512", NOW)).toBe(2);
-    expect(countActiveCheckins("l-001", NOW)).toBe(0);
+  it("keeps rooms separate", async () => {
+    await addCheckin("c-510", NOW);
+    await addCheckin("c-512", NOW);
+    await addCheckin("c-512", NOW);
+    expect(await countActiveCheckins("c-510", NOW)).toBe(1);
+    expect(await countActiveCheckins("c-512", NOW)).toBe(2);
+    expect(await countActiveCheckins("l-001", NOW)).toBe(0);
   });
 
-  it("counts a check-in at 1h59m but not at exactly 2h", () => {
-    addCheckin("c-510", NOW);
-    expect(countActiveCheckins("c-510", new Date(NOW.getTime() + CHECKIN_TTL_MS - MINUTE))).toBe(1);
-    expect(countActiveCheckins("c-510", new Date(NOW.getTime() + CHECKIN_TTL_MS))).toBe(0);
+  it("counts a check-in at 1h59m but not at exactly 2h", async () => {
+    await addCheckin("c-510", NOW);
+    expect(
+      await countActiveCheckins("c-510", new Date(NOW.getTime() + CHECKIN_TTL_MS - MINUTE)),
+    ).toBe(1);
+    expect(await countActiveCheckins("c-510", new Date(NOW.getTime() + CHECKIN_TTL_MS))).toBe(0);
   });
 });
 
 describe("addCheckin", () => {
-  it("returns a Checkin with a unique id and a 2 hour expiry", () => {
-    const a = addCheckin("c-510", NOW);
-    const b = addCheckin("c-510", NOW);
+  it("returns a Checkin with a unique id and a 2 hour expiry", async () => {
+    const a = (await addCheckin("c-510", NOW))!;
+    const b = (await addCheckin("c-510", NOW))!;
     expect(a.id).not.toBe(b.id);
     expect(a.roomId).toBe("c-510");
     expect(a.createdAt).toBe(NOW.toISOString());
@@ -76,36 +78,36 @@ describe("addCheckin", () => {
     expect(Object.keys(a).sort()).toEqual(["createdAt", "expiresAt", "id", "roomId"]);
   });
 
-  it("purges expired check-ins so the store does not grow forever", () => {
-    const old = addCheckin("c-510", NOW);
+  it("purges expired check-ins so the store does not grow forever", async () => {
+    const old = (await addCheckin("c-510", NOW))!;
     const later = new Date(NOW.getTime() + CHECKIN_TTL_MS + MINUTE);
-    addCheckin("c-512", later);
+    await addCheckin("c-512", later);
     // The expired one is gone from the store, not just hidden from the count.
-    expect(removeCheckin(old.id, later)).toBe(false);
+    expect(await removeCheckin(old.id, later)).toBe(false);
     expect((globalThis as { __ubbCheckins?: Map<string, Checkin> }).__ubbCheckins?.size).toBe(1);
   });
 });
 
 describe("removeCheckin", () => {
-  it("removes an active check-in", () => {
-    const checkin = addCheckin("c-510", NOW);
-    expect(removeCheckin(checkin.id, NOW)).toBe(true);
-    expect(countActiveCheckins("c-510", NOW)).toBe(0);
+  it("removes an active check-in", async () => {
+    const checkin = (await addCheckin("c-510", NOW))!;
+    expect(await removeCheckin(checkin.id, NOW)).toBe(true);
+    expect(await countActiveCheckins("c-510", NOW)).toBe(0);
   });
 
-  it("returns false for an unknown id", () => {
-    expect(removeCheckin("nope", NOW)).toBe(false);
+  it("returns false for an unknown id", async () => {
+    expect(await removeCheckin("nope", NOW)).toBe(false);
   });
 
-  it("returns false for an expired check-in", () => {
-    const checkin = addCheckin("c-510", NOW);
-    expect(removeCheckin(checkin.id, new Date(NOW.getTime() + CHECKIN_TTL_MS))).toBe(false);
+  it("returns false for an expired check-in", async () => {
+    const checkin = (await addCheckin("c-510", NOW))!;
+    expect(await removeCheckin(checkin.id, new Date(NOW.getTime() + CHECKIN_TTL_MS))).toBe(false);
   });
 
-  it("returns false the second time", () => {
-    const checkin = addCheckin("c-510", NOW);
-    expect(removeCheckin(checkin.id, NOW)).toBe(true);
-    expect(removeCheckin(checkin.id, NOW)).toBe(false);
+  it("returns false the second time", async () => {
+    const checkin = (await addCheckin("c-510", NOW))!;
+    expect(await removeCheckin(checkin.id, NOW)).toBe(true);
+    expect(await removeCheckin(checkin.id, NOW)).toBe(false);
   });
 });
 
@@ -123,7 +125,7 @@ describe("POST /api/rooms/[id]/checkins", () => {
     const res = await post("nu-exista");
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "Room not found" });
-    expect(countActiveCheckins("nu-exista", new Date())).toBe(0);
+    expect(await countActiveCheckins("nu-exista", new Date())).toBe(0);
   });
 
   it("is visible in GET /api/rooms/[id] and GET /api/rooms (shared storage)", async () => {
@@ -164,8 +166,8 @@ describe("DELETE /api/checkins/[id]", () => {
 describe("check-ins and status", () => {
   it("change activeCheckins but never status or until", async () => {
     const before = (await getRoomDetail("c-510", NOW))!.room;
-    addCheckin("c-510", NOW);
-    addCheckin("c-510", NOW);
+    await addCheckin("c-510", NOW);
+    await addCheckin("c-510", NOW);
     const after = (await getRoomDetail("c-510", NOW))!.room;
 
     expect(before.activeCheckins).toBe(0);
@@ -181,7 +183,7 @@ describe("check-ins and status", () => {
     const ids = async (filters: Parameters<typeof listRooms>[0]) =>
       (await listRooms(filters, NOW)).map((r) => r.id);
     const before = { all: await ids({}), free: await ids({ freeOnly: true }) };
-    for (const room of await listRooms({}, NOW)) addCheckin(room.id, NOW);
+    for (const room of await listRooms({}, NOW)) await addCheckin(room.id, NOW);
     expect({ all: await ids({}), free: await ids({ freeOnly: true }) }).toEqual(before);
   });
 });
