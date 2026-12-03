@@ -1,6 +1,8 @@
 import type { ScheduleEntry } from "../types";
 
-// Demo data, not the real FMI timetable. Replaced by the importer (backlog #17).
+// Demo data, not the real FMI timetable.
+// Since TODO-31 the app reads Supabase; this file is only a fixture for the unit and end-to-end
+// tests (ROOMS_DATA_SOURCE=demo, server/demo-source.ts). supabase/seed.sql holds a subset of these rows.
 //
 // What the demo covers, so every status can be tried by hand:
 //   c-510  busy almost all day on weekdays, back-to-back classes 08:00-16:00

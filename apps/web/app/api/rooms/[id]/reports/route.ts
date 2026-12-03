@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { rooms } from "@/features/rooms/data/rooms";
+import { getRoomsSource } from "@/features/rooms/server/source";
 import { addReport, parseReportBody } from "@/features/rooms/server/reports";
 
 export const dynamic = "force-dynamic"; // reports change on every call, no caching
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic"; // reports change on every call, no cach
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   // Same order as the SQL function: the room first, then the body, then the limit.
-  if (!rooms.some((room) => room.id === id)) {
+  if (!(await getRoomsSource().roomExists(id))) {
     return NextResponse.json({ error: "Room not found" }, { status: 404 });
   }
 

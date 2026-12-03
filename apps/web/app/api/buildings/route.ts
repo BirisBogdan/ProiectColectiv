@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { buildings } from "@/features/rooms/data/buildings";
+import { getRoomsSource } from "@/features/rooms/server/source";
 
-export function GET() {
-  return NextResponse.json(buildings);
+export const dynamic = "force-dynamic"; // read from the database on every call (TODO-31)
+
+export async function GET() {
+  return NextResponse.json(await getRoomsSource().buildings());
 }

@@ -1,6 +1,8 @@
 import type { Room } from "../types";
 
-// Demo data, not the real room list. Replaced by the database later.
+// Demo data, not the real room list.
+// Since TODO-31 the app reads Supabase; this file is only a fixture for the unit and end-to-end
+// tests (ROOMS_DATA_SOURCE=demo, server/demo-source.ts). Keep it in step with supabase/seed.sql.
 export const rooms: Room[] = [
   {
     id: "c-510",

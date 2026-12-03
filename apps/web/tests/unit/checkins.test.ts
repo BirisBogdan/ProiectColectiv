@@ -162,11 +162,11 @@ describe("DELETE /api/checkins/[id]", () => {
 });
 
 describe("check-ins and status", () => {
-  it("change activeCheckins but never status or until", () => {
-    const before = getRoomDetail("c-510", NOW)!.room;
+  it("change activeCheckins but never status or until", async () => {
+    const before = (await getRoomDetail("c-510", NOW))!.room;
     addCheckin("c-510", NOW);
     addCheckin("c-510", NOW);
-    const after = getRoomDetail("c-510", NOW)!.room;
+    const after = (await getRoomDetail("c-510", NOW))!.room;
 
     expect(before.activeCheckins).toBe(0);
     expect(after.activeCheckins).toBe(2);
@@ -177,11 +177,11 @@ describe("check-ins and status", () => {
     );
   });
 
-  it("do not change the order or the filtering of listRooms", () => {
-    const ids = (filters: Parameters<typeof listRooms>[0]) =>
-      listRooms(filters, NOW).map((r) => r.id);
-    const before = { all: ids({}), free: ids({ freeOnly: true }) };
-    for (const room of listRooms({}, NOW)) addCheckin(room.id, NOW);
-    expect({ all: ids({}), free: ids({ freeOnly: true }) }).toEqual(before);
+  it("do not change the order or the filtering of listRooms", async () => {
+    const ids = async (filters: Parameters<typeof listRooms>[0]) =>
+      (await listRooms(filters, NOW)).map((r) => r.id);
+    const before = { all: await ids({}), free: await ids({ freeOnly: true }) };
+    for (const room of await listRooms({}, NOW)) addCheckin(room.id, NOW);
+    expect({ all: await ids({}), free: await ids({ freeOnly: true }) }).toEqual(before);
   });
 });

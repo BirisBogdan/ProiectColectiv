@@ -6,22 +6,22 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(20);
 
--- 1-6: anon cannot read and cannot write
+-- 1-6: anon can read (public catalog since TODO-31, migration rooms_public_read) but cannot write
 set local role anon;
 
-select is_empty(
+select isnt_empty(
   'select * from public.faculties',
-  'anon cannot read faculties'
+  'anon can read faculties (TODO-31)'
 );
 
-select is_empty(
+select isnt_empty(
   'select * from public.buildings',
-  'anon cannot read buildings'
+  'anon can read buildings (TODO-31)'
 );
 
-select is_empty(
+select isnt_empty(
   'select * from public.rooms',
-  'anon cannot read rooms'
+  'anon can read rooms (TODO-31)'
 );
 
 select throws_ok(

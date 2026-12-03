@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic"; // status depends on the current time, n
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const detail = getRoomDetail(id, new Date());
+  const detail = await getRoomDetail(id, new Date());
   if (!detail) {
     return NextResponse.json({ error: "Room not found" }, { status: 404 });
   }

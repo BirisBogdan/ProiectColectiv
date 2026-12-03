@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic"; // status depends on the current time, n
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const plan = getBuildingPlan(id, new Date());
+  const plan = await getBuildingPlan(id, new Date());
   if (!plan) {
     return NextResponse.json({ error: "Building not found" }, { status: 404 });
   }
