@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { countTodayAnnouncements, leaveDormRoom } from "@/features/dorm/backend";
+import { countTodayAnnouncements, getRoomBalances, leaveDormRoom } from "@/features/dorm/backend";
 import { InviteButton } from "@/features/dorm/components/InviteButton";
+import { formatLei } from "@/features/dorm/lib/money";
 import type { MyDorm } from "@/features/dorm/mock/types";
-import { useMessages } from "@/lib/i18n/use-locale";
+import { useLocale, useMessages } from "@/lib/i18n/use-locale";
 
 const TOUCH = "min-h-11";
 
@@ -14,6 +15,7 @@ const CARDS = [
   { href: "/dorm/laundry", key: "laundry" },
   { href: "/dorm/reports", key: "reports" },
   { href: "/dorm/announcements", key: "announcements" },
+  { href: "/dorm/expenses", key: "expenses" },
 ] as const;
 
 export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void }) {
@@ -25,11 +27,20 @@ export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void })
   // "N anunțuri noi azi" on the announcements card (TODO-54); null until it is known, or if
   // it fails: the card still works without it.
   const [newToday, setNewToday] = useState<number | null>(null);
+  // My balance on the expenses card (TODO-55); null until known, or if it fails.
+  const locale = useLocale();
+  const [myBalanceCents, setMyBalanceCents] = useState<number | null>(null);
 
   useEffect(() => {
     let disposed = false;
     countTodayAnnouncements()
       .then((count) => !disposed && setNewToday(count))
+      .catch(() => {});
+    getRoomBalances()
+      .then((balances) => {
+        const mine = balances?.find((balance) => balance.isMe);
+        if (!disposed && mine) setMyBalanceCents(mine.balanceCents);
+      })
       .catch(() => {});
     return () => {
       disposed = true;
@@ -81,6 +92,16 @@ export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void })
                   className={`block text-sm ${newToday > 0 ? "font-medium text-fg" : "text-fg-subtle"}`}
                 >
                   {t.dorm.announcements.newToday(newToday)}
+                </span>
+              )}
+              {key === "expenses" && myBalanceCents !== null && (
+                <span
+                  className={`block text-sm ${myBalanceCents === 0 ? "text-fg-subtle" : "font-medium text-fg"}`}
+                >
+                  {t.dorm.expenses.cardBalance(
+                    myBalanceCents,
+                    formatLei(Math.abs(myBalanceCents), locale),
+                  )}
                 </span>
               )}
             </Link>

@@ -42,4 +42,9 @@ export const {
   countTodayAnnouncements,
   postAnnouncement,
   deleteAnnouncement,
+  getRoomBalances,
+  getRoomExpenses,
+  addExpense,
+  deleteExpense,
+  recordSettlement,
 } = backend;

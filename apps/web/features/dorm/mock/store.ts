@@ -94,6 +94,30 @@ export interface DemoAnnouncement {
   deletedAt: string | null;
 }
 
+/** An expenses row (TODO-49); user ids are the demo emails. */
+export interface DemoExpense {
+  id: string;
+  roomId: string;
+  paidBy: string;
+  amountCents: number;
+  description: string;
+  spentOn: string;
+  createdBy: string;
+  createdAt: string;
+  deletedAt: string | null;
+  shares: { userId: string; shareCents: number }[];
+}
+
+/** "I gave them the money" (TODO-49 settlements). */
+export interface DemoSettlement {
+  id: string;
+  roomId: string;
+  fromUser: string;
+  toUser: string;
+  amountCents: number;
+  createdAt: string;
+}
+
 export interface DemoState {
   version: 1;
   /** Active room of each demo account, by email. */
@@ -104,6 +128,9 @@ export interface DemoState {
   issues: DemoIssue[];
   reports: DemoReport[];
   announcements: DemoAnnouncement[];
+  /** Added by TODO-55; a state saved before it has none, which means none yet. */
+  expenses?: DemoExpense[];
+  settlements?: DemoSettlement[];
 }
 
 const DAY = 24 * 60 * 60 * 1000;
