@@ -3,6 +3,7 @@ import * as announcements from "../mock/announcements";
 import * as auth from "../mock/auth";
 import * as dorm from "../mock/dorm";
 import * as expenses from "../mock/expenses";
+import * as loans from "../mock/loans";
 import * as invites from "../mock/invites";
 import * as laundry from "../mock/laundry";
 import * as reports from "../mock/reports";
@@ -51,4 +52,11 @@ export const mockBackend: DormBackend = {
   addExpense: (input) => expenses.addExpense(input),
   deleteExpense: (id) => expenses.deleteExpense(id),
   recordSettlement: (toUserId, amountCents) => expenses.recordSettlement(toUserId, amountCents),
+
+  getLoanBoard: () => loans.getLoanBoard(),
+  getMyLoans: () => loans.getMyLoans(),
+  askToBorrow: (input) => loans.askToBorrow(input),
+  offerToLend: (requestId) => loans.offerToLend(requestId),
+  markReturned: (requestId) => loans.markReturned(requestId),
+  cancelLoanRequest: (requestId) => loans.cancelLoanRequest(requestId),
 };

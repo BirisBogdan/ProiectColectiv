@@ -47,4 +47,10 @@ export const {
   addExpense,
   deleteExpense,
   recordSettlement,
+  getLoanBoard,
+  getMyLoans,
+  askToBorrow,
+  offerToLend,
+  markReturned,
+  cancelLoanRequest,
 } = backend;

@@ -28,9 +28,16 @@ import type {
 } from "./mock/types";
 import type {
   AddExpenseError,
+  AskToBorrowError,
+  CancelLoanError,
   DeleteExpenseError,
   LeaveDormError,
+  LoanBoardEntry,
+  MarkReturnedError,
+  MyLoan,
   NewExpense,
+  NewLoanRequest,
+  OfferToLendError,
   RecordSettlementError,
   RoomBalance,
   RoomExpense,
@@ -116,4 +123,12 @@ export interface DormBackend {
     toUserId: string,
     amountCents: number,
   ): Promise<QueryResult<{ id: string }, RecordSettlementError>>;
+
+  // Lending between neighbours (TODO-50, 56).
+  getLoanBoard(): Promise<LoanBoardEntry[] | null>;
+  getMyLoans(): Promise<MyLoan[]>;
+  askToBorrow(input: NewLoanRequest): Promise<QueryResult<{ id: string }, AskToBorrowError>>;
+  offerToLend(requestId: string): Promise<QueryResult<null, OfferToLendError>>;
+  markReturned(requestId: string): Promise<QueryResult<null, MarkReturnedError>>;
+  cancelLoanRequest(requestId: string): Promise<QueryResult<null, CancelLoanError>>;
 }
