@@ -43,6 +43,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"dorm_invites": {
+                  Row: {
+                    "code": string,"created_at": string,"created_by": string,"dorm_room_id": string,"expires_at": string,"id": string,"max_uses": number,"revoked_at": string | null,"uses": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"created_by": string,"dorm_room_id": string,"expires_at"?: string,"id"?: string,"max_uses": number,"revoked_at"?: string | null,"uses"?: number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"created_by"?: string,"dorm_room_id"?: string,"expires_at"?: string,"id"?: string,"max_uses"?: number,"revoked_at"?: string | null,"uses"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dorm_invites_dorm_room_id_fkey"
+      columns: ["dorm_room_id"]
+isOneToOne: false
+      referencedRelation: "dorm_rooms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"dorm_members": {
                   Row: {
                     "dorm_room_id": string,"id": string,"joined_at": string,"left_at": string | null,"user_id": string
@@ -110,6 +130,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"laundry_bookings": {
+                  Row: {
+                    "cancel_reason": string | null,"cancelled_at": string | null,"created_at": string,"ends_at": string,"id": string,"machine_id": string,"starts_at": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"ends_at": string,"id"?: string,"machine_id": string,"starts_at": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"ends_at"?: string,"id"?: string,"machine_id"?: string,"starts_at"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "laundry_bookings_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "laundry_machines"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"laundry_machines": {
                   Row: {
@@ -340,6 +380,14 @@ isOneToOne: false
             "activate_schedule_batch":
 { Args: { "p_faculty_id": string,"p_rows": Json }; Returns: number
                            },
+"book_laundry_slot":
+{ Args: { "p_machine_id": string,"p_starts_at": string }; Returns: {
+              "cancel_reason": string,"ends_at": string,"id": string,"machine_id": string,"machine_label": string,"starts_at": string,"status": string
+            }[]
+                           },
+"cancel_laundry_booking":
+{ Args: { "p_booking_id": string }; Returns: undefined
+                           },
 "checkin_room":
 { Args: { "p_room_id": string }; Returns: {
               "created_at": string,"expires_at": string,"id": string,"room_id": string
@@ -347,6 +395,11 @@ isOneToOne: false
                            },
 "checkout":
 { Args: { "p_checkin_id": string }; Returns: boolean
+                           },
+"create_dorm_invite":
+{ Args: { "p_dorm_room_id"?: string }; Returns: {
+              "code": string,"expires_at": string,"max_uses": number,"uses": number
+            }[]
                            },
 "hook_before_user_created":
 { Args: { "event": Json }; Returns: Json
@@ -360,6 +413,14 @@ isOneToOne: false
 "is_student_email":
 { Args: { "p_email": string }; Returns: boolean
                            },
+"laundry_day":
+{ Args: { "p_date": string,"p_dorm_id": string }; Returns: {
+              "booking_id": string,"ends_at": string,"machine_id": string,"machine_kind": string,"machine_label": string,"machine_status": string,"starts_at": string,"state": string
+            }[]
+                           },
+"leave_dorm_room":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "my_dorm_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -371,11 +432,17 @@ isOneToOne: false
               "display_name": string
             }[]
                            },
+"redeem_dorm_invite":
+{ Args: { "p_code": string }; Returns: string
+                           },
 "reject_schedule_batch":
 { Args: { "p_faculty_id": string,"p_reason": string,"p_row_count": number }; Returns: number
                            },
 "report_room_problem":
 { Args: { "p_kind": string,"p_note"?: string,"p_room_id": string }; Returns: string
+                           },
+"revoke_dorm_invite":
+{ Args: { "p_code": string }; Returns: undefined
                            },
 "room_day_entries":
 { Args: { "p_at": string,"p_room_id"?: string }; Returns: {

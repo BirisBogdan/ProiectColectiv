@@ -110,3 +110,8 @@ insert into public.dorm_members (user_id, dorm_room_id) values
 
 insert into public.user_roles (user_id, role, dorm_id) values
   ('a0000000-0000-4000-8000-000000000003', 'dorm_admin', 'd0000000-0000-4000-8000-000000000001');
+
+-- TODO-43: valid demo invite code (DEMO2026) for room 101 (capacity 4, 2 demo residents -> 2 free places).
+insert into public.dorm_invites (dorm_room_id, code, created_by, expires_at, max_uses) values
+  ('d0000000-0000-4000-8000-000000000101', 'DEMO2026', 'a0000000-0000-4000-8000-000000000003',
+   now() + interval '365 days', 2);
