@@ -2,6 +2,7 @@ import type { DormBackend } from "../backend-contract";
 import * as announcements from "../mock/announcements";
 import * as auth from "../mock/auth";
 import * as dorm from "../mock/dorm";
+import * as expenses from "../mock/expenses";
 import * as invites from "../mock/invites";
 import * as laundry from "../mock/laundry";
 import * as reports from "../mock/reports";
@@ -44,4 +45,10 @@ export const mockBackend: DormBackend = {
   countTodayAnnouncements: () => announcements.countTodayAnnouncements(),
   postAnnouncement: (input) => announcements.postAnnouncement(input),
   deleteAnnouncement: (id) => announcements.deleteAnnouncement(id),
+
+  getRoomBalances: () => expenses.getRoomBalances(),
+  getRoomExpenses: () => expenses.getRoomExpenses(),
+  addExpense: (input) => expenses.addExpense(input),
+  deleteExpense: (id) => expenses.deleteExpense(id),
+  recordSettlement: (toUserId, amountCents) => expenses.recordSettlement(toUserId, amountCents),
 };

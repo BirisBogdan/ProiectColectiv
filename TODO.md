@@ -70,7 +70,7 @@
 | TODO-52 | `[~]`    | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor          | Bogdan         |
 | TODO-53 | `[~]`    | Frontend | Formularul de raportare și „Rapoartele mele”                          | Bogdan         |
 | TODO-54 | `[~]`    | Frontend | Anunțurile: lista, formularul și e„Trimite pe WhatsApp”               | Raul           |
-| TODO-55 | `[ ]`    | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează”              | _(liber)_      |
+| TODO-55 | `[DONE]` | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează”              | Tudor          |
 | TODO-56 | `[ ]`    | Frontend | Împrumuturile între vecini: cereri și oferte                          | _(liber)_      |
 | TODO-57 | `[ ]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | _(liber)_      |
 | TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp                    | _(amânat)_      |
@@ -2075,9 +2075,11 @@ TODO-48. Până intră, lucrezi pe un mock. Prioritate mai mică decât MVP-ul.
 - [ ] Un anunț expirat nu mai apare. Screenshot-uri în PR, la 375px.
 - [ ] Niciun mock rămas. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-48.
 
-### TODO-55 `[ ]` Cheltuielile pe cameră: adăugare și „cine cui datorează”
+### TODO-55 `[DONE]` Cheltuielile pe cameră: adăugare și „cine cui datorează”
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-fe5-expenses` · **Backlog:** #46
+**Asignat:** Tudor · **Branch:** `feat/dorm-fe5-expenses` · **Backlog:** #46
+
+Gata: `/dorm/expenses` cu `BalanceSummary` („Ai de dat 10,00 lei lui Ion”, „I-am dat banii”), `ExpenseForm` și lista, plus cardul cu balanța în `DormHome`, în română și engleză. Funcțiile sunt în `DormBackend`, în ambele surse: pe `supabase` merg direct pe `queries/expenses.ts` (TODO-49), pe `mock` pe `mock/expenses.ts`, cu aceleași reguli. Verificat cu 3 colegi demo pe mock-ul implicit; pe Supabase merge după login-ul real din TODO-51. „Cine cui datorează” vine din `settlePlan()` (`features/dorm/lib/money.ts`), pentru că `room_balances()` dă doar totalul fiecăruia. Branch: `feat/dorm-fe5-expenses`.
 
 #### De ce
 Partea vizibilă a lui TODO-49: la final de lună, fiecare vede dintr-o privire cât are de dat și cui.

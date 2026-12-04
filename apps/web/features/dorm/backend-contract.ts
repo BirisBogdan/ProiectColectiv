@@ -26,7 +26,15 @@ import type {
   SetReportStatusError,
   VerifyCodeError,
 } from "./mock/types";
-import type { LeaveDormError } from "./types";
+import type {
+  AddExpenseError,
+  DeleteExpenseError,
+  LeaveDormError,
+  NewExpense,
+  RecordSettlementError,
+  RoomBalance,
+  RoomExpense,
+} from "./types";
 
 // What the dorm pages may call, as they call it: no Supabase client, no clock argument.
 // Both sources implement it (./sources/mock.ts and ./sources/supabase.ts), and
@@ -98,4 +106,14 @@ export interface DormBackend {
     input: NewAnnouncement,
   ): Promise<QueryResult<Announcement, PostAnnouncementError>>;
   deleteAnnouncement(id: string): Promise<QueryResult<null, DeleteAnnouncementError>>;
+
+  // Room expenses (TODO-49, 55). Amounts in bani; the app only keeps notes, no money moves.
+  getRoomBalances(): Promise<RoomBalance[] | null>;
+  getRoomExpenses(): Promise<RoomExpense[] | null>;
+  addExpense(input: NewExpense): Promise<QueryResult<{ id: string }, AddExpenseError>>;
+  deleteExpense(id: string): Promise<QueryResult<null, DeleteExpenseError>>;
+  recordSettlement(
+    toUserId: string,
+    amountCents: number,
+  ): Promise<QueryResult<{ id: string }, RecordSettlementError>>;
 }
