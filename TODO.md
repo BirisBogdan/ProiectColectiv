@@ -56,8 +56,8 @@
 | TODO-38 | `[POSTPONED]` | Extra | Sălile favorite                                                       | _(amânat)_      |
 | TODO-39 | `[POSTPONED]` | Extra | Alerta „sala se eliberează în 10 minute”                              | _(amânat)_      |
 | TODO-40 | `[POSTPONED]` | Extra | „Vin la 14:00”: check-in în avans                                     | _(amânat)_      |
-| TODO-41 | `[~]`    | Backend | Login cu `@stud.ubbcluj.ro` și tabelul `profiles`                     | Buruian Bogdan |
-| TODO-42 | `[~]`    | Backend | Tabelele căminului, rolurile și datele demo                           | Buruian Bogdan |
+| TODO-41 | `[DONE]` | Backend | Login cu `@stud.ubbcluj.ro` și tabelul `profiles`                     | Buruian Bogdan |
+| TODO-42 | `[DONE]` | Backend | Tabelele căminului, rolurile și datele demo                           | Buruian Bogdan |
 | TODO-43 | `[ ]`    | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | _(liber)_      |
 | TODO-44 | `[ ]`    | Backend | Rezervările la spălătorie, fără suprapuneri                           | _(liber)_      |
 | TODO-45 | `[ ]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | _(liber)_      |
@@ -1201,9 +1201,11 @@ Nimic. Supabase local și Docker. Login-ul (backlog #08) face limitarea pe om ma
 - [ ] `supabase test db` și `pnpm test:run` trec. PR revizuit de cine are TODO-37.
 
 
-### TODO-41 `[~]` Login cu `@stud.ubbcluj.ro` și tabelul `profiles`
+### TODO-41 `[DONE]` Login cu `@stud.ubbcluj.ro` și tabelul `profiles`
 
 **Asignat:** Buruian Bogdan · **Branch:** `feat/dorm-be1-auth` · **Backlog:** #08
+
+Hook-ul `@stud.ubbcluj.ro`, tabelul `profiles`, emailul cu cod și link, clienții cu sesiune, `proxy.ts` pentru `/dorm` și `/auth/callback`, cu teste pgTAP și Vitest. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/39
 
 #### De ce
 Tot Modulul C e despre „cine ești”: doar membrii unui cămin rezervă mașinile lui, un raport are un autor, iar un cod de invitație leagă un om de o cameră. RLS are nevoie de `auth.uid()`. În plus, login-ul rezolvă și regula „un check-in activ de om” din etapa a 4-a.
@@ -1227,9 +1229,11 @@ Nimic. Supabase local și Docker; emailurile cu codul apar local în Mailpit, f�
 - [ ] `/dorm` fără sesiune duce la `/login?next=/dorm`; `/rooms` merge fără login.
 - [ ] `supabase test db`, `pnpm lint`, `pnpm typecheck`, `pnpm test:run` trec. PR revizuit de cine are TODO-51.
 
-### TODO-42 `[~]` Tabelele căminului, rolurile și datele demo
+### TODO-42 `[DONE]` Tabelele căminului, rolurile și datele demo
 
 **Asignat:** Buruian Bogdan · **Branch:** `feat/dorm-be2-core-tables` · **Backlog:** #40, #53 (partea de cămin)
+
+Tabelele căminului, `user_roles`, funcțiile ajutătoare pentru RLS, seed-ul demo și `getMyDorm()`, cu teste pgTAP și Vitest. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/39
 
 #### De ce
 Fiecare funcție din modul pornește de la „în ce cămin și în ce cameră stai”. Tabelele astea sunt fundația, la fel ca `rooms` și `buildings` pentru StudyRoom Finder.
