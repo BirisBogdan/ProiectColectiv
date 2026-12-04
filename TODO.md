@@ -57,7 +57,7 @@
 | TODO-39 | `[POSTPONED]` | Extra | Alerta „sala se eliberează în 10 minute”                              | _(amânat)_      |
 | TODO-40 | `[POSTPONED]` | Extra | „Vin la 14:00”: check-in în avans                                     | _(amânat)_      |
 | TODO-41 | `[~]`    | Backend | Login cu `@stud.ubbcluj.ro` și tabelul `profiles`                     | Buruian Bogdan |
-| TODO-42 | `[ ]`    | Backend | Tabelele căminului, rolurile și datele demo                           | _(liber)_      |
+| TODO-42 | `[~]`    | Backend | Tabelele căminului, rolurile și datele demo                           | Buruian Bogdan |
 | TODO-43 | `[ ]`    | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | _(liber)_      |
 | TODO-44 | `[ ]`    | Backend | Rezervările la spălătorie, fără suprapuneri                           | _(liber)_      |
 | TODO-45 | `[ ]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | _(liber)_      |
@@ -1223,9 +1223,9 @@ Nimic. Supabase local și Docker; emailurile cu codul apar local în Mailpit, f�
 - [ ] `/dorm` fără sesiune duce la `/login?next=/dorm`; `/rooms` merge fără login.
 - [ ] `supabase test db`, `pnpm lint`, `pnpm typecheck`, `pnpm test:run` trec. PR revizuit de cine are TODO-51.
 
-### TODO-42 `[ ]` Tabelele căminului, rolurile și datele demo
+### TODO-42 `[~]` Tabelele căminului, rolurile și datele demo
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be2-core-tables` · **Backlog:** #40, #53 (partea de cămin)
+**Asignat:** Buruian Bogdan · **Branch:** `feat/dorm-be2-core-tables` · **Backlog:** #40, #53 (partea de cămin)
 
 #### De ce
 Fiecare funcție din modul pornește de la „în ce cămin și în ce cameră stai”. Tabelele astea sunt fundația, la fel ca `rooms` și `buildings` pentru StudyRoom Finder.
