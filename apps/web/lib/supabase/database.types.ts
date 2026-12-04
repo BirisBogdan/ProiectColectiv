@@ -574,16 +574,8 @@ isOneToOne: false
                            },
 "laundry_day":
 { Args: { "p_date": string,"p_dorm_id": string }; Returns: {
-              "booking_id": string,"ends_at": string,"machine_id": string,"machine_kind": string,"machine_label": string,"machine_status": string,"possibly_broken": boolean,"starts_at": string,"state": string
+              "booking_id": string,"ends_at": string,"machine_id": string,"machine_kind": string,"machine_label": string,"machine_status": string,"starts_at": string,"state": string
             }[]
-                           },
-"laundry_rules":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "book_ahead_days": number,"closes_at": string,"max_future_bookings": number,"opens_at": string,"slot_minutes": number
-            }[]
-                           },
-"laundry_slot_starts":
-{ Args: { "p_date": string }; Returns: string[]
                            },
 "leave_dorm_room":
 { Args: Record<PropertyKey, never>; Returns: undefined

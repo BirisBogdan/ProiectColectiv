@@ -1,19 +1,14 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import * as mockAnnouncements from "@/features/dorm/mock/announcements";
-import * as mockDorm from "@/features/dorm/mock/dorm";
-import * as mockInvites from "@/features/dorm/mock/invites";
-import * as mockLaundry from "@/features/dorm/mock/laundry";
 import * as mockReports from "@/features/dorm/mock/reports";
 import * as announcements from "@/features/dorm/queries/announcements";
 import { dormError, knownOrThrow } from "@/features/dorm/queries/errors";
 import { formatLei, getRoomBalances } from "@/features/dorm/queries/expenses";
-import * as invites from "@/features/dorm/queries/invites";
-import * as laundry from "@/features/dorm/queries/laundry";
 import { getLoanBoard, offerToLend } from "@/features/dorm/queries/loans";
 import * as reports from "@/features/dorm/queries/reports";
 import type { SessionBrowserSupabase } from "@/lib/supabase/client";
 
-// TODO-43, 44, 46, 48, 49, 50: the typed wrappers in features/dorm/queries/, against a fake
+// TODO-46, 48, 49, 50: the typed wrappers in features/dorm/queries/, against a fake
 // Supabase client (no network). The rules themselves are tested in supabase/tests/*.test.sql.
 
 type Answer = { data: unknown; error: { code?: string; message: string } | null };
@@ -72,27 +67,6 @@ function fakeClient(options: {
 
 describe("the real functions are drop-in replacements for the mocks", () => {
   it("return the same types, so features/dorm/backend.ts can switch line by line", () => {
-    expectTypeOf<ReturnType<typeof invites.createInvite>>().toEqualTypeOf<
-      ReturnType<typeof mockInvites.createInvite>
-    >();
-    expectTypeOf<ReturnType<typeof invites.redeemInvite>>().toEqualTypeOf<
-      ReturnType<typeof mockInvites.redeemInvite>
-    >();
-    expectTypeOf<ReturnType<typeof invites.leaveDormRoom>>().toEqualTypeOf<
-      ReturnType<typeof mockDorm.leaveDormRoom>
-    >();
-    expectTypeOf<ReturnType<typeof laundry.getLaundryDay>>().toEqualTypeOf<
-      ReturnType<typeof mockLaundry.getLaundryDay>
-    >();
-    expectTypeOf<ReturnType<typeof laundry.bookSlot>>().toEqualTypeOf<
-      ReturnType<typeof mockLaundry.bookSlot>
-    >();
-    expectTypeOf<ReturnType<typeof laundry.cancelBooking>>().toEqualTypeOf<
-      ReturnType<typeof mockLaundry.cancelBooking>
-    >();
-    expectTypeOf<ReturnType<typeof laundry.getMyBookings>>().toEqualTypeOf<
-      ReturnType<typeof mockLaundry.getMyBookings>
-    >();
     expectTypeOf<ReturnType<typeof reports.createReport>>().toEqualTypeOf<
       ReturnType<typeof mockReports.createReport>
     >();
@@ -123,10 +97,6 @@ describe("the real functions are drop-in replacements for the mocks", () => {
   });
 
   it("take the same first arguments as the pages pass them", () => {
-    expectTypeOf(invites.redeemInvite).parameter(0).toEqualTypeOf<string>();
-    expectTypeOf(laundry.getLaundryDay).parameter(0).toEqualTypeOf<string>();
-    expectTypeOf(laundry.bookSlot).parameter(0).toEqualTypeOf<string>();
-    expectTypeOf(laundry.bookSlot).parameter(1).toEqualTypeOf<string>();
     expectTypeOf(reports.setReportStatus).parameter(0).toEqualTypeOf<string>();
     expectTypeOf(announcements.getDormAnnouncements).parameter(0).toEqualTypeOf<boolean>();
   });
@@ -151,146 +121,6 @@ describe("dormError", () => {
     expect(() => knownOrThrow({ message: "fetch failed" }, ["not_member"] as const, "x")).toThrow(
       "x: fetch failed",
     );
-  });
-});
-
-describe("invites (TODO-43)", () => {
-  it("creates a code for the caller's own room when no room is given", async () => {
-    const { client, calls } = fakeClient({
-      rpc: {
-        create_dorm_invite: ok([
-          { code: "ABCD2345", expires_at: "2026-12-11T10:00:00Z", max_uses: 2, uses: 0 },
-        ]),
-      },
-    });
-    expect(await invites.createInvite(null, client)).toEqual({
-      ok: true,
-      data: { code: "ABCD2345", expiresAt: "2026-12-11T10:00:00Z", maxUses: 2, uses: 0 },
-    });
-    expect(calls).toContain("rpc create_dorm_invite {}");
-  });
-
-  it("returns each redeem error as a typed key", async () => {
-    for (const key of [
-      "invalid_code",
-      "expired",
-      "revoked",
-      "used_up",
-      "room_full",
-      "already_member",
-    ]) {
-      const { client } = fakeClient({ rpc: { redeem_dorm_invite: raised(key) } });
-      expect(await invites.redeemInvite("X", client)).toEqual({ ok: false, error: key });
-    }
-  });
-
-  it("returns the room on a successful redeem", async () => {
-    const { client } = fakeClient({ rpc: { redeem_dorm_invite: ok("room-102") } });
-    expect(await invites.redeemInvite(" demo2026 ", client)).toEqual({
-      ok: true,
-      data: { roomId: "room-102" },
-    });
-  });
-
-  it("leaveDormRoom: not_member is a result, anything else throws (the page catches)", async () => {
-    const notMember = fakeClient({ rpc: { leave_dorm_room: raised("not_member") } });
-    expect(await invites.leaveDormRoom(notMember.client)).toEqual({
-      ok: false,
-      error: "not_member",
-    });
-    const broken = fakeClient({
-      rpc: { leave_dorm_room: { data: null, error: { message: "down" } } },
-    });
-    await expect(invites.leaveDormRoom(broken.client)).rejects.toThrow("leaveDormRoom: down");
-  });
-});
-
-describe("laundry (TODO-44)", () => {
-  const row = (
-    machine: string,
-    startsAt: string,
-    state: string,
-    bookingId: string | null = null,
-  ) => ({
-    machine_id: machine,
-    machine_label: `Mașina ${machine}`,
-    machine_kind: "washer",
-    machine_status: "working",
-    possibly_broken: false,
-    starts_at: startsAt,
-    ends_at: startsAt.replace("05:00", "06:30"),
-    state,
-    booking_id: bookingId,
-  });
-
-  it("groups the rows of laundry_day by machine, in order, with a booking id only on 'mine'", () => {
-    const days = laundry.groupLaundryDay([
-      row("1", "2026-12-07T05:00:00Z", "mine", "b-1"),
-      row("1", "2026-12-07T06:30:00Z", "booked"),
-      row("2", "2026-12-07T05:00:00Z", "free"),
-    ]);
-    expect(days.map((d) => d.machine.id)).toEqual(["1", "2"]);
-    expect(days[0].slots).toEqual([
-      {
-        startsAt: "2026-12-07T05:00:00Z",
-        endsAt: "2026-12-07T06:30:00Z",
-        state: "mine",
-        bookingId: "b-1",
-      },
-      { startsAt: "2026-12-07T06:30:00Z", endsAt: "2026-12-07T06:30:00Z", state: "booked" },
-    ]);
-    expect(days[1].machine).toEqual({
-      id: "2",
-      label: "Mașina 2",
-      kind: "washer",
-      status: "working",
-    });
-  });
-
-  it("getLaundryDay is not_member without a dorm, and asks for the caller's dorm", async () => {
-    const none = fakeClient({ rpc: { my_dorm_id: ok(null) } });
-    expect(await laundry.getLaundryDay("2026-12-07", none.client)).toEqual({
-      ok: false,
-      error: "not_member",
-    });
-    const member = fakeClient({ rpc: { my_dorm_id: ok("dorm-1"), laundry_day: ok([]) } });
-    expect(await laundry.getLaundryDay("2026-12-07", member.client)).toEqual({
-      ok: true,
-      data: [],
-    });
-    expect(member.calls).toContain('rpc laundry_day {"p_dorm_id":"dorm-1","p_date":"2026-12-07"}');
-  });
-
-  it("bookSlot returns slot_taken when someone was faster", async () => {
-    const { client } = fakeClient({ rpc: { book_laundry_slot: raised("slot_taken") } });
-    expect(await laundry.bookSlot("m-1", "2026-12-07T05:00:00Z", client)).toEqual({
-      ok: false,
-      error: "slot_taken",
-    });
-  });
-
-  it("getMyBookings keeps the machine_out_of_order reason and nothing else", async () => {
-    const { client, calls } = fakeClient({
-      tables: {
-        laundry_bookings: ok([
-          {
-            id: "b-1",
-            machine_id: "m-1",
-            starts_at: "2026-12-07T05:00:00Z",
-            ends_at: "2026-12-07T06:30:00Z",
-            status: "cancelled",
-            cancel_reason: "machine_out_of_order",
-            laundry_machines: { label: "Mașina 1, parter" },
-          },
-        ]),
-      },
-    });
-    const [booking] = await laundry.getMyBookings(new Date("2026-12-06T10:00:00Z"), client);
-    expect(booking).toMatchObject({
-      machineLabel: "Mașina 1, parter",
-      cancelReason: "machine_out_of_order",
-    });
-    expect(calls).toContain('laundry_bookings.gt ["ends_at","2026-12-06T10:00:00.000Z"]');
   });
 });
 

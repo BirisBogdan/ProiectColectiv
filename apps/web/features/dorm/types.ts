@@ -42,7 +42,7 @@ export interface LaundryMachine {
 /** A typed result instead of a thrown error, so each page can show the right message. */
 export type QueryResult<T, E extends string> = { ok: true; data: T } | { ok: false; error: E };
 
-// ---- Invites (TODO-43): the same shapes as ./mock/types.ts ----
+// ---- Invites (TODO-43) ----
 
 export const REDEEM_ERRORS = [
   "invalid_code",
@@ -61,11 +61,11 @@ export interface DormInvite {
   uses: number;
 }
 
-/** not_member also means "you may not invite into that room" (not yours, not your dorm). */
 export type CreateInviteError = "not_member" | "room_full" | "failed";
 export type RevokeInviteError = "invalid_code" | "not_allowed" | "failed";
+export type LeaveDormError = "not_member" | "failed";
 
-// ---- Laundry (TODO-44): the same shapes as ./mock/types.ts ----
+// ---- Laundry bookings (TODO-44) ----
 
 export type SlotState = "free" | "booked" | "mine" | "past";
 
@@ -79,7 +79,7 @@ export interface LaundrySlot {
 
 export interface LaundryMachineDay {
   machine: LaundryMachine;
-  /** The "Posibil defectă" warning of TODO-45; always false until TODO-45 is done. */
+  /** The "Posibil defectă" warning of TODO-45: 3+ not_working reports in 24 h. */
   possiblyBroken: boolean;
   slots: LaundrySlot[];
 }

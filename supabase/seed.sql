@@ -111,27 +111,10 @@ insert into public.dorm_members (user_id, dorm_room_id) values
 insert into public.user_roles (user_id, role, dorm_id) values
   ('a0000000-0000-4000-8000-000000000003', 'dorm_admin', 'd0000000-0000-4000-8000-000000000001');
 
--- TODO-43: demo.nou has no room yet; they join with the demo code DEMO2026 (room 102, free,
--- 3 places). The code is long-lived on purpose, so the demo keeps working; real codes last 7 days.
-insert into auth.users (
-  instance_id, id, aud, role, email, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
-  confirmation_token, recovery_token, email_change_token_new, email_change
-) values
-  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000004', 'authenticated',
-   'authenticated', 'demo.nou@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
-   '{}', now(), now(), '', '', '', '');
-
-insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
-select u.id::text, u.id,
-       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
-       'email', now(), now(), now()
-from auth.users u
-where u.id = 'a0000000-0000-4000-8000-000000000004';
-
+-- TODO-43: valid demo invite code (DEMO2026) for room 101 (capacity 4, 2 demo residents -> 2 free places).
 insert into public.dorm_invites (dorm_room_id, code, created_by, expires_at, max_uses) values
-  ('d0000000-0000-4000-8000-000000000102', 'DEMO2026', 'a0000000-0000-4000-8000-000000000003',
-   now() + interval '1 year', 3);
+  ('d0000000-0000-4000-8000-000000000101', 'DEMO2026', 'a0000000-0000-4000-8000-000000000003',
+   now() + interval '365 days', 2);
 
 -- TODO-48: demo announcements. An official one from the dorm_admin for the whole dorm, one for
 -- floor 1 (where room 101 is) and one for the whole dorm from a resident.

@@ -3,70 +3,91 @@ import {
   REDEEM_ERRORS,
   type CreateInviteError,
   type DormInvite,
+  type LeaveDormError,
   type QueryResult,
   type RedeemError,
   type RevokeInviteError,
 } from "../types";
-import { dormError, knownOrThrow } from "./errors";
 
-// TODO-43: invite codes, the only way into a dorm room. The rules live in the SQL functions
-// (migration dorm_invites); these wrappers only type their results. Same names and results as
-// the mocks in ../mock/invites.ts and ../mock/dorm.ts, so features/dorm/backend.ts can switch.
+// TODO-43: typed wrappers for dorm invite RPCs and leaving a dorm room.
+// Each SQL function raises P0001 with a machine error code as its message; we map known
+// codes into a QueryResult union so the UI can show the right Romanian/English message.
+
+function isOneOf<T extends string>(value: string, allowed: readonly T[]): value is T {
+  return (allowed as readonly string[]).includes(value);
+}
 
 /**
- * A code for a room: `dormRoomId` (a dorm_admin, for any room of their dorm), or the caller's
- * own room when omitted. maxUses = the free places in the room now.
+ * Creates an invite code for a dorm room. When roomId is omitted, creates a code for the
+ * caller's own active room (matching the frontend mock signature).
  */
 export async function createInvite(
-  dormRoomId: string | null = null,
+  roomId?: string,
   supabase: SessionBrowserSupabase = createBrowserSupabase(),
 ): Promise<QueryResult<DormInvite, CreateInviteError>> {
-  const { data, error } = await supabase.rpc(
-    "create_dorm_invite",
-    dormRoomId ? { p_dorm_room_id: dormRoomId } : {},
-  );
-  if (error) return { ok: false, error: dormError(error, ["not_member", "room_full"] as const) };
-  const row = data?.[0];
+  const args = roomId ? { p_dorm_room_id: roomId } : {};
+  const { data, error } = await supabase.rpc("create_dorm_invite", args);
+  if (error) {
+    if (error.message === "not_member" || error.message === "room_full") {
+      return { ok: false, error: error.message };
+    }
+    return { ok: false, error: "failed" };
+  }
+
+  const row = Array.isArray(data) ? data[0] : data;
   if (!row) return { ok: false, error: "failed" };
   return {
     ok: true,
-    data: { code: row.code, expiresAt: row.expires_at, maxUses: row.max_uses, uses: row.uses },
+    data: {
+      code: row.code,
+      expiresAt: row.expires_at,
+      maxUses: row.max_uses,
+      uses: row.uses,
+    },
   };
 }
 
-/** Joins the room of a code. Spaces and lower case are fine ("  demo2026 "). */
+/** Redeems an invite code and joins its room. */
 export async function redeemInvite(
   code: string,
   supabase: SessionBrowserSupabase = createBrowserSupabase(),
 ): Promise<QueryResult<{ roomId: string }, RedeemError>> {
   const { data, error } = await supabase.rpc("redeem_dorm_invite", { p_code: code });
-  if (error) return { ok: false, error: dormError(error, REDEEM_ERRORS) };
+  if (error) {
+    if (isOneOf(error.message, REDEEM_ERRORS)) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: false, error: "failed" };
+  }
+  if (!data) return { ok: false, error: "failed" };
   return { ok: true, data: { roomId: data } };
 }
 
-/** Stops a code from working: its creator or the dorm_admin. */
+/** Revokes an invite code (allowed for the creator or the dorm_admin). */
 export async function revokeInvite(
   code: string,
   supabase: SessionBrowserSupabase = createBrowserSupabase(),
 ): Promise<QueryResult<null, RevokeInviteError>> {
   const { error } = await supabase.rpc("revoke_dorm_invite", { p_code: code });
   if (error) {
-    return { ok: false, error: dormError(error, ["invalid_code", "not_allowed"] as const) };
+    if (error.message === "invalid_code" || error.message === "not_allowed") {
+      return { ok: false, error: error.message };
+    }
+    return { ok: false, error: "failed" };
   }
   return { ok: true, data: null };
 }
 
-/**
- * Leaves the room: the membership ends, the codes the caller made for it stop working, and
- * their future laundry bookings are cancelled. Throws on anything but not_member, like the
- * mock's callers expect (they catch).
- */
+/** Leaves the caller's active dorm room (and cancels future laundry bookings after TODO-44). */
 export async function leaveDormRoom(
   supabase: SessionBrowserSupabase = createBrowserSupabase(),
-): Promise<QueryResult<null, "not_member">> {
+): Promise<QueryResult<null, LeaveDormError>> {
   const { error } = await supabase.rpc("leave_dorm_room");
   if (error) {
-    return { ok: false, error: knownOrThrow(error, ["not_member"] as const, "leaveDormRoom") };
+    if (error.message === "not_member") {
+      return { ok: false, error: "not_member" };
+    }
+    return { ok: false, error: "failed" };
   }
   return { ok: true, data: null };
 }

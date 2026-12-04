@@ -6,75 +6,71 @@ import {
   type CancelReason,
   type LaundryBooking,
   type LaundryMachineDay,
+  type LaundrySlot,
   type MachineKind,
   type MachineStatusValue,
   type QueryResult,
   type SlotState,
 } from "../types";
-import { dormError, knownOrThrow } from "./errors";
 
-// TODO-44: laundry bookings. The rules (90-minute slots, 07:00-23:00, 7 days ahead, 2 future
-// bookings) and the no-overlap constraint live in the database (migration laundry_bookings);
-// these wrappers only type the results. Same names and results as ../mock/laundry.ts.
+// TODO-44: typed wrappers for laundry booking RPCs and the caller's own bookings.
+// Same signatures as ../mock/laundry.ts so the pages switch without changes.
 
-type DayRow = {
-  machine_id: string;
-  machine_label: string;
-  machine_kind: string;
-  machine_status: string;
-  possibly_broken: boolean;
-  starts_at: string;
-  ends_at: string;
-  state: string;
-  booking_id: string | null;
-};
+function isOneOf<T extends string>(value: string, allowed: readonly T[]): value is T {
+  return (allowed as readonly string[]).includes(value);
+}
 
-/** laundry_day() returns one row per machine and slot; the UI wants one entry per machine. */
-export function groupLaundryDay(rows: DayRow[]): LaundryMachineDay[] {
-  const days: LaundryMachineDay[] = [];
+/**
+ * Every non-retired machine's slots for a Bucharest date (YYYY-MM-DD).
+ * Never returns who booked a slot.
+ */
+export async function getLaundryDay(
+  date: string,
+  supabase: SessionBrowserSupabase = createBrowserSupabase(),
+): Promise<QueryResult<LaundryMachineDay[], "not_member">> {
+  const { data: dormId, error: dormError } = await supabase.rpc("my_dorm_id");
+  if (dormError) throw new Error(`getLaundryDay: ${dormError.message}`);
+  if (!dormId) return { ok: false, error: "not_member" };
+
+  const { data, error } = await supabase.rpc("laundry_day", {
+    p_dorm_id: dormId,
+    p_date: date,
+  });
+  if (error) {
+    if (error.message === "not_member") return { ok: false, error: "not_member" };
+    throw new Error(`getLaundryDay: ${error.message}`);
+  }
+
   const byMachine = new Map<string, LaundryMachineDay>();
-  for (const row of rows) {
-    let day = byMachine.get(row.machine_id);
-    if (!day) {
-      day = {
+  for (const row of data ?? []) {
+    let entry = byMachine.get(row.machine_id);
+    if (!entry) {
+      entry = {
         machine: {
           id: row.machine_id,
           label: row.machine_label,
           kind: row.machine_kind as MachineKind,
           status: row.machine_status as MachineStatusValue,
         },
-        possiblyBroken: row.possibly_broken,
+        // TODO-45 adds the 3+ reports/24h warning.
+        possiblyBroken: false,
         slots: [],
       };
-      byMachine.set(row.machine_id, day);
-      days.push(day);
+      byMachine.set(row.machine_id, entry);
     }
+
     const state = row.state as SlotState;
-    day.slots.push(
+    const slot: LaundrySlot =
       state === "mine" && row.booking_id
         ? { startsAt: row.starts_at, endsAt: row.ends_at, state, bookingId: row.booking_id }
-        : { startsAt: row.starts_at, endsAt: row.ends_at, state },
-    );
+        : { startsAt: row.starts_at, endsAt: row.ends_at, state };
+    entry.slots.push(slot);
   }
-  return days;
+
+  return { ok: true, data: Array.from(byMachine.values()) };
 }
 
-/** Every machine's slots on a Bucharest day ("YYYY-MM-DD"). Never says who booked a slot. */
-export async function getLaundryDay(
-  date: string,
-  supabase: SessionBrowserSupabase = createBrowserSupabase(),
-): Promise<QueryResult<LaundryMachineDay[], "not_member">> {
-  const { data: dormId, error: dormLookupError } = await supabase.rpc("my_dorm_id");
-  if (dormLookupError) throw new Error(`getLaundryDay: ${dormLookupError.message}`);
-  if (!dormId) return { ok: false, error: "not_member" };
-
-  const { data, error } = await supabase.rpc("laundry_day", { p_dorm_id: dormId, p_date: date });
-  if (error) {
-    return { ok: false, error: knownOrThrow(error, ["not_member"] as const, "getLaundryDay") };
-  }
-  return { ok: true, data: groupLaundryDay(data ?? []) };
-}
-
+/** Books a 90-minute slot on a working machine in the caller's dorm. */
 export async function bookSlot(
   machineId: string,
   startsAt: string,
@@ -84,8 +80,14 @@ export async function bookSlot(
     p_machine_id: machineId,
     p_starts_at: startsAt,
   });
-  if (error) return { ok: false, error: dormError(error, BOOK_ERRORS) };
-  const row = data?.[0];
+  if (error) {
+    if (isOneOf(error.message, BOOK_ERRORS)) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: false, error: "failed" };
+  }
+
+  const row = Array.isArray(data) ? data[0] : data;
   if (!row) return { ok: false, error: "failed" };
   return {
     ok: true,
@@ -95,48 +97,52 @@ export async function bookSlot(
       machineLabel: row.machine_label,
       startsAt: row.starts_at,
       endsAt: row.ends_at,
-      status: row.status as LaundryBooking["status"],
-      cancelReason: null,
+      status: row.status as "active" | "cancelled",
+      cancelReason: (row.cancel_reason ?? null) as CancelReason,
     },
   };
 }
 
+/** Cancels one of the caller's own active bookings before it starts. */
 export async function cancelBooking(
   bookingId: string,
   supabase: SessionBrowserSupabase = createBrowserSupabase(),
 ): Promise<QueryResult<null, CancelBookingError>> {
-  const { error } = await supabase.rpc("cancel_laundry_booking", { p_booking_id: bookingId });
+  const { error } = await supabase.rpc("cancel_laundry_booking", {
+    p_booking_id: bookingId,
+  });
   if (error) {
-    return { ok: false, error: dormError(error, ["not_found", "already_started"] as const) };
+    if (error.message === "not_found" || error.message === "already_started") {
+      return { ok: false, error: error.message };
+    }
+    return { ok: false, error: "failed" };
   }
   return { ok: true, data: null };
 }
 
 /**
- * The caller's bookings that have not ended: active ones and the ones cancelled because the
- * machine went out of order (with the reason), soonest first. Their own cancellations are left
- * out. RLS returns only the caller's rows.
+ * The caller's bookings that have not ended yet: active ones and the ones cancelled by
+ * an administrator (with cancel_reason), soonest first. Self-cancelled bookings are left out.
  */
 export async function getMyBookings(
-  now = new Date(),
   supabase: SessionBrowserSupabase = createBrowserSupabase(),
 ): Promise<LaundryBooking[]> {
+  const nowIso = new Date().toISOString();
   const { data, error } = await supabase
     .from("laundry_bookings")
     .select("id, machine_id, starts_at, ends_at, status, cancel_reason, laundry_machines(label)")
-    .gt("ends_at", now.toISOString())
-    .or("status.eq.active,cancel_reason.eq.machine_out_of_order")
-    .order("starts_at");
+    .gt("ends_at", nowIso)
+    .or("status.eq.active,cancel_reason.not.is.null")
+    .order("starts_at", { ascending: true });
   if (error) throw new Error(`getMyBookings: ${error.message}`);
+
   return (data ?? []).map((row) => ({
     id: row.id,
     machineId: row.machine_id,
     machineLabel: row.laundry_machines?.label ?? row.machine_id,
     startsAt: row.starts_at,
     endsAt: row.ends_at,
-    status: row.status as LaundryBooking["status"],
-    cancelReason: (row.cancel_reason === "machine_out_of_order"
-      ? "machine_out_of_order"
-      : null) satisfies CancelReason,
+    status: row.status as "active" | "cancelled",
+    cancelReason: (row.cancel_reason ?? null) as CancelReason,
   }));
 }
