@@ -1,4 +1,6 @@
+import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 import type { Database } from "./database.types";
 
 // The Supabase client for route handlers and server components (TODO-31).
@@ -24,5 +26,37 @@ export function createServerSupabase(): ServerSupabase {
   }
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/**
+ * The cookie-aware client (TODO-41): it acts as the signed-in user, so RLS sees auth.uid().
+ * For route handlers and server components that need the session, such as the auth callback.
+ * Create a new one for every request; never share it.
+ */
+export async function createSessionServerSupabase(): Promise<ServerSupabase> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) {
+    throw new Error(
+      "Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY " +
+        "in apps/web/.env.local (see apps/web/.env.example).",
+    );
+  }
+  const cookieStore = await cookies();
+  return createServerClient<Database>(url, key, {
+    cookies: {
+      getAll: () => cookieStore.getAll(),
+      setAll(cookiesToSet) {
+        try {
+          for (const { name, value, options } of cookiesToSet) {
+            cookieStore.set(name, value, options);
+          }
+        } catch {
+          // Server components cannot set cookies. proxy.ts refreshes the session on /dorm
+          // before the page renders, so nothing is lost here.
+        }
+      },
+    },
   });
 }
