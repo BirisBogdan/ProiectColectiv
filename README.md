@@ -29,8 +29,19 @@ Copy `apps/web/.env.example` to `apps/web/.env.local` and fill it in:
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase API URL | `http://127.0.0.1:54321` (`pnpm dlx supabase status`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key (public; RLS protects the data) | "anon key" / "Publishable key" from `pnpm dlx supabase status` |
 | `ROOMS_DATA_SOURCE` | `demo` = read `features/rooms/data/` instead of Supabase | only for tests or trying the UI without Docker; never in a deployment |
+| `NEXT_PUBLIC_DORM_DATA_SOURCE` | `mock` (default when unset) = the dorm pages run on the demo mocks of `features/dorm/mock/` (state in `localStorage`, sign-in code `123456`); `supabase` = `features/dorm/queries/` | leave unset; `supabase` is for wiring the dorm backend (sign-in in the pages is still TODO-51). Restart `pnpm dev` after changing it |
 
 Without the Supabase variables (and without `ROOMS_DATA_SOURCE=demo`) the room routes answer 500 with "Supabase is not configured": the app never shows the demo rooms by accident.
+
+#### Dorm pages: mock or Supabase
+
+The dorm pages import their data only from `apps/web/features/dorm/backend.ts`, which picks a source with `NEXT_PUBLIC_DORM_DATA_SOURCE`:
+
+- `features/dorm/backend-contract.ts`: the `DormBackend` interface, every function the pages may call, as they call it.
+- `features/dorm/sources/mock.ts`: the demo mocks (default).
+- `features/dorm/sources/supabase.ts`: the typed functions of `features/dorm/queries/`. What is not wired yet (the pages' sign-in, TODO-51; the machine functions, TODO-45) throws an error that says so, never falls back to the mocks.
+
+A new dorm feature (for example expenses, TODO-55, or loans, TODO-56) adds its functions to `DormBackend`, a mock for them in `features/dorm/mock/`, its line in each source and its name in the export list of `backend.ts`; `pnpm typecheck` names any source that is missing one. The pages never import `features/dorm/mock/` or `features/dorm/queries/` directly.
 
 ## Local Supabase (Windows)
 
