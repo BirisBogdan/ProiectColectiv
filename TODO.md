@@ -61,11 +61,11 @@
 | TODO-43 | `[DONE]` | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | Darius         |
 | TODO-44 | `[DONE]` | Backend | Rezervările la spălătorie, fără suprapuneri                           | Darius         |
 | TODO-45 | `[ ]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | _(liber)_      |
-| TODO-46 | `[ ]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | _(liber)_      |
+| TODO-46 | `[~]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | Luca           |
 | TODO-47 | `[ ]`    | Backend | Emailul automat către administratorul căminului                       | _(liber)_      |
-| TODO-48 | `[ ]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | _(liber)_      |
-| TODO-49 | `[ ]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele                         | _(liber)_      |
-| TODO-50 | `[ ]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile          | _(liber)_      |
+| TODO-48 | `[~]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | Luca           |
+| TODO-49 | `[~]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele                         | Luca           |
+| TODO-50 | `[~]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile          | Luca           |
 | TODO-51 | `[~]`    | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod”                | Bogdan         |
 | TODO-52 | `[~]`    | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor          | Bogdan         |
 | TODO-53 | `[~]`    | Frontend | Formularul de raportare și „Rapoartele mele”                          | Bogdan         |
@@ -1346,9 +1346,9 @@ TODO-44 pe `main`, pentru că anulează rezervări.
 - [ ] Ca `dorm_admin` demo, trecerea unei mașini pe `out_of_order` anulează rezervările viitoare, iar ele apar cu motivul în `getMyBookings()` al proprietarului.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-52.
 
-### TODO-46 `[ ]` Raportările administrative: tabelul, poza și statusul
+### TODO-46 `[~]` Raportările administrative: tabelul, poza și statusul
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be6-maintenance-reports` · **Backlog:** #43
+**Asignat:** Luca · **Branch:** `feat/dorm-be6-maintenance-reports` · **Backlog:** #43
 
 #### De ce
 MVP: „Raportări administrative: formular cu categorie, poză și status (trimis, în lucru, rezolvat)”. Azi o chiuvetă spartă se raportează la administrație pe hârtie sau deloc, iar studentul nu știe dacă s-a întâmplat ceva.
@@ -1399,9 +1399,9 @@ TODO-46 pe `main`. Local merge fără Resend (emailul se scrie în consolă). Pe
 - [ ] Al doilea raport identic în 2 ore nu mai trimite email și are motivul în `email_error`.
 - [ ] Testele Deno și `supabase test db` trec. PR revizuit de cine are TODO-46.
 
-### TODO-48 `[ ]` Anunțurile pe etaj sau cămin: tabelul și regulile
+### TODO-48 `[~]` Anunțurile pe etaj sau cămin: tabelul și regulile
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be8-announcements` · **Backlog:** #45
+**Asignat:** Luca · **Branch:** `feat/dorm-be8-announcements` · **Backlog:** #45
 
 #### De ce
 Din documentul inițial: „Anunțuri pe etaj sau cămin (zgomot, întreruperi de apă)”. Azi asta se pierde pe grupurile de WhatsApp. Le facem în aplicație, dar gândite de la început ca să poată fi sincronizate mai târziu cu WhatsApp (TODO-58).
@@ -1422,9 +1422,9 @@ TODO-42 pe `main`. Prioritate mai mică decât MVP-ul.
 - [ ] Ca utilizator demo vezi anunțurile demo ale căminului, iar unul nou pe etajul tău apare primul după cele oficiale.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-54.
 
-### TODO-49 `[ ]` Cheltuielile pe cameră: tabelele și balanțele
+### TODO-49 `[~]` Cheltuielile pe cameră: tabelele și balanțele
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be9-expenses` · **Backlog:** #46
+**Asignat:** Luca · **Branch:** `feat/dorm-be9-expenses` · **Backlog:** #46
 
 #### De ce
 Din descrierea modulului: „gestionarea cheltuielilor pe cameră”. Colegii de cameră împart detergentul, hârtia igienică sau un frigider și vor să știe cine cui datorează. **Aplicația doar notează; banii nu trec prin ea**, la fel ca la plata în bani din Modulul B (CLAUDE.md §3.5).
@@ -1445,9 +1445,9 @@ TODO-42 pe `main`. Prioritate mai mică decât MVP-ul.
 - [ ] Cu 3 colegi demo, o cheltuială de 30 de lei plătită de unul arată `+20 lei` la el și `-10 lei` la ceilalți doi.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-55.
 
-### TODO-50 `[ ]` Împrumutul de obiecte între vecini: cererile și răspunsurile
+### TODO-50 `[~]` Împrumutul de obiecte între vecini: cererile și răspunsurile
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be10-loans` · **Backlog:** #47
+**Asignat:** Luca · **Branch:** `feat/dorm-be10-loans` · **Backlog:** #47
 
 #### De ce
 Din descrierea modulului: „împrumutul de obiecte între vecini”. Un fier de călcat, un uscător de rufe sau o tigaie se găsesc mereu la cineva pe etaj, doar că nu știi la cine.
