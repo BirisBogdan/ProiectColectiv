@@ -48,3 +48,63 @@ join public.schedule_import_batches b on b.faculty_id = v.faculty_id and b.statu
 insert into public.teaching_periods (start_date, end_date) values
   ('2026-09-28', '2026-12-20'),
   ('2027-01-04', '2027-01-17');
+
+-- TODO-42: Module C demo data. DEMO ONLY, local and dev: the pilot dorm (Hașdeu or
+-- Economica, which building), its rooms, machines and slot length are not chosen yet.
+-- Same dorm, rooms and machines as the frontend mock (apps/web/features/dorm/mock/store.ts).
+
+insert into public.dorms (id, slug, name, campus) values
+  ('d0000000-0000-4000-8000-000000000001', 'hasdeu-demo', 'Căminul demo, Hașdeu', 'hasdeu');
+
+insert into public.dorm_rooms (id, dorm_id, number, floor, capacity) values
+  ('d0000000-0000-4000-8000-000000000101', 'd0000000-0000-4000-8000-000000000001', '101', 1, 4),
+  ('d0000000-0000-4000-8000-000000000102', 'd0000000-0000-4000-8000-000000000001', '102', 1, 3),
+  ('d0000000-0000-4000-8000-000000000103', 'd0000000-0000-4000-8000-000000000001', '103', 1, 2),
+  ('d0000000-0000-4000-8000-000000000104', 'd0000000-0000-4000-8000-000000000001', '104', 1, 4),
+  ('d0000000-0000-4000-8000-000000000201', 'd0000000-0000-4000-8000-000000000001', '201', 2, 3),
+  ('d0000000-0000-4000-8000-000000000202', 'd0000000-0000-4000-8000-000000000001', '202', 2, 4),
+  ('d0000000-0000-4000-8000-000000000203', 'd0000000-0000-4000-8000-000000000001', '203', 2, 2),
+  ('d0000000-0000-4000-8000-000000000204', 'd0000000-0000-4000-8000-000000000001', '204', 2, 4);
+
+insert into public.laundry_machines (dorm_id, label, kind) values
+  ('d0000000-0000-4000-8000-000000000001', 'Mașina 1, parter', 'washer'),
+  ('d0000000-0000-4000-8000-000000000001', 'Mașina 2, parter', 'washer'),
+  ('d0000000-0000-4000-8000-000000000001', 'Mașina 3, etajul 1', 'washer'),
+  ('d0000000-0000-4000-8000-000000000001', 'Uscătorul, parter', 'dryer');
+
+-- Three demo users, local only. They sign in with the email code, which Mailpit shows at
+-- http://127.0.0.1:54324. The profiles trigger (TODO-41) creates their profiles.
+-- ana.pop and ioana.marin share room 101; admin.demo lives in 204 and is the dorm_admin.
+insert into auth.users (
+  instance_id, id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000001', 'authenticated',
+   'authenticated', 'ana.pop@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000002', 'authenticated',
+   'authenticated', 'ioana.marin@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000003', 'authenticated',
+   'authenticated', 'admin.demo@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', '');
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select u.id::text, u.id,
+       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+       'email', now(), now(), now()
+from auth.users u
+where u.id in (
+  'a0000000-0000-4000-8000-000000000001',
+  'a0000000-0000-4000-8000-000000000002',
+  'a0000000-0000-4000-8000-000000000003'
+);
+
+insert into public.dorm_members (user_id, dorm_room_id) values
+  ('a0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000101'),
+  ('a0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000101'),
+  ('a0000000-0000-4000-8000-000000000003', 'd0000000-0000-4000-8000-000000000204');
+
+insert into public.user_roles (user_id, role, dorm_id) values
+  ('a0000000-0000-4000-8000-000000000003', 'dorm_admin', 'd0000000-0000-4000-8000-000000000001');
