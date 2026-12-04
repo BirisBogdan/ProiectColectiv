@@ -1,4 +1,4 @@
-﻿
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -53,6 +53,20 @@ isOneToOne: false
                   }
                   Update: {
                     "id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"display_name": string,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name": string,"id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string,"id"?: string
                   }
                   Relationships: [
                     
@@ -239,6 +253,12 @@ isOneToOne: false
                            },
 "checkout":
 { Args: { "p_checkin_id": string }; Returns: boolean
+                           },
+"hook_before_user_created":
+{ Args: { "event": Json }; Returns: Json
+                           },
+"is_student_email":
+{ Args: { "p_email": string }; Returns: boolean
                            },
 "reject_schedule_batch":
 { Args: { "p_faculty_id": string,"p_reason": string,"p_row_count": number }; Returns: number
