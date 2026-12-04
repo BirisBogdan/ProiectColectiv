@@ -43,6 +43,60 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"dorm_members": {
+                  Row: {
+                    "dorm_room_id": string,"id": string,"joined_at": string,"left_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "dorm_room_id": string,"id"?: string,"joined_at"?: string,"left_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "dorm_room_id"?: string,"id"?: string,"joined_at"?: string,"left_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dorm_members_dorm_room_id_fkey"
+      columns: ["dorm_room_id"]
+isOneToOne: false
+      referencedRelation: "dorm_rooms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dorm_rooms": {
+                  Row: {
+                    "capacity": number,"dorm_id": string,"floor": number,"id": string,"number": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capacity": number,"dorm_id": string,"floor": number,"id"?: string,"number": string
+                  }
+                  Update: {
+                    "capacity"?: number,"dorm_id"?: string,"floor"?: number,"id"?: string,"number"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dorm_rooms_dorm_id_fkey"
+      columns: ["dorm_id"]
+isOneToOne: false
+      referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dorms": {
+                  Row: {
+                    "campus": string,"created_at": string,"id": string,"name": string,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campus": string,"created_at"?: string,"id"?: string,"name": string,"slug": string
+                  }
+                  Update: {
+                    "campus"?: string,"created_at"?: string,"id"?: string,"name"?: string,"slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"faculties": {
                   Row: {
                     "id": string,"name": string
@@ -56,6 +110,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"laundry_machines": {
+                  Row: {
+                    "dorm_id": string,"id": string,"kind": string,"label": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "dorm_id": string,"id"?: string,"kind": string,"label": string,"status"?: string
+                  }
+                  Update: {
+                    "dorm_id"?: string,"id"?: string,"kind"?: string,"label"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "laundry_machines_dorm_id_fkey"
+      columns: ["dorm_id"]
+isOneToOne: false
+      referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -209,6 +283,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"user_roles": {
+                  Row: {
+                    "dorm_id": string | null,"id": string,"role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "dorm_id"?: string | null,"id"?: string,"role": string,"user_id": string
+                  }
+                  Update: {
+                    "dorm_id"?: string | null,"id"?: string,"role"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_roles_dorm_id_fkey"
+      columns: ["dorm_id"]
+isOneToOne: false
+      referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -257,8 +351,25 @@ isOneToOne: false
 "hook_before_user_created":
 { Args: { "event": Json }; Returns: Json
                            },
+"is_dorm_admin":
+{ Args: { "p_dorm_id": string }; Returns: boolean
+                           },
+"is_dorm_member":
+{ Args: { "p_dorm_id": string }; Returns: boolean
+                           },
 "is_student_email":
 { Args: { "p_email": string }; Returns: boolean
+                           },
+"my_dorm_id":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_dorm_room_id":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_roommates":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "display_name": string
+            }[]
                            },
 "reject_schedule_batch":
 { Args: { "p_faculty_id": string,"p_reason": string,"p_row_count": number }; Returns: number
