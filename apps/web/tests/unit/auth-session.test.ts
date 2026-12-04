@@ -32,7 +32,7 @@ const { GET: callback } = await import("@/app/(auth)/auth/callback/route");
 function supabaseEnv(dormSource: string | undefined) {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
-  vi.stubEnv("DORM_DATA_SOURCE", dormSource);
+  vi.stubEnv("NEXT_PUBLIC_DORM_DATA_SOURCE", dormSource);
 }
 
 function location(response: Response): string | null {
@@ -89,7 +89,7 @@ describe("proxy.ts", () => {
   });
 
   it("does nothing when Supabase is not configured", async () => {
-    vi.stubEnv("DORM_DATA_SOURCE", "supabase");
+    vi.stubEnv("NEXT_PUBLIC_DORM_DATA_SOURCE", "supabase");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     const response = await proxy(new NextRequest("http://localhost:3000/dorm"));
     expect(location(response)).toBeNull();

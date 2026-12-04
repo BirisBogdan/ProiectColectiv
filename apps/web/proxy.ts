@@ -1,19 +1,21 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { loginPath } from "@/features/dorm/lib/auth";
+import { dormDataSource } from "@/features/dorm/lib/data-source";
 
 // TODO-41: runs before every /dorm request (proxy.ts is the new name of middleware.ts in our
 // Next.js version). It refreshes the Supabase session cookies and sends a request without a
 // session to /login?next=<the page>. /rooms stays public: the matcher does not include it.
 //
-// It only acts when the dorm pages use Supabase, DORM_DATA_SOURCE=supabase. Until the pages
-// switch off the demo mocks (features/dorm/backend.ts, TODO-51), the demo session lives in
-// the browser, where this file cannot see it, and redirecting would lock the demo out.
+// It only acts when the dorm pages use Supabase, NEXT_PUBLIC_DORM_DATA_SOURCE=supabase
+// (features/dorm/lib/data-source.ts). On the demo mocks (the default, TODO-51), the demo
+// session lives in the browser, where this file cannot see it, and redirecting would lock
+// the demo out.
 // When the pages switch, this becomes the default (see CLAUDE.md §6).
 
 function dormAuthEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
-    env.DORM_DATA_SOURCE === "supabase" &&
+    dormDataSource(env.NEXT_PUBLIC_DORM_DATA_SOURCE) === "supabase" &&
     Boolean(env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
   );
