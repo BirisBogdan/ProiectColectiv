@@ -1,0 +1,9 @@
+<!-- TODO-41: the sign-in email, for the first sign-up (confirmation) and for every later
+     sign-in (magic_link). It carries both the 6-digit code that the login form asks for
+     (TODO-51) and the link, which lands on /auth/callback. -->
+<h2>Codul tău pentru UBB Campus</h2>
+<p>Introdu acest cod în pagina de autentificare:</p>
+<p style="font-size: 28px; font-weight: 700; letter-spacing: 6px">{{ .Token }}</p>
+<p>Sau deschide linkul de mai jos pe același dispozitiv:</p>
+<p><a href="{{ .ConfirmationURL }}">Intră în UBB Campus</a></p>
+<p>Codul expiră într-o oră. Dacă nu tu ai cerut codul, ignoră acest email.</p>
