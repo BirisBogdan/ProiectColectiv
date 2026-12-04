@@ -58,8 +58,8 @@
 | TODO-40 | `[POSTPONED]` | Extra | „Vin la 14:00”: check-in în avans                                     | _(amânat)_      |
 | TODO-41 | `[DONE]` | Backend | Login cu `@stud.ubbcluj.ro` și tabelul `profiles`                     | Buruian Bogdan |
 | TODO-42 | `[DONE]` | Backend | Tabelele căminului, rolurile și datele demo                           | Buruian Bogdan |
-| TODO-43 | `[ ]`    | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | _(liber)_      |
-| TODO-44 | `[ ]`    | Backend | Rezervările la spălătorie, fără suprapuneri                           | _(liber)_      |
+| TODO-43 | `[DONE]` | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | Darius         |
+| TODO-44 | `[DONE]` | Backend | Rezervările la spălătorie, fără suprapuneri                           | Darius         |
 | TODO-45 | `[ ]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | _(liber)_      |
 | TODO-46 | `[ ]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | _(liber)_      |
 | TODO-47 | `[ ]`    | Backend | Emailul automat către administratorul căminului                       | _(liber)_      |
@@ -1260,9 +1260,11 @@ Nimic. Folosește doar `auth.users`, care există mereu în Supabase, deci poate
 - [ ] `supabase db reset` încarcă căminul demo, iar ca utilizator demo `getMyDorm()` întoarce camera lui.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-43.
 
-### TODO-43 `[ ]` Codurile de invitație: creare, folosire, revocare, plecare din cameră
+### TODO-43 `[DONE]` Codurile de invitație: creare, folosire, revocare, plecare din cameră
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be3-invites` · **Backlog:** #41
+**Asignat:** Darius · **Branch:** `feat/dorm-be3-be4-invites-laundry` · **Backlog:** #41
+
+Migrația `dorm_invites` cu RLS, funcțiile SQL (`create_dorm_invite`, `redeem_dorm_invite`, `revoke_dorm_invite`, `leave_dorm_room`), codul demo `DEMO2026` în `seed.sql` și wrapper-ele din `features/dorm/queries/invites.ts`, cu teste pgTAP și Vitest.
 
 #### De ce
 E primul punct din MVP: „Creare sau alăturare la cameră / cămin prin cod de invitație”. Codul e singura cale de intrare, ca să nu poată oricine să rezerve mașinile unui cămin în care nu stă (CLAUDE.md §3.8).
@@ -1287,9 +1289,11 @@ TODO-42 pe `main`.
 - [ ] Un utilizator demo fără cameră intră cu `DEMO2026` și `getMyDorm()` îl arată în cameră; al doilea `redeem` dă `already_member`.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-51.
 
-### TODO-44 `[ ]` Rezervările la spălătorie, fără suprapuneri
+### TODO-44 `[DONE]` Rezervările la spălătorie, fără suprapuneri
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be4-laundry-bookings` · **Backlog:** #42
+**Asignat:** Darius · **Branch:** `feat/dorm-be3-be4-invites-laundry` · **Backlog:** #42
+
+Migrația `laundry_bookings` cu `btree_gist`, exclusion constraint împotriva suprapunerilor, RLS, funcțiile SQL (`book_laundry_slot`, `cancel_laundry_booking`, `laundry_day` cu `Europe/Bucharest` și DST), actualizarea `leave_dorm_room()` și wrapper-ele din `features/dorm/queries/laundry.ts`, cu teste pgTAP și Vitest.
 
 #### De ce
 E motivul principal pentru care un student din cămin ar instala aplicația: azi rezervarea se face pe o foaie lipită pe ușă sau pe grupul de WhatsApp. Regula „două rezervări nu se suprapun pe aceeași mașină” trebuie să țină și când doi oameni apasă în aceeași secundă, deci stă în baza de date (CLAUDE.md §3.7).
