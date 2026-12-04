@@ -110,3 +110,95 @@ insert into public.dorm_members (user_id, dorm_room_id) values
 
 insert into public.user_roles (user_id, role, dorm_id) values
   ('a0000000-0000-4000-8000-000000000003', 'dorm_admin', 'd0000000-0000-4000-8000-000000000001');
+
+-- TODO-43: demo.nou has no room yet; they join with the demo code DEMO2026 (room 102, free,
+-- 3 places). The code is long-lived on purpose, so the demo keeps working; real codes last 7 days.
+insert into auth.users (
+  instance_id, id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000004', 'authenticated',
+   'authenticated', 'demo.nou@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', '');
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select u.id::text, u.id,
+       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+       'email', now(), now(), now()
+from auth.users u
+where u.id = 'a0000000-0000-4000-8000-000000000004';
+
+insert into public.dorm_invites (dorm_room_id, code, created_by, expires_at, max_uses) values
+  ('d0000000-0000-4000-8000-000000000102', 'DEMO2026', 'a0000000-0000-4000-8000-000000000003',
+   now() + interval '1 year', 3);
+
+-- TODO-48: demo announcements. An official one from the dorm_admin for the whole dorm, one for
+-- floor 1 (where room 101 is) and one for the whole dorm from a resident.
+insert into public.announcements (dorm_id, floor, author_id, category, title, body, is_official, created_at, expires_at) values
+  ('d0000000-0000-4000-8000-000000000001', null, 'a0000000-0000-4000-8000-000000000003', 'water',
+   'Oprirea apei calde joi, 08:00-14:00', 'Se schimbă un boiler la subsol. Apa rece merge normal.', true,
+   now() - interval '2 hours', now() + interval '3 days'),
+  ('d0000000-0000-4000-8000-000000000001', 1, 'a0000000-0000-4000-8000-000000000001', 'noise',
+   'Liniște după 22:00, vă rog', 'Avem sesiune, mulțumim pentru înțelegere!', false,
+   now() - interval '1 hour', now() + interval '7 days'),
+  ('d0000000-0000-4000-8000-000000000001', null, 'a0000000-0000-4000-8000-000000000002', 'lost_found',
+   'Am găsit o cheie la spălătorie', 'Cheie cu breloc albastru. O aveți la camera 101.', false,
+   now() - interval '30 minutes', now() + interval '3 days');
+
+-- TODO-49: three roommates in room 202 for the expenses demo, and a 30 lei expense paid by
+-- demo.coleg1 for all three (balances: +20 lei, -10 lei, -10 lei). Room 101 gets a smaller one.
+-- Room 202 rather than 101: the dorm core tests (dorm_core.test.sql) expect 101 as it is.
+insert into auth.users (
+  instance_id, id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000005', 'authenticated',
+   'authenticated', 'demo.coleg1@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000006', 'authenticated',
+   'authenticated', 'demo.coleg2@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000007', 'authenticated',
+   'authenticated', 'demo.coleg3@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', '');
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select u.id::text, u.id,
+       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+       'email', now(), now(), now()
+from auth.users u
+where u.id in (
+  'a0000000-0000-4000-8000-000000000005',
+  'a0000000-0000-4000-8000-000000000006',
+  'a0000000-0000-4000-8000-000000000007'
+);
+
+insert into public.dorm_members (user_id, dorm_room_id) values
+  ('a0000000-0000-4000-8000-000000000005', 'd0000000-0000-4000-8000-000000000202'),
+  ('a0000000-0000-4000-8000-000000000006', 'd0000000-0000-4000-8000-000000000202'),
+  ('a0000000-0000-4000-8000-000000000007', 'd0000000-0000-4000-8000-000000000202');
+
+insert into public.expenses (id, dorm_room_id, paid_by, amount_cents, description, spent_on, created_by) values
+  ('e0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000202',
+   'a0000000-0000-4000-8000-000000000005', 3000, 'Detergent și hârtie igienică', current_date,
+   'a0000000-0000-4000-8000-000000000005'),
+  ('e0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000101',
+   'a0000000-0000-4000-8000-000000000001', 2500, 'Bureți și detergent de vase', current_date,
+   'a0000000-0000-4000-8000-000000000001');
+
+insert into public.expense_splits (expense_id, user_id, share_cents) values
+  ('e0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000005', 1000),
+  ('e0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000006', 1000),
+  ('e0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000007', 1000),
+  ('e0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000001', 1250),
+  ('e0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000002', 1250);
+
+-- TODO-50: two open loan requests: one from floor 1 (demo.rezident2) and one from floor 2
+-- (demo.admin). Sign in as demo.rezident1 and offer to lend the iron to see the handover.
+insert into public.loan_requests (dorm_id, floor, requester_id, item, note, created_at) values
+  ('d0000000-0000-4000-8000-000000000001', 1, 'a0000000-0000-4000-8000-000000000002',
+   'Fier de călcat', 'Pentru o cămașă, îl aduc înapoi în 30 de minute.', now() - interval '20 minutes'),
+  ('d0000000-0000-4000-8000-000000000001', 2, 'a0000000-0000-4000-8000-000000000003',
+   'Tigaie', null, now() - interval '2 hours');

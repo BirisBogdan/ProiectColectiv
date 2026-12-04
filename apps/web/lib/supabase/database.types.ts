@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "buildings": {
+            "announcements": {
+                  Row: {
+                    "author_id": string,"body": string,"category": string,"created_at": string,"deleted_at": string | null,"dorm_id": string,"expires_at": string,"external_id": string | null,"floor": number | null,"id": string,"is_official": boolean,"source": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"body"?: string,"category": string,"created_at"?: string,"deleted_at"?: string | null,"dorm_id": string,"expires_at"?: string,"external_id"?: string | null,"floor"?: number | null,"id"?: string,"is_official"?: boolean,"source"?: string,"title": string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"category"?: string,"created_at"?: string,"deleted_at"?: string | null,"dorm_id"?: string,"expires_at"?: string,"external_id"?: string | null,"floor"?: number | null,"id"?: string,"is_official"?: boolean,"source"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_dorm_id_fkey"
+      columns: ["dorm_id"]
+isOneToOne: false
+      referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"buildings": {
                   Row: {
                     "address": string,"faculty": string,"id": string,"name": string
                   }
@@ -40,6 +60,26 @@ export type Database = {
       columns: ["faculty"]
 isOneToOne: false
       referencedRelation: "faculties"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dorm_invites": {
+                  Row: {
+                    "code": string,"created_at": string,"created_by": string,"dorm_room_id": string,"expires_at": string,"id": string,"max_uses": number,"revoked_at": string | null,"uses": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"created_by": string,"dorm_room_id": string,"expires_at"?: string,"id"?: string,"max_uses": number,"revoked_at"?: string | null,"uses"?: number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"created_by"?: string,"dorm_room_id"?: string,"expires_at"?: string,"id"?: string,"max_uses"?: number,"revoked_at"?: string | null,"uses"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dorm_invites_dorm_room_id_fkey"
+      columns: ["dorm_room_id"]
+isOneToOne: false
+      referencedRelation: "dorm_rooms"
       referencedColumns: ["id"]
     }
                   ]
@@ -97,6 +137,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"expense_splits": {
+                  Row: {
+                    "expense_id": string,"share_cents": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expense_id": string,"share_cents": number,"user_id": string
+                  }
+                  Update: {
+                    "expense_id"?: string,"share_cents"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_splits_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"created_by": string,"deleted_at": string | null,"description": string,"dorm_room_id": string,"id": string,"paid_by": string,"spent_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"description": string,"dorm_room_id": string,"id"?: string,"paid_by": string,"spent_on": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"description"?: string,"dorm_room_id"?: string,"id"?: string,"paid_by"?: string,"spent_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_dorm_room_id_fkey"
+      columns: ["dorm_room_id"]
+isOneToOne: false
+      referencedRelation: "dorm_rooms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"faculties": {
                   Row: {
                     "id": string,"name": string
@@ -110,6 +190,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"laundry_bookings": {
+                  Row: {
+                    "cancel_reason": string | null,"cancelled_at": string | null,"created_at": string,"ends_at": string,"id": string,"machine_id": string,"starts_at": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"ends_at": string,"id"?: string,"machine_id": string,"starts_at": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"ends_at"?: string,"id"?: string,"machine_id"?: string,"starts_at"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "laundry_bookings_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "laundry_machines"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"laundry_machines": {
                   Row: {
@@ -128,6 +228,52 @@ isOneToOne: false
       columns: ["dorm_id"]
 isOneToOne: false
       referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"loan_requests": {
+                  Row: {
+                    "accepted_at": string | null,"created_at": string,"dorm_id": string,"floor": number | null,"id": string,"item": string,"lender_id": string | null,"needed_until": string | null,"note": string | null,"requester_id": string,"returned_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"created_at"?: string,"dorm_id": string,"floor"?: number | null,"id"?: string,"item": string,"lender_id"?: string | null,"needed_until"?: string | null,"note"?: string | null,"requester_id": string,"returned_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"created_at"?: string,"dorm_id"?: string,"floor"?: number | null,"id"?: string,"item"?: string,"lender_id"?: string | null,"needed_until"?: string | null,"note"?: string | null,"requester_id"?: string,"returned_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "loan_requests_dorm_id_fkey"
+      columns: ["dorm_id"]
+isOneToOne: false
+      referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"maintenance_reports": {
+                  Row: {
+                    "category": string,"created_at": string,"description": string,"dorm_id": string,"dorm_room_id": string | null,"id": string,"location": string | null,"photo_path": string | null,"resolved_at": string | null,"status": string,"status_changed_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"created_at"?: string,"description": string,"dorm_id": string,"dorm_room_id"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"description"?: string,"dorm_id"?: string,"dorm_room_id"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "maintenance_reports_dorm_id_fkey"
+      columns: ["dorm_id"]
+isOneToOne: false
+      referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_reports_dorm_room_id_fkey"
+      columns: ["dorm_room_id"]
+isOneToOne: false
+      referencedRelation: "dorm_rooms"
       referencedColumns: ["id"]
     }
                   ]
@@ -269,6 +415,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"settlements": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"dorm_room_id": string,"from_user": string,"id": string,"to_user": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"dorm_room_id": string,"from_user": string,"id"?: string,"to_user": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"dorm_room_id"?: string,"from_user"?: string,"id"?: string,"to_user"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "settlements_dorm_room_id_fkey"
+      columns: ["dorm_room_id"]
+isOneToOne: false
+      referencedRelation: "dorm_rooms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"teaching_periods": {
                   Row: {
                     "end_date": string,"id": number,"start_date": string
@@ -340,6 +506,26 @@ isOneToOne: false
             "activate_schedule_batch":
 { Args: { "p_faculty_id": string,"p_rows": Json }; Returns: number
                            },
+"add_expense":
+{ Args: { "p_amount_cents": number,"p_description": string,"p_paid_by": string,"p_spent_on": string,"p_split_between": string[] }; Returns: string
+                           },
+"ask_to_borrow":
+{ Args: { "p_item": string,"p_needed_until"?: string,"p_note"?: string }; Returns: string
+                           },
+"attach_report_photo":
+{ Args: { "p_path": string,"p_report_id": string }; Returns: undefined
+                           },
+"book_laundry_slot":
+{ Args: { "p_machine_id": string,"p_starts_at": string }; Returns: {
+              "cancel_reason": string,"ends_at": string,"id": string,"machine_id": string,"machine_label": string,"starts_at": string,"status": string
+            }[]
+                           },
+"cancel_laundry_booking":
+{ Args: { "p_booking_id": string }; Returns: undefined
+                           },
+"cancel_loan_request":
+{ Args: { "p_request_id": string }; Returns: undefined
+                           },
 "checkin_room":
 { Args: { "p_room_id": string }; Returns: {
               "created_at": string,"expires_at": string,"id": string,"room_id": string
@@ -347,6 +533,32 @@ isOneToOne: false
                            },
 "checkout":
 { Args: { "p_checkin_id": string }; Returns: boolean
+                           },
+"create_dorm_invite":
+{ Args: { "p_dorm_room_id"?: string }; Returns: {
+              "code": string,"expires_at": string,"max_uses": number,"uses": number
+            }[]
+                           },
+"create_maintenance_report":
+{ Args: { "p_category": string,"p_description": string,"p_in_my_room"?: boolean,"p_location"?: string }; Returns: {
+              "category": string,"created_at": string,"description": string,"id": string,"location": string,"photo_path": string,"room_number": string,"status": string,"status_changed_at": string
+            }[]
+                           },
+"delete_announcement":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"delete_expense":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"dorm_announcements":
+{ Args: { "p_floor_only"?: boolean }; Returns: {
+              "author_name": string,"body": string,"can_delete": boolean,"category": string,"created_at": string,"expires_at": string,"floor": number,"id": string,"is_official": boolean,"title": string
+            }[]
+                           },
+"dorm_loan_board":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"expires_at": string,"floor": number,"id": string,"is_mine": boolean,"item": string,"needed_until": string,"note": string,"requester_name": string
+            }[]
                            },
 "hook_before_user_created":
 { Args: { "event": Json }; Returns: Json
@@ -360,22 +572,71 @@ isOneToOne: false
 "is_student_email":
 { Args: { "p_email": string }; Returns: boolean
                            },
+"laundry_day":
+{ Args: { "p_date": string,"p_dorm_id": string }; Returns: {
+              "booking_id": string,"ends_at": string,"machine_id": string,"machine_kind": string,"machine_label": string,"machine_status": string,"possibly_broken": boolean,"starts_at": string,"state": string
+            }[]
+                           },
+"laundry_rules":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "book_ahead_days": number,"closes_at": string,"max_future_bookings": number,"opens_at": string,"slot_minutes": number
+            }[]
+                           },
+"laundry_slot_starts":
+{ Args: { "p_date": string }; Returns: string[]
+                           },
+"leave_dorm_room":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"loan_request_lifetime":
+{ Args: Record<PropertyKey, never>; Returns: unknown
+                           },
+"mark_returned":
+{ Args: { "p_request_id": string }; Returns: undefined
+                           },
 "my_dorm_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "my_dorm_room_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"my_loans":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "accepted_at": string,"created_at": string,"id": string,"item": string,"needed_until": string,"note": string,"other_name": string,"other_room_number": string,"returned_at": string,"role": string,"status": string
+            }[]
+                           },
 "my_roommates":
 { Args: Record<PropertyKey, never>; Returns: {
               "display_name": string
             }[]
+                           },
+"offer_to_lend":
+{ Args: { "p_request_id": string }; Returns: undefined
+                           },
+"post_announcement":
+{ Args: { "p_body": string,"p_category": string,"p_duration_days"?: number,"p_is_official"?: boolean,"p_title": string,"p_whole_dorm": boolean }; Returns: {
+              "author_name": string,"body": string,"can_delete": boolean,"category": string,"created_at": string,"expires_at": string,"floor": number,"id": string,"is_official": boolean,"title": string
+            }[]
+                           },
+"record_settlement":
+{ Args: { "p_amount_cents": number,"p_to_user": string }; Returns: string
+                           },
+"redeem_dorm_invite":
+{ Args: { "p_code": string }; Returns: string
                            },
 "reject_schedule_batch":
 { Args: { "p_faculty_id": string,"p_reason": string,"p_row_count": number }; Returns: number
                            },
 "report_room_problem":
 { Args: { "p_kind": string,"p_note"?: string,"p_room_id": string }; Returns: string
+                           },
+"revoke_dorm_invite":
+{ Args: { "p_code": string }; Returns: undefined
+                           },
+"room_balances":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "balance_cents": number,"display_name": string,"is_active": boolean,"is_me": boolean,"user_id": string
+            }[]
                            },
 "room_day_entries":
 { Args: { "p_at": string,"p_room_id"?: string }; Returns: {
@@ -394,6 +655,9 @@ isOneToOne: false
                            },
 "schedule_import_state":
 { Args: { "p_faculty_id": string }; Returns: Json
+                           },
+"set_report_status":
+{ Args: { "p_report_id": string,"p_status": string }; Returns: undefined
                            },
 "teaching_week":
 { Args: { "p_at": string }; Returns: number
