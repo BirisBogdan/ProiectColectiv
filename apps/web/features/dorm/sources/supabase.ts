@@ -2,6 +2,7 @@ import type { DormBackend } from "../backend-contract";
 import * as announcements from "../queries/announcements";
 import * as dorm from "../queries/dorm";
 import * as expenses from "../queries/expenses";
+import * as loans from "../queries/loans";
 import * as invites from "../queries/invites";
 import * as laundry from "../queries/laundry";
 import * as reports from "../queries/reports";
@@ -60,4 +61,11 @@ export const supabaseBackend: DormBackend = {
   addExpense: (input) => expenses.addExpense(input),
   deleteExpense: (id) => expenses.deleteExpense(id),
   recordSettlement: (toUserId, amountCents) => expenses.recordSettlement(toUserId, amountCents),
+
+  getLoanBoard: () => loans.getLoanBoard(),
+  getMyLoans: () => loans.getMyLoans(),
+  askToBorrow: (input) => loans.askToBorrow(input),
+  offerToLend: (requestId) => loans.offerToLend(requestId),
+  markReturned: (requestId) => loans.markReturned(requestId),
+  cancelLoanRequest: (requestId) => loans.cancelLoanRequest(requestId),
 };

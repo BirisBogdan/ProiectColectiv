@@ -118,6 +118,21 @@ export interface DemoSettlement {
   createdAt: string;
 }
 
+/** A loan_requests row (TODO-50); user ids are the demo emails. */
+export interface DemoLoan {
+  id: string;
+  requester: string;
+  floor: number;
+  item: string;
+  note: string | null;
+  neededUntil: string | null;
+  status: "open" | "accepted" | "returned" | "cancelled";
+  lender: string | null;
+  createdAt: string;
+  acceptedAt: string | null;
+  returnedAt: string | null;
+}
+
 export interface DemoState {
   version: 1;
   /** Active room of each demo account, by email. */
@@ -131,6 +146,8 @@ export interface DemoState {
   /** Added by TODO-55; a state saved before it has none, which means none yet. */
   expenses?: DemoExpense[];
   settlements?: DemoSettlement[];
+  /** Added by TODO-56; a state saved before it gets the demo requests of mock/loans.ts. */
+  loans?: DemoLoan[];
 }
 
 const DAY = 24 * 60 * 60 * 1000;

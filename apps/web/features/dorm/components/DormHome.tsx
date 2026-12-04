@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { countTodayAnnouncements, getRoomBalances, leaveDormRoom } from "@/features/dorm/backend";
+import {
+  countTodayAnnouncements,
+  getLoanBoard,
+  getRoomBalances,
+  leaveDormRoom,
+} from "@/features/dorm/backend";
 import { InviteButton } from "@/features/dorm/components/InviteButton";
 import { formatLei } from "@/features/dorm/lib/money";
 import type { MyDorm } from "@/features/dorm/mock/types";
@@ -16,6 +21,7 @@ const CARDS = [
   { href: "/dorm/reports", key: "reports" },
   { href: "/dorm/announcements", key: "announcements" },
   { href: "/dorm/expenses", key: "expenses" },
+  { href: "/dorm/loans", key: "loans" },
 ] as const;
 
 export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void }) {
@@ -30,6 +36,8 @@ export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void })
   // My balance on the expenses card (TODO-55); null until known, or if it fails.
   const locale = useLocale();
   const [myBalanceCents, setMyBalanceCents] = useState<number | null>(null);
+  // Open requests from neighbours on my floor, on the loans card (TODO-56).
+  const [floorRequests, setFloorRequests] = useState<number | null>(null);
 
   useEffect(() => {
     let disposed = false;
@@ -42,10 +50,18 @@ export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void })
         if (!disposed && mine) setMyBalanceCents(mine.balanceCents);
       })
       .catch(() => {});
+    getLoanBoard()
+      .then((board) => {
+        if (disposed || !board) return;
+        setFloorRequests(
+          board.filter((entry) => entry.floor === dorm.room.floor && !entry.isMine).length,
+        );
+      })
+      .catch(() => {});
     return () => {
       disposed = true;
     };
-  }, []);
+  }, [dorm.room.floor]);
 
   // The confirmation is in the page (no window.confirm): move focus to its safe choice.
   useEffect(() => {
@@ -102,6 +118,13 @@ export function DormHome({ dorm, onLeft }: { dorm: MyDorm; onLeft: () => void })
                     myBalanceCents,
                     formatLei(Math.abs(myBalanceCents), locale),
                   )}
+                </span>
+              )}
+              {key === "loans" && floorRequests !== null && (
+                <span
+                  className={`block text-sm ${floorRequests > 0 ? "font-medium text-fg" : "text-fg-subtle"}`}
+                >
+                  {t.dorm.loans.cardOpen(floorRequests)}
                 </span>
               )}
             </Link>

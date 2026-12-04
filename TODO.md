@@ -71,7 +71,7 @@
 | TODO-53 | `[~]`    | Frontend | Formularul de raportare și „Rapoartele mele”                          | Bogdan         |
 | TODO-54 | `[~]`    | Frontend | Anunțurile: lista, formularul și e„Trimite pe WhatsApp”               | Raul           |
 | TODO-55 | `[DONE]` | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează”              | Tudor          |
-| TODO-56 | `[ ]`    | Frontend | Împrumuturile între vecini: cereri și oferte                          | _(liber)_      |
+| TODO-56 | `[DONE]` | Frontend | Împrumuturile între vecini: cereri și oferte                          | Tudor          |
 | TODO-57 | `[ ]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | _(liber)_      |
 | TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp                    | _(amânat)_      |
 
@@ -2100,9 +2100,11 @@ TODO-49. Până intră, lucrezi pe un mock. Prioritate mai mică decât MVP-ul.
 - [ ] Cu 3 colegi demo, o cheltuială adăugată de unul apare la toți, cu balanțele corecte; o decontare le aduce la zero.
 - [ ] Screenshot-uri în PR, la 375px. Niciun mock rămas. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-49.
 
-### TODO-56 `[ ]` Împrumuturile între vecini: cereri și oferte
+### TODO-56 `[DONE]` Împrumuturile între vecini: cereri și oferte
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-fe6-loans` · **Backlog:** #47
+**Asignat:** Tudor · **Branch:** `feat/dorm-fe6-loans` · **Backlog:** #47
+
+Gata: `/dorm/loans` cu `LoanBoard` (cererile deschise, etajul tău primul, „Îl am eu” / „Anulează cererea”; „Cererile mele” și „Ce am împrumutat altora”, cu statusul scris, camera celuilalt după acceptare și „Mi l-a dat înapoi”), `LoanRequestForm` și cardul cu cererile de pe etajul tău în `DormHome`, în română și engleză. Funcțiile sunt în `DormBackend`, în ambele surse: pe `supabase` merg direct pe `queries/loans.ts` (TODO-50), pe `mock` pe `mock/loans.ts`, cu aceleași reguli și cu cererile demo. Verificat cu doi vecini demo pe mock-ul implicit; pe Supabase merge după login-ul real din TODO-51. Branch: `feat/dorm-fe6-loans`.
 
 #### De ce
 Partea vizibilă a lui TODO-50: „Are cineva un fier de călcat?” pus o dată în aplicație, nu pe trei grupuri.
