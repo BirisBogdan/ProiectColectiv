@@ -74,20 +74,22 @@ insert into public.laundry_machines (dorm_id, label, kind) values
 
 -- Three demo users, local only. They sign in with the email code, which Mailpit shows at
 -- http://127.0.0.1:54324. The profiles trigger (TODO-41) creates their profiles.
--- ana.pop and ioana.marin share room 101; admin.demo lives in 204 and is the dorm_admin.
+-- demo.rezident1 and demo.rezident2 share room 101; demo.admin lives in 204 and is the dorm_admin.
+-- The addresses start with "demo." so they cannot belong to a real student (UBB addresses are
+-- firstname.lastname): never seed a project that sends real emails with real-looking ones.
 insert into auth.users (
   instance_id, id, aud, role, email, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
   confirmation_token, recovery_token, email_change_token_new, email_change
 ) values
   ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000001', 'authenticated',
-   'authenticated', 'ana.pop@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   'authenticated', 'demo.rezident1@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
    '{}', now(), now(), '', '', '', ''),
   ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000002', 'authenticated',
-   'authenticated', 'ioana.marin@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   'authenticated', 'demo.rezident2@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
    '{}', now(), now(), '', '', '', ''),
   ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000003', 'authenticated',
-   'authenticated', 'admin.demo@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   'authenticated', 'demo.admin@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
    '{}', now(), now(), '', '', '', '');
 
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)

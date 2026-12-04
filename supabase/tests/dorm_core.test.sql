@@ -1,6 +1,6 @@
 -- TODO-42: pgTAP tests for dorms, dorm_rooms, dorm_members, laundry_machines, user_roles, the
 -- helper functions and my_roommates(). Uses the demo dorm of seed.sql:
---   ana.pop (a...01) and ioana.marin (a...02) in room 101, admin.demo (a...03) in room 204
+--   demo.rezident1 (a...01) and demo.rezident2 (a...02) in room 101, demo.admin (a...03) in room 204
 --   and dorm_admin of the demo dorm.
 
 begin;
@@ -69,7 +69,7 @@ select throws_ok(
   'nobody can give themselves a role'
 );
 
--- A member (ana.pop, room 101) -----------------------------------------------------------------
+-- A member (demo.rezident1, room 101) -----------------------------------------------------------------
 
 set local request.jwt.claims = '{"sub": "a0000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 
@@ -95,7 +95,7 @@ select is(public.is_dorm_admin('d0000000-0000-4000-8000-000000000001'), false, '
 
 select results_eq(
   'select display_name from public.my_roommates()',
-  array['ioana.marin'],
+  array['demo.rezident2'],
   'my_roommates() returns the active roommate, not the caller'
 );
 select columns_are(
@@ -125,7 +125,7 @@ select throws_ok(
   'a member cannot change a machine directly'
 );
 
--- The dorm_admin (admin.demo, room 204) ---------------------------------------------------------
+-- The dorm_admin (demo.admin, room 204) ---------------------------------------------------------
 
 set local request.jwt.claims = '{"sub": "a0000000-0000-4000-8000-000000000003", "role": "authenticated"}';
 
@@ -135,7 +135,7 @@ select results_eq(
   $$values ('dorm_admin'::text, 'd0000000-0000-4000-8000-000000000001'::uuid)$$,
   'a user reads their own roles'
 );
-select is_empty('select * from public.my_roommates()', 'admin.demo has no roommates in room 204');
+select is_empty('select * from public.my_roommates()', 'demo.admin has no roommates in room 204');
 
 -- Constraints ------------------------------------------------------------------------------------
 
