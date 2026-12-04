@@ -56,7 +56,7 @@
 | TODO-38 | `[POSTPONED]` | Extra | Sălile favorite                                                       | _(amânat)_      |
 | TODO-39 | `[POSTPONED]` | Extra | Alerta „sala se eliberează în 10 minute”                              | _(amânat)_      |
 | TODO-40 | `[POSTPONED]` | Extra | „Vin la 14:00”: check-in în avans                                     | _(amânat)_      |
-| TODO-41 | `[ ]`    | Backend | Login cu `@stud.ubbcluj.ro` și tabelul `profiles`                     | _(liber)_      |
+| TODO-41 | `[~]`    | Backend | Login cu `@stud.ubbcluj.ro` și tabelul `profiles`                     | Buruian Bogdan |
 | TODO-42 | `[ ]`    | Backend | Tabelele căminului, rolurile și datele demo                           | _(liber)_      |
 | TODO-43 | `[ ]`    | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | _(liber)_      |
 | TODO-44 | `[ ]`    | Backend | Rezervările la spălătorie, fără suprapuneri                           | _(liber)_      |
@@ -1197,9 +1197,9 @@ Nimic. Supabase local și Docker. Login-ul (backlog #08) face limitarea pe om ma
 - [ ] `supabase test db` și `pnpm test:run` trec. PR revizuit de cine are TODO-37.
 
 
-### TODO-41 `[ ]` Login cu `@stud.ubbcluj.ro` și tabelul `profiles`
+### TODO-41 `[~]` Login cu `@stud.ubbcluj.ro` și tabelul `profiles`
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be1-auth` · **Backlog:** #08
+**Asignat:** Buruian Bogdan · **Branch:** `feat/dorm-be1-auth` · **Backlog:** #08
 
 #### De ce
 Tot Modulul C e despre „cine ești”: doar membrii unui cămin rezervă mașinile lui, un raport are un autor, iar un cod de invitație leagă un om de o cameră. RLS are nevoie de `auth.uid()`. În plus, login-ul rezolvă și regula „un check-in activ de om” din etapa a 4-a.
