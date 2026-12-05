@@ -60,7 +60,7 @@
 | TODO-42 | `[DONE]` | Backend | Tabelele căminului, rolurile și datele demo                           | Buruian Bogdan |
 | TODO-43 | `[DONE]` | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | Darius         |
 | TODO-44 | `[DONE]` | Backend | Rezervările la spălătorie, fără suprapuneri                           | Darius         |
-| TODO-45 | `[ ]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | _(liber)_      |
+| TODO-45 | `[DONE]` | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | Buruian Bogdan |
 | TODO-46 | `[~]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | Luca           |
 | TODO-47 | `[ ]`    | Backend | Emailul automat către administratorul căminului                       | _(liber)_      |
 | TODO-48 | `[~]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | Luca           |
@@ -1319,9 +1319,11 @@ TODO-42 pe `main`.
 - [ ] `laundry_day` pentru azi arată sloturile trecute ca `past` și nu conține niciun `user_id`.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-52.
 
-### TODO-45 `[ ]` Mașinile de spălat: defecte, scoase din uz și semnalate de studenți
+### TODO-45 `[DONE]` Mașinile de spălat: defecte, scoase din uz și semnalate de studenți
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be5-laundry-machines` · **Backlog:** #42 (extins)
+**Asignat:** Buruian Bogdan · **Branch:** `feat/dorm-be5-laundry-machines` · **Backlog:** #42 (extins)
+
+Semnalările de la studenți, avertismentul „Posibil defectă”, scoaterea din uz cu anularea rezervărilor viitoare, lista de mașini a administratorului și `count_future_bookings`, cu teste pgTAP și Vitest. Pasul 4 așteaptă TODO-46. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/45
 
 #### De ce
 O programare nu ajută dacă mașina e stricată de o săptămână. Studenții trebuie să poată spune „mașina 2 nu merge”, administratorul trebuie să o poată scoate din programare, iar cine avea rezervare pe ea trebuie să afle.
@@ -1338,8 +1340,9 @@ TODO-44 pe `main`, pentru că anulează rezervări.
    - `add_laundry_machine(p_label, p_kind)` și `rename_laundry_machine(...)`: doar `dorm_admin`, ca administratorul să-și țină singur lista la zi.
 3. **Regula automată, ca și constantă:** de la 3 semnalări `not_working` de la oameni diferiți în 24 de ore, mașina apare cu avertismentul „Posibil defectă” în `laundry_day`, dar rămâne rezervabilă până o trece `dorm_admin` pe `out_of_order`. Așa un singur om nu poate bloca o mașină.
 4. Opțional, o semnalare `not_working` creează și un raport administrativ (TODO-46) cu categoria „spălătorie”, dacă TODO-46 e pe `main`. Altfel, notează în PR.
+   - **Nefăcut la TODO-45:** TODO-46 era încă `[~]` (Luca), așa că semnalarea nu creează raport administrativ. Ce trebuie: după ce TODO-46 e `[DONE]`, `report_machine_issue` cheamă funcția de creare a raportului cu categoria `laundry`, într-o migrație nouă; de decis dacă la fiecare semnalare sau doar la a treia (pragul „Posibil defectă”), ca administratorul să nu primească trei rapoarte pentru aceeași mașină.
 5. **`features/dorm/queries/machines.ts`**: wrapper-e tipate.
-   - **Găsit la TODO-52, încă nedecis:** confirmarea „Scoate din uz” din UI spune câte rezervări viitoare se anulează, dar nicio funcție de aici nu întoarce numărul. Ce trebuie: fie `count_future_bookings(p_machine_id)` (doar `dorm_admin`, fără `user_id`), fie un pas „previzualizare” în `set_machine_status`. Până atunci UI-ul folosește mock-ul `countFutureBookings` din `features/dorm/mock/laundry.ts`.
+   - **Găsit la TODO-52, încă nedecis:** confirmarea „Scoate din uz” din UI spune câte rezervări viitoare se anulează, dar nicio funcție de aici nu întoarce numărul. Ce trebuie: fie `count_future_bookings(p_machine_id)` (doar `dorm_admin`, fără `user_id`), fie un pas „previzualizare” în `set_machine_status`. Până atunci UI-ul folosește mock-ul `countFutureBookings` din `features/dorm/mock/laundry.ts`. **Decis la TODO-45:** `count_future_bookings(p_machine_id)`, doar `dorm_admin`, întoarce un număr, fără `user_id`; `set_machine_status` întoarce și el câte a anulat.
 6. **Teste** pgTAP `supabase/tests/laundry_machines.test.sql`: un student nu poate schimba statusul; `out_of_order` anulează rezervările viitoare și nu le atinge pe cele trecute; pragul de 3; o mașină `out_of_order` nu se poate rezerva.
 
 #### Gata când

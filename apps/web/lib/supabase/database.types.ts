@@ -211,6 +211,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"laundry_machine_issues": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"machine_id": string,"note": string | null,"resolved_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"machine_id": string,"note"?: string | null,"resolved_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"machine_id"?: string,"note"?: string | null,"resolved_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "laundry_machine_issues_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "laundry_machines"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"laundry_machines": {
                   Row: {
                     "dorm_id": string,"id": string,"kind": string,"label": string,"status": string
@@ -507,7 +527,10 @@ isOneToOne: false
 { Args: { "p_faculty_id": string,"p_rows": Json }; Returns: number
                            },
 "add_expense":
-{ Args: { "p_amount_cents": number,"p_description": string,"p_paid_by": string,"p_spent_on": string,"p_split_between": string[] }; Returns: string
+{ Args: { "p_amount_cents": number,"p_description": string,"p_paid_by": string,"p_spent_on": string,"p_split_between": (string)[] }; Returns: string
+                           },
+"add_laundry_machine":
+{ Args: { "p_dorm_id"?: string,"p_kind": string,"p_label": string }; Returns: string
                            },
 "ask_to_borrow":
 { Args: { "p_item": string,"p_needed_until"?: string,"p_note"?: string }; Returns: string
@@ -533,6 +556,9 @@ isOneToOne: false
                            },
 "checkout":
 { Args: { "p_checkin_id": string }; Returns: boolean
+                           },
+"count_future_bookings":
+{ Args: { "p_machine_id": string }; Returns: number
                            },
 "create_dorm_invite":
 { Args: { "p_dorm_room_id"?: string }; Returns: {
@@ -574,14 +600,14 @@ isOneToOne: false
                            },
 "laundry_day":
 { Args: { "p_date": string,"p_dorm_id": string }; Returns: {
-              "booking_id": string,"ends_at": string,"machine_id": string,"machine_kind": string,"machine_label": string,"machine_status": string,"starts_at": string,"state": string
+              "booking_id": string,"ends_at": string,"machine_id": string,"machine_kind": string,"machine_label": string,"machine_status": string,"possibly_broken": boolean,"starts_at": string,"state": string
             }[]
                            },
 "leave_dorm_room":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "loan_request_lifetime":
-{ Args: Record<PropertyKey, never>; Returns: unknown
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "mark_returned":
 { Args: { "p_request_id": string }; Returns: undefined
@@ -619,6 +645,12 @@ isOneToOne: false
 "reject_schedule_batch":
 { Args: { "p_faculty_id": string,"p_reason": string,"p_row_count": number }; Returns: number
                            },
+"rename_laundry_machine":
+{ Args: { "p_label": string,"p_machine_id": string }; Returns: undefined
+                           },
+"report_machine_issue":
+{ Args: { "p_kind": string,"p_machine_id": string,"p_note"?: string }; Returns: string
+                           },
 "report_room_problem":
 { Args: { "p_kind": string,"p_note"?: string,"p_room_id": string }; Returns: string
                            },
@@ -647,6 +679,9 @@ isOneToOne: false
                            },
 "schedule_import_state":
 { Args: { "p_faculty_id": string }; Returns: Json
+                           },
+"set_machine_status":
+{ Args: { "p_machine_id": string,"p_status": string }; Returns: number
                            },
 "set_report_status":
 { Args: { "p_report_id": string,"p_status": string }; Returns: undefined

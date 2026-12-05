@@ -61,6 +61,5 @@ describe("the Supabase source", () => {
 
   it("says what is not wired yet, instead of falling back to the mocks", async () => {
     await expect(supabaseBackend.sendCode("ana@stud.ubbcluj.ro")).rejects.toThrow(/TODO-51/);
-    await expect(supabaseBackend.countFutureBookings("m-1")).rejects.toThrow(/TODO-45/);
   });
 });
