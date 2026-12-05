@@ -52,8 +52,8 @@ export async function getLaundryDay(
           kind: row.machine_kind as MachineKind,
           status: row.machine_status as MachineStatusValue,
         },
-        // TODO-45 adds the 3+ reports/24h warning.
-        possiblyBroken: false,
+        // "Posibil defectă": 3+ not_working reports from different people in 24 h (TODO-45).
+        possiblyBroken: row.possibly_broken === true,
         slots: [],
       };
       byMachine.set(row.machine_id, entry);

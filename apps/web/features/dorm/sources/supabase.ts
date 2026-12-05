@@ -5,6 +5,7 @@ import * as expenses from "../queries/expenses";
 import * as loans from "../queries/loans";
 import * as invites from "../queries/invites";
 import * as laundry from "../queries/laundry";
+import * as machines from "../queries/machines";
 import * as reports from "../queries/reports";
 
 // NEXT_PUBLIC_DORM_DATA_SOURCE=supabase: the typed functions in ../queries, each with the
@@ -13,7 +14,6 @@ import * as reports from "../queries/reports";
 // Not wired yet, so these throw a clear error instead of quietly using the mocks:
 // - the session (sendCode, verifyCode, signOut, getSession): the pages' Supabase sign-in is
 //   TODO-51. Until then readSession() is null, so the dorm pages send you to /login.
-// - reportMachineIssue, countFutureBookings, setMachineStatus: TODO-45 has no queries yet.
 
 function notWired(name: string, item: string): never {
   throw new Error(
@@ -41,9 +41,9 @@ export const supabaseBackend: DormBackend = {
   bookSlot: (machineId, startsAt) => laundry.bookSlot(machineId, startsAt),
   cancelBooking: (bookingId) => laundry.cancelBooking(bookingId),
   getMyBookings: () => laundry.getMyBookings(),
-  reportMachineIssue: async () => notWired("reportMachineIssue", "TODO-45"),
-  countFutureBookings: async () => notWired("countFutureBookings", "TODO-45"),
-  setMachineStatus: async () => notWired("setMachineStatus", "TODO-45"),
+  reportMachineIssue: (machineId, kind, note) => machines.reportMachineIssue(machineId, kind, note),
+  countFutureBookings: (machineId) => machines.countFutureBookings(machineId),
+  setMachineStatus: (machineId, status) => machines.setMachineStatus(machineId, status),
 
   createReport: (input, photo) => reports.createReport(input, photo),
   attachReportPhoto: (reportId, photo) => reports.attachReportPhoto(reportId, photo),

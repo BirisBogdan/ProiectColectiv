@@ -107,6 +107,21 @@ export type BookError = (typeof BOOK_ERRORS)[number] | "failed";
 
 export type CancelBookingError = "not_found" | "already_started" | "failed";
 
+// ---- Machine status and reports (TODO-45): the same shapes as ./mock/types.ts ----
+
+export const MACHINE_ISSUE_KINDS = ["not_working", "leaking", "door_stuck", "other"] as const;
+export type MachineIssueKind = (typeof MACHINE_ISSUE_KINDS)[number];
+export type MachineIssueError = "already_reported" | "not_member" | "failed";
+export type SetMachineStatusError = "not_dorm_admin" | "failed";
+
+export const MACHINE_LIST_ERRORS = [
+  "not_dorm_admin",
+  "invalid_label",
+  "invalid_kind",
+  "label_taken",
+] as const;
+export type MachineListError = (typeof MACHINE_LIST_ERRORS)[number] | "failed";
+
 // ---- Maintenance reports (TODO-46): the same shapes as ./mock/types.ts ----
 
 export const REPORT_CATEGORIES = [
