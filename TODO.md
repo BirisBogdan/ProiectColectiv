@@ -60,7 +60,7 @@
 | TODO-42 | `[DONE]` | Backend | Tabelele căminului, rolurile și datele demo                           | Buruian Bogdan |
 | TODO-43 | `[DONE]` | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | Darius         |
 | TODO-44 | `[DONE]` | Backend | Rezervările la spălătorie, fără suprapuneri                           | Darius         |
-| TODO-45 | `[ ]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | _(liber)_      |
+| TODO-45 | `[~]`    | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | Buruian Bogdan |
 | TODO-46 | `[~]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | Luca           |
 | TODO-47 | `[ ]`    | Backend | Emailul automat către administratorul căminului                       | _(liber)_      |
 | TODO-48 | `[~]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | Luca           |
@@ -1319,9 +1319,9 @@ TODO-42 pe `main`.
 - [ ] `laundry_day` pentru azi arată sloturile trecute ca `past` și nu conține niciun `user_id`.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-52.
 
-### TODO-45 `[ ]` Mașinile de spălat: defecte, scoase din uz și semnalate de studenți
+### TODO-45 `[~]` Mașinile de spălat: defecte, scoase din uz și semnalate de studenți
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be5-laundry-machines` · **Backlog:** #42 (extins)
+**Asignat:** Buruian Bogdan · **Branch:** `feat/dorm-be5-laundry-machines` · **Backlog:** #42 (extins)
 
 #### De ce
 O programare nu ajută dacă mașina e stricată de o săptămână. Studenții trebuie să poată spune „mașina 2 nu merge”, administratorul trebuie să o poată scoate din programare, iar cine avea rezervare pe ea trebuie să afle.
