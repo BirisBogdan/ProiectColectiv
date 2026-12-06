@@ -5,6 +5,8 @@
 // never calls attach_report_photo, so it would never be emailed. The photo is uploaded just after
 // the report is created, so the function waits a few seconds (PHOTO_WAIT_MS) and reads the report
 // again before it builds the email. A photo that takes longer is simply not in the email.
+// Because of that wait the function answers 202 at once and does the work in the background
+// (EdgeRuntime.waitUntil): the webhook only waits a few seconds for an answer.
 //
 // The webhook only says "this report"; everything else is read from the database with service_role,
 // so a forged request cannot make the function send text of its own. The shared secret
@@ -17,26 +19,14 @@ import { ANTI_SPAM_WINDOW_MS, isDuplicateOfRecent } from "./rules.ts";
 
 const DEFAULT_PHOTO_WAIT_MS = 15_000;
 
+// Provided by the Supabase Edge runtime: keeps the function alive until the promise is done.
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
-Deno.serve(async (request) => {
-  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
-
-  const secret = Deno.env.get("WEBHOOK_SECRET");
-  if (!secret) return json({ error: "WEBHOOK_SECRET is not set" }, 503);
-  if (request.headers.get("x-webhook-secret") !== secret) return json({ error: "Unauthorized" }, 401);
-
-  let reportId: unknown;
-  try {
-    const payload = await request.json();
-    reportId = payload?.record?.id;
-  } catch {
-    return json({ error: "Invalid body" }, 400);
-  }
-  if (typeof reportId !== "string") return json({ error: "Invalid body" }, 400);
-
+async function processReport(reportId: string): Promise<void> {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
@@ -54,8 +44,8 @@ Deno.serve(async (request) => {
     .select("id, dorm_id, dorm_room_id, user_id, category, description, location, photo_path, created_at, emailed_at")
     .eq("id", reportId)
     .maybeSingle();
-  if (reportError || !report) return json({ error: "Report not found" }, 404);
-  if (report.emailed_at) return json({ status: "already_emailed" });
+  if (reportError || !report) return;
+  if (report.emailed_at) return;
 
   const { data: contact } = await db
     .from("dorm_admin_contacts")
@@ -64,7 +54,7 @@ Deno.serve(async (request) => {
     .maybeSingle();
   if (!contact) {
     await markError("no_contact: the dorm has no row in dorm_admin_contacts");
-    return json({ status: "no_contact" });
+    return;
   }
 
   // Anti-spam: an email for the same category and place already went out in the last 2 hours.
@@ -77,7 +67,7 @@ Deno.serve(async (request) => {
     .gt("emailed_at", new Date(now.getTime() - ANTI_SPAM_WINDOW_MS).toISOString());
   if (isDuplicateOfRecent(report, recent ?? [], now)) {
     await markError("duplicate_recent: an email for the same category and place went out in the last 2 hours");
-    return json({ status: "duplicate_recent" });
+    return;
   }
 
   const [{ data: dorm }, { data: room }, { data: profile }] = await Promise.all([
@@ -110,12 +100,36 @@ Deno.serve(async (request) => {
   const result = await sendEmail({ to: contact.email, ...email });
   if (!result.ok) {
     await markError(`send_failed: ${result.error}`);
-    return json({ status: "send_failed" }, 502);
+    return;
   }
 
   await db
     .from("maintenance_reports")
     .update({ emailed_at: new Date().toISOString(), email_error: null })
     .eq("id", report.id);
-  return json({ status: "sent", mode: result.mode });
+  console.log(`maintenance-report-email: report ${report.id} sent (${result.mode})`);
+}
+
+Deno.serve(async (request) => {
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  const secret = Deno.env.get("WEBHOOK_SECRET");
+  if (!secret) return json({ error: "WEBHOOK_SECRET is not set" }, 503);
+  if (request.headers.get("x-webhook-secret") !== secret) return json({ error: "Unauthorized" }, 401);
+
+  let reportId: unknown;
+  try {
+    const payload = await request.json();
+    reportId = payload?.record?.id;
+  } catch {
+    return json({ error: "Invalid body" }, 400);
+  }
+  if (typeof reportId !== "string") return json({ error: "Invalid body" }, 400);
+
+  EdgeRuntime.waitUntil(
+    processReport(reportId).catch((error) => {
+      console.error("maintenance-report-email failed:", error instanceof Error ? error.message : error);
+    }),
+  );
+  return json({ status: "accepted" }, 202);
 });

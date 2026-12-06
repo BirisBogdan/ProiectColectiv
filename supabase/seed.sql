@@ -199,6 +199,14 @@ insert into public.dorm_admin_contacts (dorm_id, email, name) values
 -- only reported as a warning (and the email is then simply not sent).
 do $do$
 begin
+  -- pg_net makes the HTTP call. A hosted Supabase project turns it on in the dashboard
+  -- (Database > Extensions); locally it is not on by default, so the seed turns it on.
+  begin
+    create extension if not exists pg_net;
+  exception when others then
+    raise notice 'could not enable pg_net: %', sqlerrm;
+  end;
+
   if to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
     raise notice 'pg_net not found: the report email webhook is not installed';
     return;

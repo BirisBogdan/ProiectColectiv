@@ -145,7 +145,11 @@ python -m pytest
 ### 3.9 Notifications and email
 - Web Push via VAPID keys + `device_tokens`; email via Resend. Both sent from Edge Functions, never from the browser.
 - Every notification goes through one function that checks the user's per-module preferences (TODO-12). Calling Resend or Push directly skips the opt-out, which is also a GDPR problem.
-- The maintenance-report email to the dorm administrator (TODO-44) is generated from the report; the recipient address per dorm is configuration, not user input.
+- The maintenance-report email to the dorm administrator (TODO-47, `supabase/functions/maintenance-report-email/`) is generated from the report; the recipient address per dorm is configuration, not user input: a row in `dorm_admin_contacts`, readable only with `service_role`, added with SQL by whoever runs the project.
+  - It starts from a Database Webhook on insert into `maintenance_reports` (locally a trigger at the end of `supabase/seed.sql`, using `pg_net`; on a hosted project the webhook is made in the dashboard, with its own URL and the same `x-webhook-secret`). The function answers 202 at once and works in the background, because it waits a few seconds for the photo upload (`PHOTO_WAIT_MS`).
+  - The email holds the category, place, time in Romanian time, the author's display name and a signed photo link (7 days). Never the student's email address (OQ-3). Text a student typed is escaped (`escapeHtml`).
+  - One email per category and place in 2 hours (`ANTI_SPAM_WINDOW_MS`); the reason a report got no email is in `maintenance_reports.email_error`, and `emailed_at` says when it left.
+  - Without `RESEND_API_KEY` the email is only written to the function's log. Send through `_shared/email.ts` (TODO-57 uses it too). Locally: `Copy-Item supabase/functions/.env.example supabase/functions/.env`, then `pnpm dlx supabase functions serve --env-file supabase/functions/.env`. Tests: `deno test supabase/functions/`.
 
 ### 3.10 Privacy, moderation, GDPR
 - Explicit consent at sign-up, recorded with version and timestamp (TODO-49). Changing the policy text means a new version and re-consent.

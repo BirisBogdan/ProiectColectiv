@@ -63,6 +63,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"dorm_admin_contacts": {
+                  Row: {
+                    "dorm_id": string,"email": string,"name": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "dorm_id": string,"email": string,"name"?: string | null
+                  }
+                  Update: {
+                    "dorm_id"?: string,"email"?: string,"name"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dorm_admin_contacts_dorm_id_fkey"
+      columns: ["dorm_id"]
+isOneToOne: true
+      referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"dorm_invites": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string,"dorm_room_id": string,"expires_at": string,"id": string,"max_uses": number,"revoked_at": string | null,"uses": number
@@ -273,14 +293,14 @@ isOneToOne: false
                   ]
                 },"maintenance_reports": {
                   Row: {
-                    "category": string,"created_at": string,"description": string,"dorm_id": string,"dorm_room_id": string | null,"id": string,"location": string | null,"photo_path": string | null,"resolved_at": string | null,"status": string,"status_changed_at": string,"user_id": string
+                    "category": string,"created_at": string,"description": string,"dorm_id": string,"dorm_room_id": string | null,"email_error": string | null,"emailed_at": string | null,"id": string,"location": string | null,"photo_path": string | null,"resolved_at": string | null,"status": string,"status_changed_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"created_at"?: string,"description": string,"dorm_id": string,"dorm_room_id"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id": string
+                    "category": string,"created_at"?: string,"description": string,"dorm_id": string,"dorm_room_id"?: string | null,"email_error"?: string | null,"emailed_at"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id": string
                   }
                   Update: {
-                    "category"?: string,"created_at"?: string,"description"?: string,"dorm_id"?: string,"dorm_room_id"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id"?: string
+                    "category"?: string,"created_at"?: string,"description"?: string,"dorm_id"?: string,"dorm_room_id"?: string | null,"email_error"?: string | null,"emailed_at"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
