@@ -185,3 +185,50 @@ insert into public.loan_requests (dorm_id, floor, requester_id, item, note, crea
    'Fier de călcat', 'Pentru o cămașă, îl aduc înapoi în 30 de minute.', now() - interval '20 minutes'),
   ('d0000000-0000-4000-8000-000000000001', 2, 'a0000000-0000-4000-8000-000000000003',
    'Tigaie', null, now() - interval '2 hours');
+
+-- TODO-47: where the emails about maintenance reports go. The ".test" domain cannot receive
+-- email, so a local run never sends to a real person.
+insert into public.dorm_admin_contacts (dorm_id, email, name) values
+  ('d0000000-0000-4000-8000-000000000001', 'admin.camin@example.test', 'Administratorul căminului demo');
+
+-- TODO-47, local only: calls the Edge Function when a report is created. On a hosted project the
+-- same call is a Database Webhook made in the dashboard (Database > Webhooks), with its own URL
+-- and secret; it is not in a migration because the URL differs per environment.
+-- The secret below is only for local runs and must match WEBHOOK_SECRET in supabase/functions/.env.
+-- Whatever goes wrong here must never stop a report from being saved: the error is caught and
+-- only reported as a warning (and the email is then simply not sent).
+do $do$
+begin
+  if to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
+    raise notice 'pg_net not found: the report email webhook is not installed';
+    return;
+  end if;
+
+  create function public.local_notify_report_email()
+  returns trigger
+  language plpgsql
+  security definer
+  set search_path = ''
+  as $fn$
+  begin
+    begin
+      perform net.http_post(
+        url := 'http://host.docker.internal:54321/functions/v1/maintenance-report-email',
+        body := jsonb_build_object('type', 'INSERT', 'table', 'maintenance_reports', 'record', to_jsonb(new)),
+        headers := '{"Content-Type": "application/json", "x-webhook-secret": "local-dev-secret"}'::jsonb,
+        timeout_milliseconds := 5000
+      );
+    exception when others then
+      raise warning 'report email webhook failed: %', sqlerrm;
+    end;
+    return new;
+  end;
+  $fn$;
+
+  revoke all on function public.local_notify_report_email() from public, anon, authenticated;
+
+  create trigger maintenance_report_email_webhook
+    after insert on public.maintenance_reports
+    for each row execute function public.local_notify_report_email();
+end
+$do$;
