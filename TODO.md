@@ -62,7 +62,7 @@
 | TODO-44 | `[DONE]` | Backend | Rezervările la spălătorie, fără suprapuneri                           | Darius         |
 | TODO-45 | `[DONE]` | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | Buruian Bogdan |
 | TODO-46 | `[~]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | Luca           |
-| TODO-47 | `[~]`    | Backend | Emailul automat către administratorul căminului                       | Alexia         |
+| TODO-47 | `[DONE]` | Backend | Emailul automat către administratorul căminului                       | Alexia         |
 | TODO-48 | `[~]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | Luca           |
 | TODO-49 | `[~]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele                         | Luca           |
 | TODO-50 | `[~]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile          | Luca           |
@@ -1375,7 +1375,7 @@ TODO-42 pe `main`.
 - [ ] Ca utilizator demo, un raport cu poză apare în `getMyReports()` cu statusul `sent`; ca `dorm_admin`, îl treci pe `in_progress`, iar autorul vede schimbarea.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-53.
 
-### TODO-47 `[~]` Emailul automat către administratorul căminului
+### TODO-47 `[DONE]` Emailul automat către administratorul căminului
 
 **Asignat:** Alexia · **Branch:** `feat/dorm-be7-report-email` · **Backlog:** #44
 
@@ -1401,6 +1401,8 @@ TODO-46 pe `main`. Local merge fără Resend (emailul se scrie în consolă). Pe
 - [ ] Local, un raport nou face ca emailul să apară în consola funcției (sau în Mailpit), cu toate câmpurile și linkul spre poză.
 - [ ] Al doilea raport identic în 2 ore nu mai trimite email și are motivul în `email_error`.
 - [ ] Testele Deno și `supabase test db` trec. PR revizuit de cine are TODO-46.
+
+Gata: funcția `maintenance-report-email` cu anti-spam de 2 ore, `sendEmail` în `_shared/email.ts`, tabelul `dorm_admin_contacts` și coloanele `emailed_at`/`email_error`, cu teste Deno și pgTAP. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/46
 
 ### TODO-48 `[~]` Anunțurile pe etaj sau cămin: tabelul și regulile
 
