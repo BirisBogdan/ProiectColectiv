@@ -62,7 +62,7 @@
 | TODO-44 | `[DONE]` | Backend | Rezervările la spălătorie, fără suprapuneri                           | Darius         |
 | TODO-45 | `[DONE]` | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | Buruian Bogdan |
 | TODO-46 | `[~]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | Luca           |
-| TODO-47 | `[ ]`    | Backend | Emailul automat către administratorul căminului                       | _(liber)_      |
+| TODO-47 | `[~]`    | Backend | Emailul automat către administratorul căminului                       | Alexia         |
 | TODO-48 | `[~]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | Luca           |
 | TODO-49 | `[~]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele                         | Luca           |
 | TODO-50 | `[~]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile          | Luca           |
@@ -1375,9 +1375,9 @@ TODO-42 pe `main`.
 - [ ] Ca utilizator demo, un raport cu poză apare în `getMyReports()` cu statusul `sent`; ca `dorm_admin`, îl treci pe `in_progress`, iar autorul vede schimbarea.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-53.
 
-### TODO-47 `[ ]` Emailul automat către administratorul căminului
+### TODO-47 `[~]` Emailul automat către administratorul căminului
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-be7-report-email` · **Backlog:** #44
+**Asignat:** Alexia · **Branch:** `feat/dorm-be7-report-email` · **Backlog:** #44
 
 #### De ce
 MVP: „Email pentru administrator generat automat din raport”. Administratorul nu trebuie să instaleze aplicația ca să afle de o problemă: primește un email clar, cu tot ce îi trebuie.
