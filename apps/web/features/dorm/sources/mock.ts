@@ -32,6 +32,7 @@ export const mockBackend: DormBackend = {
   bookSlot: (machineId, startsAt) => laundry.bookSlot(machineId, startsAt),
   cancelBooking: (bookingId) => laundry.cancelBooking(bookingId),
   getMyBookings: () => laundry.getMyBookings(),
+  setBookingReminder: (bookingId, remind) => laundry.setBookingReminder(bookingId, remind),
   reportMachineIssue: (machineId, kind, note) => laundry.reportMachineIssue(machineId, kind, note),
   countFutureBookings: (machineId) => laundry.countFutureBookings(machineId),
   setMachineStatus: (machineId, status) => laundry.setMachineStatus(machineId, status),

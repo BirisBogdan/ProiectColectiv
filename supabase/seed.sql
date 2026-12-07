@@ -240,3 +240,38 @@ begin
     for each row execute function public.local_notify_report_email();
 end
 $do$;
+
+-- TODO-57, local only: every 5 minutes pg_cron calls the laundry-reminders Edge Function. On a
+-- hosted project the same schedule is made in the dashboard (Integrations > Cron) with the
+-- function's own URL and secret; it is not in a migration because the URL differs per environment.
+-- If pg_cron or pg_net is not available the seed only says so and everything else keeps working.
+do $do$
+begin
+  begin
+    create extension if not exists pg_cron;
+  exception when others then
+    raise notice 'could not enable pg_cron: %', sqlerrm;
+  end;
+
+  if to_regprocedure('cron.schedule(text,text,text)') is null
+     or to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
+    raise notice 'pg_cron or pg_net not found: the laundry reminder schedule is not installed';
+    return;
+  end if;
+
+  perform cron.schedule(
+    'laundry-reminders',
+    '*/5 * * * *',
+    $job$
+    select net.http_post(
+      url := 'http://host.docker.internal:54321/functions/v1/laundry-reminders',
+      body := '{}'::jsonb,
+      headers := '{"Content-Type": "application/json", "x-webhook-secret": "local-dev-secret"}'::jsonb,
+      timeout_milliseconds := 5000
+    );
+    $job$
+  );
+exception when others then
+  raise notice 'laundry reminder schedule not installed: %', sqlerrm;
+end
+$do$;

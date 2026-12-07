@@ -72,7 +72,7 @@
 | TODO-54 | `[~]`    | Frontend | Anunțurile: lista, formularul și e„Trimite pe WhatsApp”               | Raul           |
 | TODO-55 | `[DONE]` | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează”              | Tudor          |
 | TODO-56 | `[DONE]` | Frontend | Împrumuturile între vecini: cereri și oferte                          | Tudor          |
-| TODO-57 | `[ ]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | _(liber)_      |
+| TODO-57 | `[~]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | Alexia         |
 | TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp                    | _(amânat)_      |
 
 ---
@@ -2130,9 +2130,9 @@ TODO-50. Până intră, lucrezi pe un mock. Prioritate mai mică decât MVP-ul.
 - [ ] Cu doi utilizatori demo: cererea apare la celălalt, „Îl am eu” o acceptă, iar „Mi l-a dat înapoi” o închide.
 - [ ] Screenshot-uri în PR, la 375px. Niciun mock rămas. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-50.
 
-### TODO-57 `[ ]` Reminderul înainte de spălătorie și QA pentru etapa a 5-a
+### TODO-57 `[~]` Reminderul înainte de spălătorie și QA pentru etapa a 5-a
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-fe7-reminders-qa` · **Backlog:** #42
+**Asignat:** Alexia · **Branch:** `feat/dorm-fe7-reminders-qa` · **Backlog:** #42
 
 #### De ce
 Reminderul e ultimul punct din „Programare la spălătorie” din MVP: un slot uitat e un slot pierdut pentru toată lumea. Și, ca la TODO-08 și TODO-16, cineva verifică la final că tot modulul merge cap-coadă.

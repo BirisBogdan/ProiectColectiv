@@ -68,6 +68,8 @@ export interface DemoBooking {
   endsAt: string;
   status: "active" | "cancelled";
   cancelReason: "machine_out_of_order" | null;
+  /** TODO-57: missing in demo states saved before it, which count as true. */
+  remind?: boolean;
 }
 
 export interface DemoIssue {

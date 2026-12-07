@@ -23,6 +23,7 @@ import type {
   SendCodeError,
   Session,
   SetMachineStatusError,
+  SetReminderError,
   SetReportStatusError,
   VerifyCodeError,
 } from "./mock/types";
@@ -74,6 +75,7 @@ export interface DormBackend {
   bookSlot(machineId: string, startsAt: string): Promise<QueryResult<LaundryBooking, BookError>>;
   cancelBooking(bookingId: string): Promise<QueryResult<null, CancelBookingError>>;
   getMyBookings(): Promise<LaundryBooking[]>;
+  setBookingReminder(bookingId: string, remind: boolean): Promise<QueryResult<null, SetReminderError>>;
   reportMachineIssue(
     machineId: string,
     kind: MachineIssueKind,

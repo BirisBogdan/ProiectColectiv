@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cancelBooking, getMyBookings } from "@/features/dorm/backend";
+import { cancelBooking, getMyBookings, setBookingReminder } from "@/features/dorm/backend";
+import { buildIcs, downloadIcs } from "@/features/dorm/lib/ics";
 import { bucharestDate, bucharestTime } from "@/features/dorm/lib/time";
-import type { CancelBookingError, LaundryBooking } from "@/features/dorm/mock/types";
+import type {
+  CancelBookingError,
+  LaundryBooking,
+  SetReminderError,
+} from "@/features/dorm/mock/types";
 import { dayLabel } from "@/features/dorm/components/LaundryDayGrid";
 import { useLocale, useMessages } from "@/lib/i18n/use-locale";
 
@@ -16,6 +21,7 @@ export function MyBookings({ version, onChanged }: { version: number; onChanged:
   const [bookings, setBookings] = useState<LaundryBooking[] | null>(null);
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [error, setError] = useState<CancelBookingError | null>(null);
+  const [reminderError, setReminderError] = useState<SetReminderError | null>(null);
 
   useEffect(() => {
     let disposed = false;
@@ -41,6 +47,26 @@ export function MyBookings({ version, onChanged }: { version: number; onChanged:
     setCancelling(null);
     if (!result.ok) setError(result.error);
     onChanged();
+  }
+
+  async function toggleReminder(id: string, remind: boolean) {
+    setReminderError(null);
+    const result = await setBookingReminder(id, remind).catch(() => ({
+      ok: false as const,
+      error: "failed" as const,
+    }));
+    if (!result.ok) setReminderError(result.error);
+    onChanged();
+  }
+
+  function addToCalendar(booking: LaundryBooking) {
+    const ics = buildIcs({
+      uid: booking.id,
+      title: `${t.dorm.laundry.calendarTitle}: ${booking.machineLabel}`,
+      startsAt: booking.startsAt,
+      endsAt: booking.endsAt,
+    });
+    downloadIcs(`spalatorie-${bucharestDate(new Date(booking.startsAt))}.ics`, ics);
   }
 
   const now = new Date();
@@ -81,14 +107,33 @@ export function MyBookings({ version, onChanged }: { version: number; onChanged:
                   )}
                 </div>
                 {!cancelled && (
-                  <button
-                    type="button"
-                    disabled={cancelling !== null}
-                    onClick={() => void cancel(booking.id)}
-                    className={`btn-secondary ${TOUCH}`}
-                  >
-                    {cancelling === booking.id ? t.dorm.laundry.cancelling : t.dorm.laundry.cancel}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => addToCalendar(booking)}
+                      className={`btn-secondary ${TOUCH}`}
+                    >
+                      {t.dorm.laundry.addToCalendar}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={cancelling !== null}
+                      onClick={() => void cancel(booking.id)}
+                      className={`btn-secondary ${TOUCH}`}
+                    >
+                      {cancelling === booking.id ? t.dorm.laundry.cancelling : t.dorm.laundry.cancel}
+                    </button>
+                  </div>
+                )}
+                {!cancelled && (
+                  <label className={`flex w-full items-center gap-2 text-sm ${TOUCH}`}>
+                    <input
+                      type="checkbox"
+                      checked={booking.remind}
+                      onChange={(event) => void toggleReminder(booking.id, event.target.checked)}
+                    />
+                    {t.dorm.laundry.remindMe}
+                  </label>
                 )}
               </li>
             );
@@ -98,6 +143,11 @@ export function MyBookings({ version, onChanged }: { version: number; onChanged:
       {error && (
         <p role="alert" className="error-text">
           {t.dorm.laundry.cancelErrors[error]}
+        </p>
+      )}
+      {reminderError && (
+        <p role="alert" className="error-text">
+          {t.dorm.laundry.reminderErrors[reminderError]}
         </p>
       )}
     </section>

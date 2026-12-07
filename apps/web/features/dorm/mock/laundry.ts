@@ -16,6 +16,7 @@ import {
 import type {
   BookError,
   CancelBookingError,
+  SetReminderError,
   LaundryBooking,
   LaundryMachine,
   LaundryMachineDay,
@@ -161,6 +162,7 @@ export async function bookSlot(
     endsAt: new Date(start.getTime() + SLOT_MS).toISOString(),
     status: "active" as const,
     cancelReason: null,
+    remind: true,
   };
   writeState({ ...state, bookings: [...state.bookings, booking] });
   return { ok: true, data: { ...booking, machineLabel: machine.label } };
@@ -182,6 +184,30 @@ export async function cancelBooking(
     ...state,
     bookings: state.bookings.map((candidate) =>
       candidate === booking ? { ...candidate, status: "cancelled" } : candidate,
+    ),
+  });
+  return { ok: true, data: null };
+}
+
+/** Turns the reminder email on or off for one of the user's own upcoming bookings (TODO-57). */
+export async function setBookingReminder(
+  bookingId: string,
+  remind: boolean,
+  now = new Date(),
+): Promise<QueryResult<null, SetReminderError>> {
+  await latency();
+  const session = readSession();
+  const state = readState();
+  const booking = state.bookings.find(
+    (candidate) => candidate.id === bookingId && candidate.email === session?.email,
+  );
+  if (!booking || booking.status !== "active" || new Date(booking.startsAt) <= now) {
+    return { ok: false, error: "not_found" };
+  }
+  writeState({
+    ...state,
+    bookings: state.bookings.map((candidate) =>
+      candidate === booking ? { ...candidate, remind } : candidate,
     ),
   });
   return { ok: true, data: null };
@@ -213,6 +239,7 @@ export async function getMyBookings(now = new Date()): Promise<LaundryBooking[]>
       endsAt: booking.endsAt,
       status: booking.status,
       cancelReason: booking.cancelReason,
+      remind: booking.remind !== false,
     }));
 }
 

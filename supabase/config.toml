@@ -417,6 +417,10 @@ deno_version = 2
 [functions.maintenance-report-email]
 verify_jwt = false
 
+# TODO-57: called by pg_cron every 5 minutes, same shared secret as above.
+[functions.laundry-reminders]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

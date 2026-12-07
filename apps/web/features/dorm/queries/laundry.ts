@@ -10,6 +10,7 @@ import {
   type MachineKind,
   type MachineStatusValue,
   type QueryResult,
+  type SetReminderError,
   type SlotState,
 } from "../types";
 
@@ -99,6 +100,7 @@ export async function bookSlot(
       endsAt: row.ends_at,
       status: row.status as "active" | "cancelled",
       cancelReason: (row.cancel_reason ?? null) as CancelReason,
+      remind: true, // a new booking wants the reminder by default
     },
   };
 }
@@ -130,7 +132,7 @@ export async function getMyBookings(
   const nowIso = new Date().toISOString();
   const { data, error } = await supabase
     .from("laundry_bookings")
-    .select("id, machine_id, starts_at, ends_at, status, cancel_reason, laundry_machines(label)")
+    .select("id, machine_id, starts_at, ends_at, status, cancel_reason, remind, laundry_machines(label)")
     .gt("ends_at", nowIso)
     .or("status.eq.active,cancel_reason.not.is.null")
     .order("starts_at", { ascending: true });
@@ -144,5 +146,23 @@ export async function getMyBookings(
     endsAt: row.ends_at,
     status: row.status as "active" | "cancelled",
     cancelReason: (row.cancel_reason ?? null) as CancelReason,
+    remind: row.remind,
   }));
+}
+
+/** Turns the reminder email on or off for one of the caller's own upcoming bookings (TODO-57). */
+export async function setBookingReminder(
+  bookingId: string,
+  remind: boolean,
+  supabase: SessionBrowserSupabase = createBrowserSupabase(),
+): Promise<QueryResult<null, SetReminderError>> {
+  const { error } = await supabase.rpc("set_laundry_reminder", {
+    p_booking_id: bookingId,
+    p_remind: remind,
+  });
+  if (error) {
+    if (error.message === "not_found") return { ok: false, error: "not_found" };
+    return { ok: false, error: "failed" };
+  }
+  return { ok: true, data: null };
 }
