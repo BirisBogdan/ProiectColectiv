@@ -4,6 +4,7 @@ A PWA for Babeș-Bolyai students. The current sprint builds a minimal **StudyRoo
 
 - `TODO.md`: the 8 tasks of the current sprint and the team workflow.
 - `CLAUDE.md`: how the repo is meant to work and why.
+- [`docs/documentatie.md`](docs/documentatie.md): the project documentation in Romanian (short version for now; the full one is TODO-67).
 
 Everything lives in `apps/web/` (Next.js + TypeScript + Tailwind), with the FMI timetable importer in `scripts/schedule-import/` and the local database setup in `supabase/`.
 

@@ -1,6 +1,6 @@
 # TODO — UBB Campus
 
-**Sprintul curent: StudyRoom Finder.** Etapa 1 (onboarding, TODO-01..08) e gata; acum lucrăm în paralel la etapa a 2-a (TODO-09..16) și etapa a 3-a (TODO-17..24), fiecare cu 4 itemi de backend și 4 de frontend. Etapa a 4-a (TODO-26..40) duce aplicația pe date reale: orarul importat, check-in-uri în baza de date și rapoarte de probleme, plus extra-urile amânate. Etapa a 5-a (TODO-41..58) pornește al doilea modul, **Cămin / Dorm Manager**: login, codurile de invitație, spălătoria, raportările către administrator, anunțurile, cheltuielile și împrumuturile. Fișierul conține doar itemii sprintului.
+**Sprintul curent: StudyRoom Finder.** Etapa 1 (onboarding, TODO-01..08) e gata; acum lucrăm în paralel la etapa a 2-a (TODO-09..16) și etapa a 3-a (TODO-17..24), fiecare cu 4 itemi de backend și 4 de frontend. Etapa a 4-a (TODO-26..40) duce aplicația pe date reale: orarul importat, check-in-uri în baza de date și rapoarte de probleme, plus extra-urile amânate. Etapa a 5-a (TODO-41..58) pornește al doilea modul, **Cămin / Dorm Manager**: login, codurile de invitație, spălătoria, raportările către administrator, anunțurile, cheltuielile și împrumuturile. Etapa a 6-a (TODO-59..67) termină modulul de cămin: backendul verificat, paginile pe Supabase, teste end-to-end, GDPR și documentația; deploy-ul și pilotul sunt amânate. Fișierul conține doar itemii sprintului.
 
 ## Cum folosim fișierul
 
@@ -74,6 +74,15 @@
 | TODO-56 | `[DONE]` | Frontend | Împrumuturile între vecini: cereri și oferte                          | Tudor          |
 | TODO-57 | `[~]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | Alexia         |
 | TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp                    | _(amânat)_      |
+| TODO-59 | `[ ]`    | Backend | Backendul etapei a 5-a verificat cap-coadă și închis | _(liber)_      |
+| TODO-60 | `[POSTPONED]` | Backend | Proiectul Supabase `dev` și deploy-ul din CI | _(amânat)_      |
+| TODO-61 | `[ ]`    | Backend | Consimțământul GDPR la înregistrare | _(liber)_      |
+| TODO-62 | `[ ]`    | Backend | Ștergerea contului, cu toate tabelele căminului | _(liber)_      |
+| TODO-63 | `[ ]`    | Frontend | Paginile căminului pe Supabase în mod implicit | _(liber)_      |
+| TODO-64 | `[ ]`    | Frontend | Teste Playwright pentru cămin | _(liber)_      |
+| TODO-65 | `[ ]`    | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | _(liber)_      |
+| TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
+| TODO-67 | `[ ]`    | Docs | Documentația completă a proiectului, pentru predare | _(liber)_      |
 
 ---
 
@@ -474,6 +483,67 @@ Căile din `features/`, `app/` și `lib/` sunt relative la `apps/web/`.
 - **Raportarea și blocarea conținutului** (backlog #48) lipsesc: un anunț sau o cerere de împrumut nepotrivită o șterge doar autorul sau `dorm_admin`. Ce trebuie: tabelul `content_reports`.
 - **Ștergerea contului** (backlog #50): fiecare tabel nou din etapa asta are `user_id`, deci trebuie adăugat în funcția de ștergere când există.
 - **OQ-3 și pilotul** (vezi mai sus): până la răspuns, emailurile merg la o adresă de test și datele căminului sunt demo.
+
+---
+
+## Etapa a 6-a (TODO-59..67): terminarea modulului Cămin
+
+Funcționalitățile din documentul inițial („UBB Campus: lista de funcționalități”, Modulul C) au cod pe `main`: codurile de invitație, spălătoria (cu mașinile defecte și reminderul), raportările cu poză și emailul către administrator, plus anunțurile, cheltuielile și împrumuturile. Etapa asta nu adaugă funcționalități noi. Duce modulul de la „merge pe mock-uri” la „merge cu studenți reali”:
+
+- **închidem etapa a 5-a:** backendul verificat cap-coadă (TODO-59), paginile pe Supabase în mod implicit (TODO-63) și teste end-to-end pentru cămin (TODO-64);
+- **ce cere pilotul:** consimțământul GDPR și ștergerea contului (TODO-61, 62, 65). Deploy-ul pe `dev` (TODO-60) și pilotul cu căminul real (TODO-66) sunt scrise, dar **`[POSTPONED]`** deocamdată: lucrăm doar local;
+- **predarea:** documentația completă (TODO-67). O variantă scurtă e deja în `docs/documentatie.md`; TODO-67 o duce la capăt.
+
+TODO-51..54 și TODO-57 rămân la cine le are (`[~]`). Itemii de aici pornesc după ei unde scrie la „Depinde de”, nu îi înlocuiesc.
+
+### Ce trebuie înainte, în afara etapei
+
+- **Răspunsul la OQ-3:** cine e administratorul căminului și ce adresă primește rapoartele. Fără el, TODO-66 rămâne pe o adresă de test.
+- **Care cămin e pilotul** și câte mașini are. Slotul de 90 de minute (07:00–23:00) din TODO-44 rămâne până ne spune căminul altceva.
+- **Textul de consimțământ** (TODO-61): îl scriem noi, dar îl citește cineva din echipă care nu l-a scris, înainte de pilot.
+- **Un cont Resend cu domeniu verificat** și **un cont Vercel** pentru echipă: doar când pornește TODO-60.
+
+### Fișiere și regula anti-conflicte
+
+| TODO | Parte | Fișiere proprii |
+|---|---|---|
+| TODO-59 | Backend | Corecturile găsite în migrațiile și testele TODO-46, 48..50 (migrații noi, nu editarea celor vechi), rândurile lor din Index |
+| TODO-60 | Backend | `.github/workflows/deploy.yml`, `docs/deploy.md`, secțiunea de deploy din `README.md` |
+| TODO-61 | Backend | Migrația `consents`, `supabase/tests/consents.test.sql`, `features/core/queries/consents.ts` |
+| TODO-62 | Backend | Migrația funcției `delete_my_account`, `supabase/tests/delete_account.test.sql`, `features/core/queries/account.ts` |
+| TODO-63 | Frontend | `features/dorm/lib/data-source.ts`, `features/dorm/sources/*`, `apps/web/.env.example`, partea „mock sau Supabase” din `README.md` |
+| TODO-64 | Frontend | `apps/web/tests/e2e/dorm.spec.ts` (și alte `dorm-*.spec.ts`) |
+| TODO-65 | Frontend | `app/(app)/consent/`, `app/(app)/settings/account/`, `features/core/components/ConsentForm.tsx`, `DeleteAccount.tsx` |
+| TODO-66 | Backend | `supabase/pilot/` (scriptul cu căminul real), `docs/pilot.md` |
+| TODO-67 | Docs | `docs/documentatie.md`, `docs/img/`, linkul din `README.md` |
+
+**Excepții planificate:**
+
+- **`README.md`:** TODO-60 scrie secțiunea de deploy, TODO-63 actualizează „mock sau Supabase”, TODO-67 doar linkul spre documentație. La conflict, păstrați ambele.
+- **`app/(app)/layout.tsx`:** TODO-65 adaugă linkul „Contul meu”, o singură linie.
+- **`supabase/seed.sql`:** nu se atinge pentru pilot; datele reale stau în `supabase/pilot/` și nu intră niciodată în `seed.sql`.
+- **`database.types.ts`:** fiecare item cu migrație îl regenerează. La conflict, regenerezi după rebase.
+
+### Dependențe și ordinea de merge
+
+| TODO | Poate porni | Trebuie să aștepte |
+|---|---|---|
+| TODO-59 | imediat | nimic (Supabase local) |
+| TODO-60 | `[POSTPONED]` | decizia de a face deploy; conturile Vercel și Resend |
+| TODO-61, 62 | imediat | nimic; TODO-62 citește lista de tabele de pe `main` în ziua PR-ului |
+| TODO-63 | după TODO-51..54 | TODO-51 (login-ul pe Supabase) pe `main` |
+| TODO-64 | imediat, pe mock | nimic |
+| TODO-65 | imediat, pe mock | TODO-61 și TODO-62 pentru varianta reală |
+| TODO-66 | `[POSTPONED]` | TODO-60, OQ-3 și căminul pilot |
+| TODO-67 | imediat | se termină ultimul, după ce restul e pe `main` |
+
+### Ce rămâne deschis după etapa asta
+
+- **Notificările push și preferințele de notificare** (backlog #10, #12): rămân pe email și `.ics`, ca în etapa a 5-a.
+- **Raportarea și blocarea conținutului** (backlog #48): anunțurile și cererile de împrumut le șterge tot doar autorul sau `dorm_admin`.
+- **Sincronizarea cu WhatsApp** (TODO-58) rămâne `[POSTPONED]`.
+- **Deploy-ul și pilotul** (TODO-60, TODO-66) sunt amânate: aplicația rulează doar local, cu date demo, până decidem altfel.
+- **Al doilea cămin:** TODO-66 pune un singur cămin; al doilea e doar încă o rulare a aceluiași script, după ce pilotul merge.
 
 ---
 
@@ -1473,6 +1543,119 @@ TODO-42 pe `main`. Prioritate mai mică decât MVP-ul.
 - [ ] Ca doi utilizatori demo: unul cere un fier de călcat, celălalt se oferă, primul vede camera celui care împrumută, iar al doilea marchează returnarea.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-56.
 
+### TODO-59 `[ ]` Backendul etapei a 5-a verificat cap-coadă și închis
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `fix/dorm-be-stage5-closeout`
+
+#### De ce
+TODO-46, 48, 49 și 50 sunt pe `main` din PR #41, dar în Index apar tot `[~]`, iar niciun „Gata când” al lor nu e bifat. Cât timp nu știm sigur că merg pe Supabase local, nimeni nu poate trece paginile de pe mock pe baza de date (TODO-63).
+
+#### Depinde de
+Nimic. Doar Supabase local cu `db reset`.
+
+#### Ce ai de făcut
+1. Rulezi pe rând „Gata când” de la TODO-46, 48, 49 și 50, cu `NEXT_PUBLIC_DORM_DATA_SOURCE=supabase` și conturile demo din `seed.sql` (`demo.rezident1`, `demo.rezident2`, `demo.admin`).
+2. Ce nu merge reparezi cu o **migrație nouă** (niciodată editând una care e deja pe `main`) și cu un test pgTAP care pică înainte de reparație.
+3. Bifezi „Gata când” al fiecărui item, îl treci pe `[DONE]` (titlu și Index), cu o propoziție și linkul la PR, ca la ceilalți.
+4. Dacă un item are o problemă mai mare decât o reparație mică, nu îl închizi: scrii ce lipsește în item și anunți pe grup.
+
+#### Gata când
+- [ ] TODO-46, 48, 49 și 50 sunt `[DONE]` în titlu și în Index, sau au scris clar ce le mai lipsește.
+- [ ] `supabase test db`, `pnpm typecheck` și `pnpm test:run` trec. PR revizuit de Luca.
+
+### TODO-60 `[POSTPONED]` Proiectul Supabase `dev` și deploy-ul din CI
+
+**Amânat** la cererea lui Bogdan (7 dec): deocamdată aplicația rulează doar local. Nu se începe până nu decidem pe grup.
+
+**Asignat:** _(amânat)_ · **Branch:** `chore/deploy-dev` · **Backlog:** #04
+
+#### De ce
+Acum aplicația merge doar pe laptopurile noastre. Ca să o încerce un student din cămin, avem nevoie de o bază de date și de un site publice. CLAUDE.md §1 spune că migrațiile și funcțiile ajung acolo doar din CI, nu din dashboard, ca să nu se piardă schimbări.
+
+#### Depinde de
+Nimic ca să începi. Pentru ultimul pas: un cont Vercel al echipei și contul Resend cu domeniu verificat.
+
+#### Ce ai de făcut
+1. Creezi proiectul Supabase `dev`. Secțiunea `[auth]` (hook-ul `@stud.ubbcluj.ro` de la TODO-41), SMTP-ul pentru codurile de login (Resend) și URL-urile de redirect se setează ca în `supabase/config.toml`.
+2. **`.github/workflows/deploy.yml`**: la push pe `main`, după ce trec joburile din `ci.yml`, rulează `supabase db push` și `supabase functions deploy` (`maintenance-report-email`, `laundry-reminders`). Cheile stau în GitHub Secrets, niciodată în repo.
+3. Secretele funcțiilor (`RESEND_API_KEY`, secretul comun pentru webhook și cron) cu `supabase secrets set`. Verifici că `pg_cron` pornește `laundry-reminders` la 5 minute și pe `dev`, nu doar local.
+4. Aplicația pe Vercel, legată de repo, cu variabilele din `apps/web/.env.example` pentru `dev`. Preview-urile folosesc tot `dev`.
+5. **`docs/deploy.md`**: ce e unde, cine are acces, cum rulezi deploy-ul de mână dacă pică CI-ul, și o secțiune scurtă în `README.md` cu linkul.
+
+#### Gata când
+- [ ] Un merge pe `main` care adaugă o migrație o aplică singur pe `dev`; un PR cu migrație stricată nu ajunge acolo.
+- [ ] Pe linkul Vercel, un cont `@stud.ubbcluj.ro` real primește codul pe email și intră; un `@gmail.com` e refuzat.
+- [ ] Niciun secret în repo (`git grep` după chei). PR revizuit de cineva care n-a lucrat la el.
+
+### TODO-61 `[ ]` Consimțământul GDPR la înregistrare
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/core-consent` · **Backlog:** #49
+
+#### De ce
+Login-ul deschide conturi reale, iar căminul ține date personale (camera, rezervările, poze, cheltuieli). CLAUDE.md §3.10 cere consimțământ explicit, salvat cu versiunea textului și ora. Fără el nu putem începe pilotul.
+
+#### Depinde de
+Nimic. Textul îl citește cineva din echipă care nu l-a scris (vezi „Ce trebuie înainte”).
+
+#### Ce ai de făcut
+1. Migrație cu **`consents`** (`user_id`, `policy_version text`, `accepted_at timestamptz`), RLS: fiecare își vede și își adaugă doar rândurile lui, nimeni nu le modifică sau șterge din aplicație.
+2. Funcția SQL **`has_current_consent()`** și constanta versiunii curente (de ex. `'2026-12'`) într-un singur loc. O versiune nouă înseamnă că toată lumea acceptă din nou.
+3. Funcțiile de cămin care scriu date (`redeem_invite`, `book_laundry_slot`, raportul, anunțul, cheltuiala, cererea de împrumut) refuză cu `consent_required` dacă `has_current_consent()` e fals. Regula stă în baza de date, nu doar în pagină.
+4. **`features/core/queries/consents.ts`**: `getConsentStatus()` și `acceptConsent(version)`, tipate.
+5. Textul politicii în `docs/privacy-policy.md` (RO), cu ce date ținem, de ce, cât timp și cum le ștergi (TODO-62).
+6. **Teste** pgTAP: fără consimțământ nu poți rezerva; un utilizator nu vede consimțământul altuia.
+
+#### Gata când
+- [ ] Un cont demo fără consimțământ primește `consent_required` la rezervare; după `acceptConsent` merge.
+- [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-65.
+
+### TODO-62 `[ ]` Ștergerea contului, cu toate tabelele căminului
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/core-delete-account` · **Backlog:** #50
+
+#### De ce
+GDPR: un student care pleacă din cămin trebuie să-și poată șterge datele. CLAUDE.md §3.10 spune că funcția de ștergere atinge **fiecare** tabel cu date de utilizator, iar etapa a 5-a a adăugat multe: `dorm_members`, `laundry_bookings`, `laundry_machine_issues`, `maintenance_reports` (și pozele din bucket), `announcements`, `expenses`, `expense_splits`, `settlements`, `loan_requests`, plus `profiles`, `room_checkins` și `room_reports`.
+
+#### Depinde de
+Nimic. Lista de tabele o reverifici pe `main` în ziua în care deschizi PR-ul.
+
+#### Ce ai de făcut
+1. Funcția SQL **`delete_my_account()`** (`security definer`), care pentru `auth.uid()`:
+   - **șterge** ce e doar al lui: rezervările viitoare, membership-ul, consimțămintele, profilul, pozele rapoartelor din Storage;
+   - **anonimizează** ce rămâne util altora: cheltuielile comune și decontările (ca balanța colegilor să nu se strice), rapoartele deja trimise administratorului, anunțurile oficiale. Autorul devine „Fost rezident”;
+   - la final șterge utilizatorul din `auth.users`.
+2. Un test pgTAP care **pică** dacă apare un tabel nou cu coloana `user_id` (sau `created_by`, `reporter_id`) pe care funcția nu îl tratează. Așa, itemii viitori nu pot uita de ea.
+3. **`features/core/queries/account.ts`**: `deleteMyAccount()`.
+4. Actualizezi §3.10 din `CLAUDE.md` cu lista tabelelor tratate.
+
+#### Gata când
+- [ ] Ștergerea lui `demo.rezident1` lasă balanța lui `demo.rezident2` neschimbată și niciun rând cu id-ul lui în tabelele de mai sus.
+- [ ] Testul de „tabel nou netratat” pică dacă adaugi de probă o coloană `user_id` într-un tabel nou.
+- [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-65.
+
+### TODO-66 `[POSTPONED]` Pilotul: căminul real, mașinile și administratorul
+
+**Amânat** odată cu TODO-60: pilotul are nevoie de proiectul `dev`.
+
+**Asignat:** _(amânat)_ · **Branch:** `chore/dorm-pilot` · **Backlog:** #40
+
+#### De ce
+Toate datele căminului sunt demo (`seed.sql`), iar emailul de raport merge la o adresă de test. Pentru pilot avem nevoie de căminul adevărat, cu camerele și mașinile lui, și de cineva care chiar primește rapoartele.
+
+#### Depinde de
+TODO-60 (proiectul `dev`), răspunsul la OQ-3 și alegerea căminului pilot.
+
+#### Ce ai de făcut
+1. **`supabase/pilot/`**: un script SQL (sau `.csv` + script) care pune un cămin real: clădirea, camerele, mașinile. Rulat de mână pe `dev`, idempotent (a doua rulare nu dublează nimic). Nu intră în `seed.sql`.
+2. Adresa administratorului în `dorm_admin_contacts` și rolul `dorm_admin` pentru cine schimbă statusul rapoartelor (administratorul sau un om din echipă, după OQ-3).
+3. Primele coduri de invitație: cine le face (administratorul sau primul rezident din fiecare cameră) și cum ajung la studenți (afiș, grupul căminului).
+4. **`docs/pilot.md`**: căminul, perioada, cine e contact, ce măsurăm (câte conturi, câte rezervări, câte rapoarte rezolvate) și cum oprim pilotul dacă e nevoie.
+
+#### Gata când
+- [ ] Pe `dev`, un student real intră cu un cod de invitație în camera lui și rezervă o mașină reală.
+- [ ] Un raport de probă ajunge pe emailul administratorului (sau al omului stabilit la OQ-3), cu poza.
+- [ ] `docs/pilot.md` e în repo și aprobat de toată echipa.
+
 ---
 
 ## Frontend
@@ -2154,6 +2337,68 @@ TODO-44 și TODO-47 (`_shared/email.ts`). Rularea QA are nevoie de toți itemii 
 - [ ] Fișierul `.ics` se deschide corect în Google Calendar și în calendarul de pe telefon, la ora corectă.
 - [ ] Checklist-ul e în repo și rulat o dată, cu rezultatele în PR sau într-un issue. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-44.
 
+### TODO-63 `[ ]` Paginile căminului pe Supabase în mod implicit
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-supabase-default`
+
+#### De ce
+Acum `NEXT_PUBLIC_DORM_DATA_SOURCE` e `mock` dacă nu e setat, așa că oricine pornește aplicația vede datele demo, iar pe un deploy am arăta studenților un cămin inventat. „Niciun mock rămas” e cerut la TODO-51..56, dar comutarea în sine nu e a nimănui.
+
+#### Depinde de
+TODO-51 (login-ul din pagini pe Supabase: `sendCode`, `verifyCode`, `signOut` și sesiunea din `sources/supabase.ts`) și TODO-52..54 pe `main`. TODO-59, ca backendul să fie verificat.
+
+#### Ce ai de făcut
+1. În `sources/supabase.ts` nu mai rămâne niciun `notWired`.
+2. **`lib/data-source.ts`**: valoarea implicită devine `supabase`. `mock` se poate alege doar explicit, pentru teste și `pnpm test:e2e`.
+3. Când rulează pe mock, paginile arată o bandă vizibilă „Date demo”, ca să nu confunde nimeni demo-ul cu aplicația reală.
+4. Actualizezi `apps/web/.env.example`, partea „Dorm pages: mock or Supabase” din `README.md` și nota de status din `CLAUDE.md`.
+5. Testele unitare care foloseau mock-urile implicit le setezi explicit pe `mock`.
+
+#### Gata când
+- [ ] Fără `NEXT_PUBLIC_DORM_DATA_SOURCE` în `.env.local`, `/login` trimite cod pe email (Mailpit) și `/dorm` arată camera din Supabase.
+- [ ] Cu `mock`, apare banda „Date demo”. Lint, typecheck, teste verzi; PR revizuit de Bogdan.
+
+### TODO-64 `[ ]` Teste Playwright pentru cămin
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `test/dorm-e2e`
+
+#### De ce
+`apps/web/tests/e2e/` are doar `rooms.spec.ts`. Modulul de cămin are cele mai multe fluxuri cu mai mulți pași (login, cod, rezervare, raport), exact ce se strică fără să observe nimeni la un refactor.
+
+#### Depinde de
+Nimic: rulează pe mock (`NEXT_PUBLIC_DORM_DATA_SOURCE=mock`), ca jobul `e2e` din CI să nu aibă nevoie de Supabase.
+
+#### Ce ai de făcut
+1. **`tests/e2e/dorm.spec.ts`**, cu fluxurile principale din `docs/qa/dorm-manager.md`: login cu codul demo, intrarea cu `DEMO2026` și un cod expirat, rezervarea unui slot și anularea, un raport cu poză (fișier mic din `tests/e2e/fixtures/`), un anunț nou, o cheltuială și balanța, o cerere de împrumut.
+2. Câte un test la 375px pentru spălătorie și formularul de raport: fără scroll orizontal.
+3. `localStorage` curățat între teste, ca să nu depindă unul de altul.
+4. Jobul `e2e` din CI le rulează fără nicio schimbare în afară de variabila de mediu.
+
+#### Gata când
+- [ ] `pnpm test:e2e` trece local și în CI; dacă strici de probă butonul de rezervare, un test pică.
+- [ ] Testele trec de 3 ori la rând (nu sunt instabile). PR revizuit de cine are TODO-52.
+
+### TODO-65 `[ ]` Consimțământul și „Șterge-mi contul” în aplicație
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/core-consent-ui`
+
+#### De ce
+TODO-61 și TODO-62 pun regulile în baza de date; studentul are nevoie de ecranele lor: să accepte politica la primul login și să-și poată șterge contul singur.
+
+#### Depinde de
+Poți începe pe mock. Pentru varianta reală: TODO-61 și TODO-62 pe `main`.
+
+#### Ce ai de făcut
+1. **`app/(app)/consent/`**: după login, dacă `getConsentStatus()` spune că lipsește consimțământul curent, utilizatorul ajunge aici înainte de `/dorm`. Textul pe scurt, link spre politica completă, bifa și butonul „Accept”. Fără bifă pre-bifată.
+2. **`app/(app)/settings/account/`**: emailul, versiunea acceptată și data, și **„Șterge-mi contul”** cu confirmare în doi pași (scrii „STERGE”). După ștergere, ieși din cont și ajungi pe pagina de start cu un mesaj.
+3. Linkul „Contul meu” în `app/(app)/layout.tsx`.
+4. Textele în `lib/i18n/messages.ts`, sub `core.consent` și `core.account`, RO și EN.
+5. **Teste** Vitest pentru redirectul spre `/consent`.
+
+#### Gata când
+- [ ] Un cont nou ajunge întâi pe `/consent`; după „Accept” nu mai vede pagina până la o versiune nouă.
+- [ ] „Șterge-mi contul” cere confirmarea și te scoate din cont. Screenshot-uri la 375px în PR. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-61.
+
 ---
 
 ## Extra `[POSTPONED]`
@@ -2230,3 +2475,30 @@ TODO-48 și TODO-54 folosite o vreme de studenți reali, ca să știm dacă e ne
 
 #### Gata când
 - [ ] `docs/whatsapp-sync.md` e în repo, cu recomandarea și sursele, iar echipa a decis pe baza lui dacă itemul pornește sau se închide.
+
+---
+
+## Documentație
+
+### TODO-67 `[ ]` Documentația completă a proiectului, pentru predare
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `docs/project-documentation`
+
+#### De ce
+`README.md`, `CLAUDE.md` și `TODO.md` sunt scrise pentru noi. Cineva din afară (de exemplu profesorul, la predare) are nevoie de o explicație cap-coadă. `docs/documentatie.md` are acum o variantă scurtă; itemul ăsta o duce la capăt.
+
+#### Depinde de
+Nimic ca să începi. Se termină ultimul, după ce restul etapei e pe `main`; ce nu e gata se scrie ca „în lucru”, nu ca funcțional.
+
+#### Ce ai de făcut
+1. Completezi **`docs/documentatie.md`** (în română):
+   - **Arhitectura**, cu o diagramă: Next.js (PWA) pe Vercel, Supabase (Auth, Postgres cu RLS, Realtime, Storage, Edge Functions), importerul de orar în Python, și de ce regulile stau în baza de date.
+   - **Modulele** A și C, cu capturi de ecran (în `docs/img/`) și fluxurile principale.
+   - **Modelul de date**: tabelele, legăturile dintre ele (diagramă) și regulile RLS pe scurt.
+   - **Deploy și pilot**, doar dacă TODO-60 și TODO-66 au pornit între timp; altfel o propoziție că aplicația rulează local.
+   - **Echipa**: cine ce a făcut, pe module și pe itemi din `TODO.md`.
+2. Verifici fiecare comandă și cale pe un clone curat de pe `main`.
+
+#### Gata când
+- [ ] Cineva din afara echipei pornește aplicația local și intră cu un cont demo doar după documentație.
+- [ ] Tot ce scrie e adevărat pe `main` (comenzi, căi, ce merge și ce nu); PR revizuit de câte un coleg din fiecare modul.
