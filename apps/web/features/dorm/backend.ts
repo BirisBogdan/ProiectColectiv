@@ -30,6 +30,7 @@ export const {
   bookSlot,
   cancelBooking,
   getMyBookings,
+  setBookingReminder,
   reportMachineIssue,
   countFutureBookings,
   setMachineStatus,

@@ -41,6 +41,7 @@ export const supabaseBackend: DormBackend = {
   bookSlot: (machineId, startsAt) => laundry.bookSlot(machineId, startsAt),
   cancelBooking: (bookingId) => laundry.cancelBooking(bookingId),
   getMyBookings: () => laundry.getMyBookings(),
+  setBookingReminder: (bookingId, remind) => laundry.setBookingReminder(bookingId, remind),
   reportMachineIssue: (machineId, kind, note) => machines.reportMachineIssue(machineId, kind, note),
   countFutureBookings: (machineId) => machines.countFutureBookings(machineId),
   setMachineStatus: (machineId, status) => machines.setMachineStatus(machineId, status),

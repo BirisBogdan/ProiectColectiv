@@ -84,6 +84,8 @@ export interface LaundryBooking {
   endsAt: string;
   status: "active" | "cancelled";
   cancelReason: CancelReason;
+  /** TODO-57: the student gets an email 30 minutes before the slot. */
+  remind: boolean;
 }
 
 export const BOOK_ERRORS = [
@@ -96,6 +98,7 @@ export const BOOK_ERRORS = [
 export type BookError = (typeof BOOK_ERRORS)[number] | "failed";
 
 export type CancelBookingError = "not_found" | "already_started" | "failed";
+export type SetReminderError = "not_found" | "failed";
 
 export const MACHINE_ISSUE_KINDS = ["not_working", "leaking", "door_stuck", "other"] as const;
 export type MachineIssueKind = (typeof MACHINE_ISSUE_KINDS)[number];

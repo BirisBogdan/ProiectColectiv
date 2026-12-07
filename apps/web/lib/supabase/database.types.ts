@@ -213,14 +213,14 @@ isOneToOne: false
                   ]
                 },"laundry_bookings": {
                   Row: {
-                    "cancel_reason": string | null,"cancelled_at": string | null,"created_at": string,"ends_at": string,"id": string,"machine_id": string,"starts_at": string,"status": string,"user_id": string
+                    "cancel_reason": string | null,"cancelled_at": string | null,"created_at": string,"ends_at": string,"id": string,"machine_id": string,"remind": boolean,"reminder_sent_at": string | null,"starts_at": string,"status": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"ends_at": string,"id"?: string,"machine_id": string,"starts_at": string,"status"?: string,"user_id": string
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"ends_at": string,"id"?: string,"machine_id": string,"remind"?: boolean,"reminder_sent_at"?: string | null,"starts_at": string,"status"?: string,"user_id": string
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"ends_at"?: string,"id"?: string,"machine_id"?: string,"starts_at"?: string,"status"?: string,"user_id"?: string
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"created_at"?: string,"ends_at"?: string,"id"?: string,"machine_id"?: string,"remind"?: boolean,"reminder_sent_at"?: string | null,"starts_at"?: string,"status"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -699,6 +699,9 @@ isOneToOne: false
                            },
 "schedule_import_state":
 { Args: { "p_faculty_id": string }; Returns: Json
+                           },
+"set_laundry_reminder":
+{ Args: { "p_booking_id": string,"p_remind": boolean }; Returns: undefined
                            },
 "set_machine_status":
 { Args: { "p_machine_id": string,"p_status": string }; Returns: number

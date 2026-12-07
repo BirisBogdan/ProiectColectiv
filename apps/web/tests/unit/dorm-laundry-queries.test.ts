@@ -10,6 +10,7 @@ import {
   cancelBooking,
   getLaundryDay,
   getMyBookings,
+  setBookingReminder,
 } from "@/features/dorm/queries/laundry";
 import {
   BOOK_ERRORS,
@@ -175,6 +176,7 @@ describe("dorm laundry queries (TODO-44)", () => {
         endsAt: "2026-12-05T06:30:00Z",
         status: "active",
         cancelReason: null,
+        remind: true,
       },
     });
 
@@ -211,6 +213,26 @@ describe("dorm laundry queries (TODO-44)", () => {
     ).toEqual({ ok: false, error: "already_started" });
   });
 
+  it("setBookingReminder maps success and known errors", async () => {
+    const ok = fakeClient({ rpc: () => ({ data: null, error: null }) });
+    expect(await setBookingReminder("b-1", false, ok.client)).toEqual({ ok: true, data: null });
+    expect(ok.calls.some((call) => call.startsWith("rpc set_laundry_reminder"))).toBe(true);
+    expect(
+      await setBookingReminder(
+        "b-1",
+        true,
+        fakeClient({ rpc: () => ({ data: null, error: { message: "not_found" } }) }).client,
+      ),
+    ).toEqual({ ok: false, error: "not_found" });
+    expect(
+      await setBookingReminder(
+        "b-1",
+        true,
+        fakeClient({ rpc: () => ({ data: null, error: { message: "boom" } }) }).client,
+      ),
+    ).toEqual({ ok: false, error: "failed" });
+  });
+
   it("getMyBookings maps rows from laundry_bookings", async () => {
     const { client, calls } = fakeClient({
       bookings: {
@@ -222,6 +244,7 @@ describe("dorm laundry queries (TODO-44)", () => {
             ends_at: "2026-12-05T06:30:00Z",
             status: "cancelled",
             cancel_reason: "machine_out_of_order",
+            remind: false,
             laundry_machines: { label: "Mașina 1, parter" },
           },
         ],
@@ -238,6 +261,7 @@ describe("dorm laundry queries (TODO-44)", () => {
         endsAt: "2026-12-05T06:30:00Z",
         status: "cancelled",
         cancelReason: "machine_out_of_order",
+        remind: false,
       },
     ]);
     expect(calls).toContain("from laundry_bookings");
