@@ -15,14 +15,22 @@ export function studentEmail(name: string): string {
   return `${name}@stud.ubbcluj.ro`;
 }
 
-/** Signs in with the demo code and waits for /dorm. */
+/** A new account sees the privacy policy before /dorm (TODO-65): ticks the box and accepts. */
+export async function acceptConsent(page: Page): Promise<void> {
+  await page.waitForURL((url) => url.pathname === "/consent");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.waitForURL((url) => url.pathname === "/dorm");
+}
+
+/** Signs in with the demo code, accepts the privacy policy and waits for /dorm. */
 export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto("/login?next=/dorm");
   await page.getByLabel("Adresa de email").fill(email);
   await page.getByRole("button", { name: "Trimite codul" }).click();
   await page.getByLabel("Codul din email").fill(DEMO_LOGIN_CODE);
   await page.getByRole("button", { name: "Intră", exact: true }).click();
-  await page.waitForURL((url) => url.pathname === "/dorm");
+  await acceptConsent(page);
 }
 
 /** Joins a room with an invite code, from the "Intră în camera ta" page. */
