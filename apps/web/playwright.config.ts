@@ -23,8 +23,10 @@ export default defineConfig({
   // The production build, as users get it. Locally, a server already on 3100 is reused.
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
-    // The demo data of features/rooms/data/, not Supabase: CI has no database (TODO-31).
-    env: { ROOMS_DATA_SOURCE: "demo" },
+    // Demo data, not Supabase: CI has no database. Rooms read features/rooms/data/ (TODO-31);
+    // the dorm pages read the browser mock (TODO-64). NEXT_PUBLIC_ values are baked in at build
+    // time, so this also covers `pnpm build` above.
+    env: { ROOMS_DATA_SOURCE: "demo", NEXT_PUBLIC_DORM_DATA_SOURCE: "mock" },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
