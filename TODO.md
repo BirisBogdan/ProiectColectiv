@@ -80,7 +80,7 @@
 | TODO-62 | `[~]`    | Backend | Ștergerea contului, cu toate tabelele căminului | Luca           |
 | TODO-63 | `[ ]`    | Frontend | Paginile căminului pe Supabase în mod implicit | _(liber)_      |
 | TODO-64 | `[DONE]` | Frontend | Teste Playwright pentru cămin | Tudor          |
-| TODO-65 | `[~]`    | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
+| TODO-65 | `[DONE]` | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
 | TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
 | TODO-67 | `[ ]`    | Docs | Documentația completă a proiectului, pentru predare | _(liber)_      |
 
@@ -2386,11 +2386,11 @@ Nimic: rulează pe mock (`NEXT_PUBLIC_DORM_DATA_SOURCE=mock`), ca jobul `e2e` di
 - [ ] `pnpm test:e2e` trece local și în CI; dacă strici de probă butonul de rezervare, un test pică.
 - [ ] Testele trec de 3 ori la rând (nu sunt instabile). PR revizuit de cine are TODO-52.
 
-### TODO-65 `[~]` Consimțământul și „Șterge-mi contul” în aplicație
+### TODO-65 `[DONE]` Consimțământul și „Șterge-mi contul” în aplicație
 
 **Asignat:** Buruian Bogdan · **Branch:** `feat/core-consent-ui`
 
-`/consent` (redirect din `app/(app)/dorm/layout.tsx`, cu `next` păstrat), `/settings/account` cu „Șterge-mi contul” în doi pași, linkul „Contul meu” în antet (iconiță pe telefon, textul nu încape la 375px) și `/privacy`, care afișează `docs/privacy-policy.md`, ca linkul spre politica completă să aibă unde duce. Merg pe mock și pe Supabase (`features/core/backend.ts`), cu teste Vitest și Playwright (`tests/e2e/consent.spec.ts`). Verificat pe Supabase local cu `demo.nou`: login, acceptare, spălătoria, ștergere.
+`/consent` (redirect din `app/(app)/dorm/layout.tsx`, cu `next` păstrat), `/settings/account` cu „Șterge-mi contul” în doi pași, linkul „Contul meu” în antet (iconiță pe telefon, textul nu încape la 375px) și `/privacy`, care afișează `docs/privacy-policy.md`, ca linkul spre politica completă să aibă unde duce. Merg pe mock și pe Supabase (`features/core/backend.ts`), cu teste Vitest și Playwright (`tests/e2e/consent.spec.ts`). Verificat pe Supabase local cu `demo.nou`: login, acceptare, spălătoria, ștergere. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/53
 
 **Găsite la TODO-65, nefăcute aici:**
 - **Politica nu se potrivește cu ștergerea reală.** „Cum îți ștergi datele” spune că raportările se șterg, dar `delete_my_account()` păstrează raportările și anunțurile oficiale, fără nume. Propoziția „Până când butonul există în aplicație…” e și ea depășită. Nu am schimbat textul, pentru că un text nou înseamnă o versiune nouă (migrație) și acceptare din nou. De decis de cine are TODO-61: corectura intră în 2026-12, cât timp nu există utilizatori reali, sau într-o versiune nouă.
