@@ -10,11 +10,12 @@ Notează la fiecare rulare data, sursa (demo sau Supabase) și dispozitivul. Ce 
 
 ## Login
 
-- [ ] Email `@stud.ubbcluj.ro` + cod bun: intri și ajungi pe `/dorm`.
+- [ ] Email `@stud.ubbcluj.ro` + cod bun, cont nou: ajungi întâi pe `/consent`; după bifă și „Accept” ajungi pe `/dorm`. La următorul login nu mai vezi pagina.
 - [ ] Email de alt domeniu (de ex. `x@gmail.com`): mesaj de eroare, nu se trimite cod.
 - [ ] Cod greșit: mesaj de eroare, rămâi pe pagină.
 - [ ] Link-ul din email (doar cu Supabase): te loghează și te duce la pagina cerută.
 - [ ] Ieșirea din cont te scoate din `/dorm`.
+- [ ] „Contul meu” → „Șterge-mi contul”: cere cuvântul STERGE, apoi ești scos din cont, pe pagina de start, cu mesajul „Contul tău a fost șters.”.
 
 ## Cod de invitație
 

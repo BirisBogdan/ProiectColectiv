@@ -1,6 +1,7 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import {
+  acceptConsent,
   choose,
   horizontalOverflow,
   joinWithCode,
@@ -34,6 +35,7 @@ test.describe("login", () => {
 
     await page.getByLabel("Codul din email").fill("123456");
     await page.getByRole("button", { name: "Intră", exact: true }).click();
+    await acceptConsent(page);
     await expect(page).toHaveURL(/\/dorm$/);
     await expect(page.getByRole("heading", { level: 1, name: "Intră în camera ta" })).toBeVisible();
 

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { AccountDeletedNotice } from "@/features/core/components/AccountDeletedNotice";
 import { useMessages } from "@/lib/i18n/use-locale";
 
 export default function Home() {
@@ -9,6 +11,9 @@ export default function Home() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-16 text-center">
+      <Suspense>
+        <AccountDeletedNotice />
+      </Suspense>
       <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-fg text-base font-bold text-canvas">
         U
       </span>
