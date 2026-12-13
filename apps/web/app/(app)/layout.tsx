@@ -68,9 +68,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
                 href="/settings/account"
                 aria-label={t.core.account.link}
                 aria-current={pathname.startsWith("/settings/account") ? "page" : undefined}
-                className="link flex min-h-11 items-center text-sm whitespace-nowrap"
+                className="link flex min-h-11 items-center px-1 text-sm whitespace-nowrap sm:px-0"
               >
-                {/* An icon on phones: the text does not fit next to the other links. */}
+                {/* Icons on phones: the two texts do not fit next to the other links. */}
                 <svg
                   aria-hidden
                   viewBox="0 0 20 20"
@@ -92,9 +92,22 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
                 onClick={() => {
                   void signOut().then(() => router.push("/"));
                 }}
-                className="link text-xs whitespace-nowrap sm:text-sm"
+                aria-label={t.nav.signOut}
+                className="link flex min-h-11 items-center px-1 text-sm whitespace-nowrap sm:px-0"
               >
-                {t.nav.signOut}
+                <svg
+                  aria-hidden
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-5 sm:hidden"
+                >
+                  <path d="M8 3.5H4.5v13H8M12.5 6.5 16 10l-3.5 3.5M16 10H8" />
+                </svg>
+                <span className="hidden sm:inline">{t.nav.signOut}</span>
               </button>
             )}
             <LanguageSwitcher />
