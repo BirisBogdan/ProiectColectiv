@@ -186,6 +186,34 @@ insert into public.loan_requests (dorm_id, floor, requester_id, item, note, crea
   ('d0000000-0000-4000-8000-000000000001', 2, 'a0000000-0000-4000-8000-000000000003',
    'Tigaie', null, now() - interval '2 hours');
 
+-- TODO-61: the demo users have accepted the current privacy policy, so the dorm pages work for
+-- them on Supabase. demo.nou (room 104, which no test uses) has not: signing in as them shows the consent rule
+-- (a booking gives consent_required until they accept). Local only, like every demo user.
+insert into auth.users (
+  instance_id, id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000008', 'authenticated',
+   'authenticated', 'demo.nou@stud.ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', '');
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select u.id::text, u.id,
+       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+       'email', now(), now(), now()
+from auth.users u
+where u.id = 'a0000000-0000-4000-8000-000000000008';
+
+insert into public.dorm_members (user_id, dorm_room_id) values
+  ('a0000000-0000-4000-8000-000000000008', 'd0000000-0000-4000-8000-000000000104');
+
+insert into public.consents (user_id, policy_version)
+select u.id, public.current_policy_version()
+from auth.users u
+where u.email like 'demo.%@stud.ubbcluj.ro'
+  and u.email <> 'demo.nou@stud.ubbcluj.ro';
+
 -- TODO-47: where the emails about maintenance reports go. The ".test" domain cannot receive
 -- email, so a local run never sends to a real person.
 insert into public.dorm_admin_contacts (dorm_id, email, name) values

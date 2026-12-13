@@ -76,7 +76,7 @@
 | TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp                    | _(amânat)_      |
 | TODO-59 | `[DONE]`    | Backend | Backendul etapei a 5-a verificat cap-coadă și închis | Diana     |
 | TODO-60 | `[POSTPONED]` | Backend | Proiectul Supabase `dev` și deploy-ul din CI | _(amânat)_      |
-| TODO-61 | `[ ]`    | Backend | Consimțământul GDPR la înregistrare | _(liber)_      |
+| TODO-61 | `[DONE]`    | Backend | Consimțământul GDPR la înregistrare | Diana      |
 | TODO-62 | `[ ]`    | Backend | Ștergerea contului, cu toate tabelele căminului | _(liber)_      |
 | TODO-63 | `[ ]`    | Frontend | Paginile căminului pe Supabase în mod implicit | _(liber)_      |
 | TODO-64 | `[ ]`    | Frontend | Teste Playwright pentru cămin | _(liber)_      |
@@ -1587,9 +1587,9 @@ Nimic ca să începi. Pentru ultimul pas: un cont Vercel al echipei și contul R
 - [ ] Pe linkul Vercel, un cont `@stud.ubbcluj.ro` real primește codul pe email și intră; un `@gmail.com` e refuzat.
 - [ ] Niciun secret în repo (`git grep` după chei). PR revizuit de cineva care n-a lucrat la el.
 
-### TODO-61 `[ ]` Consimțământul GDPR la înregistrare
+### TODO-61 `[DONE]` Consimțământul GDPR la înregistrare
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/core-consent` · **Backlog:** #49
+**Asignat:** Diana · **Branch:** `feat/core-consent` · **Backlog:** #49
 
 #### De ce
 Login-ul deschide conturi reale, iar căminul ține date personale (camera, rezervările, poze, cheltuieli). CLAUDE.md §3.10 cere consimțământ explicit, salvat cu versiunea textului și ora. Fără el nu putem începe pilotul.

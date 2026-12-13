@@ -14,6 +14,9 @@ insert into auth.users (id, aud, role, email) values
   ('b0000000-0000-4000-8000-000000000011', 'authenticated', 'authenticated', 'nou1@stud.ubbcluj.ro'),
   ('b0000000-0000-4000-8000-000000000012', 'authenticated', 'authenticated', 'nou2@stud.ubbcluj.ro'),
   ('b0000000-0000-4000-8000-000000000013', 'authenticated', 'authenticated', 'nou3@stud.ubbcluj.ro');
+-- They have accepted the privacy policy (TODO-61), or joining a room gives consent_required.
+insert into public.consents (user_id, policy_version)
+select id, public.current_policy_version() from auth.users where email like 'nou_@stud.ubbcluj.ro';
 
 -- RLS and permissions ----------------------------------------------------------------------------
 

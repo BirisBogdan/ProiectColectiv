@@ -1,8 +1,7 @@
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -62,6 +61,20 @@ isOneToOne: false
       referencedRelation: "faculties"
       referencedColumns: ["id"]
     }
+                  ]
+                },"consents": {
+                  Row: {
+                    "accepted_at": string,"policy_version": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"policy_version": string,"user_id"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"policy_version"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+
                   ]
                 },"dorm_admin_contacts": {
                   Row: {
@@ -155,7 +168,7 @@ isOneToOne: false
                     "campus"?: string,"created_at"?: string,"id"?: string,"name"?: string,"slug"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"expense_splits": {
                   Row: {
@@ -209,7 +222,7 @@ isOneToOne: false
                     "id"?: string,"name"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"laundry_bookings": {
                   Row: {
@@ -329,7 +342,7 @@ isOneToOne: false
                     "created_at"?: string,"display_name"?: string,"id"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"room_checkins": {
                   Row: {
@@ -487,7 +500,7 @@ isOneToOne: false
                     "end_date"?: string,"id"?: number,"start_date"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"user_roles": {
                   Row: {
@@ -518,7 +531,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"room_recent_reports": {
                   Row: {
@@ -543,7 +556,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "activate_schedule_batch":
+            "accept_consent":
+{ Args: { "p_version": string }; Returns: string
+                           },
+"activate_schedule_batch":
 { Args: { "p_faculty_id": string,"p_rows": Json }; Returns: number
                            },
 "add_expense":
@@ -590,6 +606,9 @@ isOneToOne: false
               "category": string,"created_at": string,"description": string,"id": string,"location": string,"photo_path": string,"room_number": string,"status": string,"status_changed_at": string
             }[]
                            },
+"current_policy_version":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "delete_announcement":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -605,6 +624,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"expires_at": string,"floor": number,"id": string,"is_mine": boolean,"item": string,"needed_until": string,"note": string,"requester_name": string
             }[]
+                           },
+"has_current_consent":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "hook_before_user_created":
 { Args: { "event": Json }; Returns: Json
@@ -631,6 +653,11 @@ isOneToOne: false
                            },
 "mark_returned":
 { Args: { "p_request_id": string }; Returns: undefined
+                           },
+"my_consent_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "accepted_at": string,"current_version": string
+            }[]
                            },
 "my_dorm_id":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -835,11 +862,11 @@ export type CompositeTypes<
 export const Constants = {
   "graphql_public": {
           Enums: {
-            
+
           }
         },"public": {
           Enums: {
-            
+
           }
         }
 } as const
