@@ -73,7 +73,8 @@ pnpm install
 pnpm lint            # eslint
 pnpm typecheck       # tsc --noEmit
 pnpm test:run        # Vitest once. `pnpm test` is watch mode and never exits, do not use it in CI or from an agent
-pnpm test:e2e        # Playwright: builds and starts the app on port 3100 itself, no Supabase needed.
+pnpm test:e2e        # Playwright: rooms and dorm journeys on demo data (ROOMS_DATA_SOURCE=demo,
+                     # NEXT_PUBLIC_DORM_DATA_SOURCE=mock); builds and starts the app on port 3100, no Supabase needed.
                      # First time: pnpm --filter web exec playwright install chromium
 
 # web app

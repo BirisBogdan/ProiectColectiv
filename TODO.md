@@ -79,7 +79,7 @@
 | TODO-61 | `[DONE]`    | Backend | Consimțământul GDPR la înregistrare | Diana      |
 | TODO-62 | `[~]`    | Backend | Ștergerea contului, cu toate tabelele căminului | Luca           |
 | TODO-63 | `[ ]`    | Frontend | Paginile căminului pe Supabase în mod implicit | _(liber)_      |
-| TODO-64 | `[ ]`    | Frontend | Teste Playwright pentru cămin | _(liber)_      |
+| TODO-64 | `[DONE]` | Frontend | Teste Playwright pentru cămin | Tudor          |
 | TODO-65 | `[ ]`    | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | _(liber)_      |
 | TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
 | TODO-67 | `[ ]`    | Docs | Documentația completă a proiectului, pentru predare | _(liber)_      |
@@ -2358,9 +2358,11 @@ TODO-51 (login-ul din pagini pe Supabase: `sendCode`, `verifyCode`, `signOut` ș
 - [ ] Fără `NEXT_PUBLIC_DORM_DATA_SOURCE` în `.env.local`, `/login` trimite cod pe email (Mailpit) și `/dorm` arată camera din Supabase.
 - [ ] Cu `mock`, apare banda „Date demo”. Lint, typecheck, teste verzi; PR revizuit de Bogdan.
 
-### TODO-64 `[ ]` Teste Playwright pentru cămin
+### TODO-64 `[DONE]` Teste Playwright pentru cămin
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `test/dorm-e2e`
+**Asignat:** Tudor · **Branch:** `test/dorm-e2e`
+
+Gata: `tests/e2e/dorm.spec.ts` acoperă, pe desktop și pe telefon, login-ul (alt domeniu, cod greșit, codul demo, ieșirea din cont), `EXPIRAT6` și `DEMO2026`, rezervarea unui slot de mâine și anularea, un raport cu poză (`tests/e2e/fixtures/leak.jpg`), un anunț nou, o cheltuială cu balanța și o cerere de împrumut acceptată și returnată, plus spălătoria și formularul de raport la 375px fără scroll orizontal. Pașii comuni sunt în `tests/e2e/dorm-helpers.ts`; fiecare test are un context nou, deci `localStorage` gol. `playwright.config.ts` setează `NEXT_PUBLIC_DORM_DATA_SOURCE=mock`, iar jobul `e2e` din CI e neschimbat. Toată suita (36 de teste) a trecut de 3 ori la rând; cu butonul „Rezervă” stricat de probă, testul de rezervare pică. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/52
 
 #### De ce
 `apps/web/tests/e2e/` are doar `rooms.spec.ts`. Modulul de cămin are cele mai multe fluxuri cu mai mulți pași (login, cod, rezervare, raport), exact ce se strică fără să observe nimeni la un refactor.
