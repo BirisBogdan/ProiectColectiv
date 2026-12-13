@@ -57,10 +57,12 @@ export interface DormBackend {
   readonly DEMO_OTP: string;
 
   // Session (TODO-41, 51)
-  readSession(): Session | null;
+  /** The signed-in user; null when signed out; undefined while it is not known yet. */
+  readSession(): Session | null | undefined;
   subscribeSession(listener: () => void): () => void;
   getSession(): Session | null;
-  sendCode(email: string): Promise<QueryResult<null, SendCodeError>>;
+  /** `next` is where the magic link in the email lands after /auth/callback. */
+  sendCode(email: string, next?: string): Promise<QueryResult<null, SendCodeError>>;
   verifyCode(email: string, code: string): Promise<QueryResult<Session, VerifyCodeError>>;
   signOut(): Promise<void>;
 
@@ -75,7 +77,10 @@ export interface DormBackend {
   bookSlot(machineId: string, startsAt: string): Promise<QueryResult<LaundryBooking, BookError>>;
   cancelBooking(bookingId: string): Promise<QueryResult<null, CancelBookingError>>;
   getMyBookings(): Promise<LaundryBooking[]>;
-  setBookingReminder(bookingId: string, remind: boolean): Promise<QueryResult<null, SetReminderError>>;
+  setBookingReminder(
+    bookingId: string,
+    remind: boolean,
+  ): Promise<QueryResult<null, SetReminderError>>;
   reportMachineIssue(
     machineId: string,
     kind: MachineIssueKind,

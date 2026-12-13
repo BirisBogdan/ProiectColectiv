@@ -47,7 +47,7 @@ export function LoginForm() {
     }
     setPending(true);
     setError(null);
-    const result = await sendCode(email);
+    const result = await sendCode(email, next);
     setPending(false);
     if (result.ok) {
       setStep("code");

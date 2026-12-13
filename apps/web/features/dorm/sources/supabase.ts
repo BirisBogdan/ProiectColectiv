@@ -1,5 +1,6 @@
 import type { DormBackend } from "../backend-contract";
 import * as announcements from "../queries/announcements";
+import * as auth from "../queries/auth";
 import * as dorm from "../queries/dorm";
 import * as expenses from "../queries/expenses";
 import * as loans from "../queries/loans";
@@ -10,27 +11,17 @@ import * as reports from "../queries/reports";
 
 // NEXT_PUBLIC_DORM_DATA_SOURCE=supabase: the typed functions in ../queries, each with the
 // session client of lib/supabase/client.ts (created on the first call, not at import).
-//
-// Not wired yet, so these throw a clear error instead of quietly using the mocks:
-// - the session (sendCode, verifyCode, signOut, getSession): the pages' Supabase sign-in is
-//   TODO-51. Until then readSession() is null, so the dorm pages send you to /login.
-
-function notWired(name: string, item: string): never {
-  throw new Error(
-    `${name} is not wired to Supabase yet (${item}). Use NEXT_PUBLIC_DORM_DATA_SOURCE=mock for now.`,
-  );
-}
 
 export const supabaseBackend: DormBackend = {
   IS_DEMO: false,
   DEMO_OTP: "",
 
-  readSession: () => null,
-  subscribeSession: () => () => {},
-  getSession: () => null,
-  sendCode: async () => notWired("sendCode", "TODO-51"),
-  verifyCode: async () => notWired("verifyCode", "TODO-51"),
-  signOut: async () => notWired("signOut", "TODO-51"),
+  readSession: auth.readSession,
+  subscribeSession: auth.subscribeSession,
+  getSession: () => auth.getSession(),
+  sendCode: (email, next) => auth.sendCode(email, next),
+  verifyCode: (email, code) => auth.verifyCode(email, code),
+  signOut: () => auth.signOut(),
 
   getMyDorm: () => dorm.getMyDorm(),
   leaveDormRoom: () => invites.leaveDormRoom(),

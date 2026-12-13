@@ -55,11 +55,16 @@ describe("features/dorm/backend.ts", () => {
 });
 
 describe("the Supabase source", () => {
-  it("has no session until the pages' sign-in is wired (TODO-51)", () => {
-    expect(supabaseBackend.readSession()).toBeNull();
+  it("does not know the session before Supabase answers (TODO-51)", () => {
+    expect(supabaseBackend.readSession()).toBeUndefined();
+    expect(supabaseBackend.getSession()).toBeNull();
   });
 
-  it("says what is not wired yet, instead of falling back to the mocks", async () => {
-    await expect(supabaseBackend.sendCode("ana@stud.ubbcluj.ro")).rejects.toThrow(/TODO-51/);
+  it("refuses another domain before calling Supabase, instead of the demo hint", async () => {
+    expect(supabaseBackend.IS_DEMO).toBe(false);
+    expect(await supabaseBackend.sendCode("ana@gmail.com")).toEqual({
+      ok: false,
+      error: "not_student_email",
+    });
   });
 });

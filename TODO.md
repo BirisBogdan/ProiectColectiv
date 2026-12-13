@@ -66,9 +66,9 @@
 | TODO-48 | `[DONE]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | Luca           |
 | TODO-49 | `[DONE]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele                         | Luca           |
 | TODO-50 | `[DONE]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile          | Luca           |
-| TODO-51 | `[~]`    | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod”                | Bogdan         |
-| TODO-52 | `[~]`    | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor          | Bogdan         |
-| TODO-53 | `[~]`    | Frontend | Formularul de raportare și „Rapoartele mele”                          | Bogdan         |
+| TODO-51 | `[DONE]` | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod”                | Bogdan         |
+| TODO-52 | `[DONE]` | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor          | Bogdan         |
+| TODO-53 | `[DONE]` | Frontend | Formularul de raportare și „Rapoartele mele”                          | Bogdan         |
 | TODO-54 | `[~]`    | Frontend | Anunțurile: lista, formularul și e„Trimite pe WhatsApp”               | Raul           |
 | TODO-55 | `[DONE]` | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează”              | Tudor          |
 | TODO-56 | `[DONE]` | Frontend | Împrumuturile între vecini: cereri și oferte                          | Tudor          |
@@ -2154,11 +2154,13 @@ TODO-36 pentru endpoint. Până atunci, lucrezi pe un mock.
 - [ ] Lint, typecheck, teste verzi. PR revizuit de cine a făcut TODO-36.
 
 
-### TODO-51 `[~]` Pagina de login și pagina `/dorm` cu „Intră cu un cod”
+### TODO-51 `[DONE]` Pagina de login și pagina `/dorm` cu „Intră cu un cod”
 
 **Asignat:** Bogdan · **Branch:** `feat/TODODorm` · **Backlog:** #08, #41
 
 **Stare:** UI-ul e făcut pe mock-uri, cu teste Vitest: datele vin din `features/dorm/backend.ts`, singurul loc de comutat pe `features/dorm/queries/` când intră backendul (mock-urile stau în `features/dorm/mock/`, cu starea în `localStorage`; login demo cu orice `…@stud.ubbcluj.ro` și codul `123456`, contul care începe cu `admin` e `dorm_admin`). Rămâne `[~]` până intră TODO-41 și TODO-43 și se scot mock-urile.
+
+Gata: login-ul din pagini merge pe Supabase (`features/dorm/queries/auth.ts`: `signInWithOtp` cu linkul spre `/auth/callback?next=...`, `verifyOtp`, sesiunea din `onAuthStateChange`, care e „necunoscută” până răspunde Supabase, ca să nu te trimită la `/login` la refresh), cu teste Vitest. Verificat cu `NEXT_PUBLIC_DORM_DATA_SOURCE=supabase` pe Supabase local, la 375px: domeniu greșit, cod greșit, login cu codul din Mailpit, refresh-ul păstrează sesiunea, „Ieși din cont” te trimite la `/login` pe `/dorm`; „Codul nu există”, „Codul a expirat” și `DEMO2026` duc în camera 101. Ce rămâne, în alți itemi: un cont nou fără consimțământ primește „Nu am putut verifica codul” la `DEMO2026` (`consent_required` ajunge `failed`) până intră pagina de consimțământ (TODO-65); mock-ul rămâne sursa implicită până la TODO-63. Local, `supabase/config.toml` lasă doar 2 emailuri pe oră (`email_sent = 2`) și un cod nou pe adresă la 60 de secunde, deci la QA mai multe login-uri la rând dau „Nu am putut trimite codul”.
 
 #### De ce
 E ușa de intrare în modul: te loghezi cu emailul de student, introduci codul primit de la administrator sau de la un coleg și ajungi în camera ta.
@@ -2183,11 +2185,13 @@ TODO-41 (login) și TODO-43 (coduri). Până intră, lucrezi pe mock-uri cu acee
 - [ ] Un cod greșit și unul expirat arată mesajele corecte. Fără scroll orizontal la 375px; screenshot-uri în PR.
 - [ ] Niciun mock rămas. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-43.
 
-### TODO-52 `[~]` Spălătoria: grila de sloturi, rezervarea și starea mașinilor
+### TODO-52 `[DONE]` Spălătoria: grila de sloturi, rezervarea și starea mașinilor
 
 **Asignat:** Bogdan · **Branch:** `feat/TODODorm` · **Backlog:** #42
 
 **Stare:** UI-ul e făcut pe mock-uri, cu teste Vitest: datele vin din `features/dorm/backend.ts`, singurul loc de comutat pe `features/dorm/queries/` când intră backendul (mock-urile stau în `features/dorm/mock/`, cu starea în `localStorage`; login demo cu orice `…@stud.ubbcluj.ro` și codul `123456`, contul care începe cu `admin` e `dorm_admin`). Rămâne `[~]` până intră TODO-44 și TODO-45 și se scot mock-urile.
+
+Gata: pe Supabase local (sursa `supabase`), cu doi utilizatori demo în două browsere: unul rezervă, celălalt apasă pe același slot din grila veche și primește „Cineva tocmai a rezervat slotul.”, apoi vede „Ocupat”; `demo.admin` scoate mașina din uz (confirmarea spune „se anulează o rezervare viitoare”), mașina apare „Defectă”, iar rezervarea celuilalt apare „Anulată: Mașina a fost scoasă din uz.”. Fără scroll orizontal la 375px. Nu a fost nevoie de cod nou: funcțiile din `features/dorm/queries/` erau deja legate în `sources/supabase.ts`; lipsea doar login-ul (TODO-51).
 
 #### De ce
 E ecranul pe care studenții îl vor deschide cel mai des: „când e liberă o mașină azi?”, din două atingeri.
@@ -2210,11 +2214,13 @@ TODO-44 (rezervări) și TODO-45 (starea mașinilor). Până intră, lucrezi pe 
 - [ ] Ca `dorm_admin`, „Scoate din uz” face mașina „Defectă”, iar rezervarea celuilalt apare anulată, cu motivul.
 - [ ] Fără scroll orizontal la 375px; screenshot-uri în PR. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-44.
 
-### TODO-53 `[~]` Formularul de raportare și „Rapoartele mele”
+### TODO-53 `[DONE]` Formularul de raportare și „Rapoartele mele”
 
 **Asignat:** Bogdan · **Branch:** `feat/TODODorm` · **Backlog:** #43
 
 **Stare:** UI-ul e făcut pe mock-uri, cu teste Vitest: datele vin din `features/dorm/backend.ts`, singurul loc de comutat pe `features/dorm/queries/` când intră backendul (mock-urile stau în `features/dorm/mock/`, cu starea în `localStorage`; login demo cu orice `…@stud.ubbcluj.ro` și codul `123456`, contul care începe cu `admin` e `dorm_admin`). Rămâne `[~]` până intră TODO-46 și se scot mock-urile.
+
+Gata: pe Supabase local (sursa `supabase`), un raport cu o poză de 3000×2000 cu EXIF și GPS ajunge în lista autorului ca „Trimis”, „Cu poză”; poza din bucketul `maintenance-photos` are 1600×1067 și niciun EXIF (verificat cu Pillow). `demo.admin` vede raportul în „Toate rapoartele căminului”, „Începe lucrul” și „Marchează rezolvat” schimbă statusul, iar autorul vede „Rezolvat”. Formularul nu are scroll orizontal la 375px. Fără cod nou, ca la TODO-52.
 
 #### De ce
 Raportul trebuie să se poată face în 30 de secunde, de pe telefon, cu o poză făcută pe loc. Iar studentul trebuie să vadă după aceea dacă problema e „în lucru” sau „rezolvată”.
