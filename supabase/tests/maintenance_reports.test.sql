@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(38);
+select plan(40);
 
 insert into auth.users (id, aud, role, email) values
   ('c4600000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'strain.46@stud.ubbcluj.ro');
@@ -101,6 +101,16 @@ select results_eq(
   'select count(*)::int from public.maintenance_reports',
   array[3],
   'the dorm_admin sees every report of their dorm'
+);
+-- TODO-59: a null status used to slip past the transition check (null in (...) is null, and
+-- IF treats not null as false, CLAUDE.md §3.8) and fail on the not-null constraint instead.
+select throws_ok(
+  format('select public.set_report_status(%L, null)', (select id from in_room)),
+  'P0001', 'invalid_transition', 'a null status is refused as invalid_transition'
+);
+select throws_ok(
+  format('select public.set_report_status(%L, %L)', (select id from in_room), 'closed'),
+  'P0001', 'invalid_transition', 'an unknown status is refused as invalid_transition'
 );
 select lives_ok(
   format('select public.set_report_status(%L, %L)', (select id from in_room), 'in_progress'),
