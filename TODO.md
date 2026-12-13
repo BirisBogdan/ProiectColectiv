@@ -513,7 +513,7 @@ TODO-51..54 și TODO-57 rămân la cine le are (`[~]`). Itemii de aici pornesc d
 | TODO-62 | Backend | Migrația funcției `delete_my_account`, `supabase/tests/delete_account.test.sql`, `features/core/queries/account.ts` |
 | TODO-63 | Frontend | `features/dorm/lib/data-source.ts`, `features/dorm/sources/*`, `apps/web/.env.example`, partea „mock sau Supabase” din `README.md` |
 | TODO-64 | Frontend | `apps/web/tests/e2e/dorm.spec.ts` (și alte `dorm-*.spec.ts`) |
-| TODO-65 | Frontend | `app/(app)/consent/`, `app/(app)/settings/account/`, `features/core/components/ConsentForm.tsx`, `DeleteAccount.tsx` |
+| TODO-65 | Frontend | `app/(app)/consent/`, `app/(app)/settings/account/`, `app/(app)/privacy/`, `features/core/components/ConsentForm.tsx`, `DeleteAccount.tsx` |
 | TODO-66 | Backend | `supabase/pilot/` (scriptul cu căminul real), `docs/pilot.md` |
 | TODO-67 | Docs | `docs/documentatie.md`, `docs/img/`, linkul din `README.md` |
 
@@ -2389,6 +2389,13 @@ Nimic: rulează pe mock (`NEXT_PUBLIC_DORM_DATA_SOURCE=mock`), ca jobul `e2e` di
 ### TODO-65 `[~]` Consimțământul și „Șterge-mi contul” în aplicație
 
 **Asignat:** Buruian Bogdan · **Branch:** `feat/core-consent-ui`
+
+`/consent` (redirect din `app/(app)/dorm/layout.tsx`, cu `next` păstrat), `/settings/account` cu „Șterge-mi contul” în doi pași, linkul „Contul meu” în antet (iconiță pe telefon, textul nu încape la 375px) și `/privacy`, care afișează `docs/privacy-policy.md`, ca linkul spre politica completă să aibă unde duce. Merg pe mock și pe Supabase (`features/core/backend.ts`), cu teste Vitest și Playwright (`tests/e2e/consent.spec.ts`). Verificat pe Supabase local cu `demo.nou`: login, acceptare, spălătoria, ștergere.
+
+**Găsite la TODO-65, nefăcute aici:**
+- **Politica nu se potrivește cu ștergerea reală.** „Cum îți ștergi datele” spune că raportările se șterg, dar `delete_my_account()` păstrează raportările și anunțurile oficiale, fără nume. Propoziția „Până când butonul există în aplicație…” e și ea depășită. Nu am schimbat textul, pentru că un text nou înseamnă o versiune nouă (migrație) și acceptare din nou. De decis de cine are TODO-61: corectura intră în 2026-12, cât timp nu există utilizatori reali, sau într-o versiune nouă.
+- **Locurile „[de completat]” din politică** (echipa, contactul, regiunea Supabase) se văd acum pe `/privacy`. Trebuie completate înainte de pilot.
+- **Dacă politica se schimbă cât cineva are pagina deschisă**, o scriere dă mesajul general de eroare până la refresh (`consent_required` ajunge `failed`). Ce trebuie: cheia `consent_required` în tipurile de erori din `features/dorm/types.ts` și un link spre `/consent`.
 
 #### De ce
 TODO-61 și TODO-62 pun regulile în baza de date; studentul are nevoie de ecranele lor: să accepte politica la primul login și să-și poată șterge contul singur.
