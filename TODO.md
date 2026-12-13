@@ -61,11 +61,11 @@
 | TODO-43 | `[DONE]` | Backend | Codurile de invitație: creare, folosire, revocare, plecare din cameră | Darius         |
 | TODO-44 | `[DONE]` | Backend | Rezervările la spălătorie, fără suprapuneri                           | Darius         |
 | TODO-45 | `[DONE]` | Backend | Mașinile de spălat: defecte, scoase din uz și semnalate de studenți   | Buruian Bogdan |
-| TODO-46 | `[~]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | Luca           |
+| TODO-46 | `[DONE]`    | Backend | Raportările administrative: tabelul, poza și statusul                 | Luca           |
 | TODO-47 | `[DONE]` | Backend | Emailul automat către administratorul căminului                       | Alexia         |
-| TODO-48 | `[~]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | Luca           |
-| TODO-49 | `[~]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele                         | Luca           |
-| TODO-50 | `[~]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile          | Luca           |
+| TODO-48 | `[DONE]`    | Backend | Anunțurile pe etaj sau cămin: tabelul și regulile                     | Luca           |
+| TODO-49 | `[DONE]`    | Backend | Cheltuielile pe cameră: tabelele și balanțele                         | Luca           |
+| TODO-50 | `[DONE]`    | Backend | Împrumutul de obiecte între vecini: cererile și răspunsurile          | Luca           |
 | TODO-51 | `[~]`    | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod”                | Bogdan         |
 | TODO-52 | `[~]`    | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor          | Bogdan         |
 | TODO-53 | `[~]`    | Frontend | Formularul de raportare și „Rapoartele mele”                          | Bogdan         |
@@ -74,7 +74,7 @@
 | TODO-56 | `[DONE]` | Frontend | Împrumuturile între vecini: cereri și oferte                          | Tudor          |
 | TODO-57 | `[~]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | Alexia         |
 | TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp                    | _(amânat)_      |
-| TODO-59 | `[ ]`    | Backend | Backendul etapei a 5-a verificat cap-coadă și închis | _(liber)_      |
+| TODO-59 | `[DONE]`    | Backend | Backendul etapei a 5-a verificat cap-coadă și închis | Diana     |
 | TODO-60 | `[POSTPONED]` | Backend | Proiectul Supabase `dev` și deploy-ul din CI | _(amânat)_      |
 | TODO-61 | `[ ]`    | Backend | Consimțământul GDPR la înregistrare | _(liber)_      |
 | TODO-62 | `[ ]`    | Backend | Ștergerea contului, cu toate tabelele căminului | _(liber)_      |
@@ -1419,7 +1419,7 @@ TODO-44 pe `main`, pentru că anulează rezervări.
 - [ ] Ca `dorm_admin` demo, trecerea unei mașini pe `out_of_order` anulează rezervările viitoare, iar ele apar cu motivul în `getMyBookings()` al proprietarului.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-52.
 
-### TODO-46 `[~]` Raportările administrative: tabelul, poza și statusul
+### TODO-46 `[DONE]` Raportările administrative: tabelul, poza și statusul
 
 **Asignat:** Luca · **Branch:** `feat/dorm-be6-maintenance-reports` · **Backlog:** #43
 
@@ -1474,7 +1474,7 @@ TODO-46 pe `main`. Local merge fără Resend (emailul se scrie în consolă). Pe
 
 Gata: funcția `maintenance-report-email` cu anti-spam de 2 ore, `sendEmail` în `_shared/email.ts`, tabelul `dorm_admin_contacts` și coloanele `emailed_at`/`email_error`, cu teste Deno și pgTAP. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/46
 
-### TODO-48 `[~]` Anunțurile pe etaj sau cămin: tabelul și regulile
+### TODO-48 `[DONE]` Anunțurile pe etaj sau cămin: tabelul și regulile
 
 **Asignat:** Luca · **Branch:** `feat/dorm-be8-announcements` · **Backlog:** #45
 
@@ -1497,7 +1497,7 @@ TODO-42 pe `main`. Prioritate mai mică decât MVP-ul.
 - [ ] Ca utilizator demo vezi anunțurile demo ale căminului, iar unul nou pe etajul tău apare primul după cele oficiale.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-54.
 
-### TODO-49 `[~]` Cheltuielile pe cameră: tabelele și balanțele
+### TODO-49 `[DONE]` Cheltuielile pe cameră: tabelele și balanțele
 
 **Asignat:** Luca · **Branch:** `feat/dorm-be9-expenses` · **Backlog:** #46
 
@@ -1520,7 +1520,7 @@ TODO-42 pe `main`. Prioritate mai mică decât MVP-ul.
 - [ ] Cu 3 colegi demo, o cheltuială de 30 de lei plătită de unul arată `+20 lei` la el și `-10 lei` la ceilalți doi.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-55.
 
-### TODO-50 `[~]` Împrumutul de obiecte între vecini: cererile și răspunsurile
+### TODO-50 `[DONE]` Împrumutul de obiecte între vecini: cererile și răspunsurile
 
 **Asignat:** Luca · **Branch:** `feat/dorm-be10-loans` · **Backlog:** #47
 
@@ -1543,9 +1543,9 @@ TODO-42 pe `main`. Prioritate mai mică decât MVP-ul.
 - [ ] Ca doi utilizatori demo: unul cere un fier de călcat, celălalt se oferă, primul vede camera celui care împrumută, iar al doilea marchează returnarea.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-56.
 
-### TODO-59 `[ ]` Backendul etapei a 5-a verificat cap-coadă și închis
+### TODO-59 `[DONE]` Backendul etapei a 5-a verificat cap-coadă și închis
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `fix/dorm-be-stage5-closeout`
+**Asignat:** Diana · **Branch:** `fix/dorm-be-stage5-closeout`
 
 #### De ce
 TODO-46, 48, 49 și 50 sunt pe `main` din PR #41, dar în Index apar tot `[~]`, iar niciun „Gata când” al lor nu e bifat. Cât timp nu știm sigur că merg pe Supabase local, nimeni nu poate trece paginile de pe mock pe baza de date (TODO-63).

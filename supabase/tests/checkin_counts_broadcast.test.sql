@@ -27,7 +27,9 @@ select results_eq(
 select is(
   (select array_agg(key order by key)
    from realtime.messages m, jsonb_object_keys(m.payload) as key
-   where m.topic = 'room-checkins'),
+   -- Newer Supabase images add the message's own id to the payload inside realtime.send
+   -- (TODO-59 found it); it is not ours and says nothing about the user, so it is left out.
+   where m.topic = 'room-checkins' and key <> 'id'),
   array['active_count', 'room_id'],
   'the payload holds room_id and active_count only (no user_id)'
 );
