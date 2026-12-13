@@ -80,7 +80,7 @@
 | TODO-62 | `[~]`    | Backend | Ștergerea contului, cu toate tabelele căminului | Luca           |
 | TODO-63 | `[ ]`    | Frontend | Paginile căminului pe Supabase în mod implicit | _(liber)_      |
 | TODO-64 | `[DONE]` | Frontend | Teste Playwright pentru cămin | Tudor          |
-| TODO-65 | `[ ]`    | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | _(liber)_      |
+| TODO-65 | `[~]`    | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
 | TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
 | TODO-67 | `[ ]`    | Docs | Documentația completă a proiectului, pentru predare | _(liber)_      |
 
@@ -2386,9 +2386,9 @@ Nimic: rulează pe mock (`NEXT_PUBLIC_DORM_DATA_SOURCE=mock`), ca jobul `e2e` di
 - [ ] `pnpm test:e2e` trece local și în CI; dacă strici de probă butonul de rezervare, un test pică.
 - [ ] Testele trec de 3 ori la rând (nu sunt instabile). PR revizuit de cine are TODO-52.
 
-### TODO-65 `[ ]` Consimțământul și „Șterge-mi contul” în aplicație
+### TODO-65 `[~]` Consimțământul și „Șterge-mi contul” în aplicație
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/core-consent-ui`
+**Asignat:** Buruian Bogdan · **Branch:** `feat/core-consent-ui`
 
 #### De ce
 TODO-61 și TODO-62 pun regulile în baza de date; studentul are nevoie de ecranele lor: să accepte politica la primul login și să-și poată șterge contul singur.
