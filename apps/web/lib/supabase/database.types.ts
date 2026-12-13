@@ -24,14 +24,14 @@ export type Database = {
           Tables: {
             "announcements": {
                   Row: {
-                    "author_id": string,"body": string,"category": string,"created_at": string,"deleted_at": string | null,"dorm_id": string,"expires_at": string,"external_id": string | null,"floor": number | null,"id": string,"is_official": boolean,"source": string,"title": string
+                    "author_id": string | null,"body": string,"category": string,"created_at": string,"deleted_at": string | null,"dorm_id": string,"expires_at": string,"external_id": string | null,"floor": number | null,"id": string,"is_official": boolean,"source": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"body"?: string,"category": string,"created_at"?: string,"deleted_at"?: string | null,"dorm_id": string,"expires_at"?: string,"external_id"?: string | null,"floor"?: number | null,"id"?: string,"is_official"?: boolean,"source"?: string,"title": string
+                    "author_id"?: string | null,"body"?: string,"category": string,"created_at"?: string,"deleted_at"?: string | null,"dorm_id": string,"expires_at"?: string,"external_id"?: string | null,"floor"?: number | null,"id"?: string,"is_official"?: boolean,"source"?: string,"title": string
                   }
                   Update: {
-                    "author_id"?: string,"body"?: string,"category"?: string,"created_at"?: string,"deleted_at"?: string | null,"dorm_id"?: string,"expires_at"?: string,"external_id"?: string | null,"floor"?: number | null,"id"?: string,"is_official"?: boolean,"source"?: string,"title"?: string
+                    "author_id"?: string | null,"body"?: string,"category"?: string,"created_at"?: string,"deleted_at"?: string | null,"dorm_id"?: string,"expires_at"?: string,"external_id"?: string | null,"floor"?: number | null,"id"?: string,"is_official"?: boolean,"source"?: string,"title"?: string
                   }
                   Relationships: [
                     {
@@ -172,14 +172,14 @@ isOneToOne: false
                   ]
                 },"expense_splits": {
                   Row: {
-                    "expense_id": string,"share_cents": number,"user_id": string
+                    "expense_id": string,"id": string,"share_cents": number,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "expense_id": string,"share_cents": number,"user_id": string
+                    "expense_id": string,"id"?: string,"share_cents": number,"user_id"?: string | null
                   }
                   Update: {
-                    "expense_id"?: string,"share_cents"?: number,"user_id"?: string
+                    "expense_id"?: string,"id"?: string,"share_cents"?: number,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -192,14 +192,14 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
-                    "amount_cents": number,"created_at": string,"created_by": string,"deleted_at": string | null,"description": string,"dorm_room_id": string,"id": string,"paid_by": string,"spent_on": string
+                    "amount_cents": number,"created_at": string,"created_by": string | null,"deleted_at": string | null,"description": string,"dorm_room_id": string,"id": string,"paid_by": string | null,"spent_on": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"created_at"?: string,"created_by": string,"deleted_at"?: string | null,"description": string,"dorm_room_id": string,"id"?: string,"paid_by": string,"spent_on": string
+                    "amount_cents": number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description": string,"dorm_room_id": string,"id"?: string,"paid_by"?: string | null,"spent_on": string
                   }
                   Update: {
-                    "amount_cents"?: number,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"description"?: string,"dorm_room_id"?: string,"id"?: string,"paid_by"?: string,"spent_on"?: string
+                    "amount_cents"?: number,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"description"?: string,"dorm_room_id"?: string,"id"?: string,"paid_by"?: string | null,"spent_on"?: string
                   }
                   Relationships: [
                     {
@@ -306,14 +306,14 @@ isOneToOne: false
                   ]
                 },"maintenance_reports": {
                   Row: {
-                    "category": string,"created_at": string,"description": string,"dorm_id": string,"dorm_room_id": string | null,"email_error": string | null,"emailed_at": string | null,"id": string,"location": string | null,"photo_path": string | null,"resolved_at": string | null,"status": string,"status_changed_at": string,"user_id": string
+                    "category": string,"created_at": string,"description": string,"dorm_id": string,"dorm_room_id": string | null,"email_error": string | null,"emailed_at": string | null,"id": string,"location": string | null,"photo_path": string | null,"resolved_at": string | null,"status": string,"status_changed_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"created_at"?: string,"description": string,"dorm_id": string,"dorm_room_id"?: string | null,"email_error"?: string | null,"emailed_at"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id": string
+                    "category": string,"created_at"?: string,"description": string,"dorm_id": string,"dorm_room_id"?: string | null,"email_error"?: string | null,"emailed_at"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "category"?: string,"created_at"?: string,"description"?: string,"dorm_id"?: string,"dorm_room_id"?: string | null,"email_error"?: string | null,"emailed_at"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id"?: string
+                    "category"?: string,"created_at"?: string,"description"?: string,"dorm_id"?: string,"dorm_room_id"?: string | null,"email_error"?: string | null,"emailed_at"?: string | null,"id"?: string,"location"?: string | null,"photo_path"?: string | null,"resolved_at"?: string | null,"status"?: string,"status_changed_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -470,14 +470,14 @@ isOneToOne: false
                   ]
                 },"settlements": {
                   Row: {
-                    "amount_cents": number,"created_at": string,"dorm_room_id": string,"from_user": string,"id": string,"to_user": string
+                    "amount_cents": number,"created_at": string,"dorm_room_id": string,"from_user": string | null,"id": string,"to_user": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"created_at"?: string,"dorm_room_id": string,"from_user": string,"id"?: string,"to_user": string
+                    "amount_cents": number,"created_at"?: string,"dorm_room_id": string,"from_user"?: string | null,"id"?: string,"to_user"?: string | null
                   }
                   Update: {
-                    "amount_cents"?: number,"created_at"?: string,"dorm_room_id"?: string,"from_user"?: string,"id"?: string,"to_user"?: string
+                    "amount_cents"?: number,"created_at"?: string,"dorm_room_id"?: string,"from_user"?: string | null,"id"?: string,"to_user"?: string | null
                   }
                   Relationships: [
                     {
@@ -615,6 +615,9 @@ isOneToOne: false
 "delete_expense":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "dorm_announcements":
 { Args: { "p_floor_only"?: boolean }; Returns: {
               "author_name": string,"body": string,"can_delete": boolean,"category": string,"created_at": string,"expires_at": string,"floor": number,"id": string,"is_official": boolean,"title": string
@@ -669,6 +672,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "accepted_at": string,"created_at": string,"id": string,"item": string,"needed_until": string,"note": string,"other_name": string,"other_room_number": string,"returned_at": string,"role": string,"status": string
             }[]
+                           },
+"my_report_photo_paths":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "my_roommates":
 { Args: Record<PropertyKey, never>; Returns: {
