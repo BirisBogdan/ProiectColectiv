@@ -15,6 +15,13 @@ import { dormError, knownOrThrow } from "./errors";
 // wrappers only type the results. Amounts are in bani (1/100 leu). No frontend mock yet: the
 // page is TODO-55.
 
+/**
+ * The user id that stands for a former resident who deleted their account (TODO-62): their
+ * expenses and shares stay with a null id, and room_balances() lists them under this id as
+ * "Fost rezident", so names resolve the same way for everyone.
+ */
+export const FORMER_RESIDENT_ID = "00000000-0000-0000-0000-000000000000";
+
 /** How long the person who recorded an expense can still delete it (delete_expense). */
 export const DELETE_WINDOW_MS = 48 * 60 * 60 * 1000;
 
@@ -68,9 +75,12 @@ export async function getRoomExpenses(
     description: row.description,
     amountCents: row.amount_cents,
     spentOn: row.spent_on,
-    paidBy: row.paid_by,
+    paidBy: row.paid_by ?? FORMER_RESIDENT_ID,
     createdAt: row.created_at,
-    shares: row.expense_splits.map((s) => ({ userId: s.user_id, shareCents: s.share_cents })),
+    shares: row.expense_splits.map((s) => ({
+      userId: s.user_id ?? FORMER_RESIDENT_ID,
+      shareCents: s.share_cents,
+    })),
     canDelete:
       row.created_by === me &&
       now.getTime() - new Date(row.created_at).getTime() < DELETE_WINDOW_MS,

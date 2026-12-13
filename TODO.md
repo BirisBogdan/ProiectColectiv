@@ -77,7 +77,7 @@
 | TODO-59 | `[DONE]`    | Backend | Backendul etapei a 5-a verificat cap-coadă și închis | Diana     |
 | TODO-60 | `[POSTPONED]` | Backend | Proiectul Supabase `dev` și deploy-ul din CI | _(amânat)_      |
 | TODO-61 | `[DONE]`    | Backend | Consimțământul GDPR la înregistrare | Diana      |
-| TODO-62 | `[ ]`    | Backend | Ștergerea contului, cu toate tabelele căminului | _(liber)_      |
+| TODO-62 | `[~]`    | Backend | Ștergerea contului, cu toate tabelele căminului | Luca           |
 | TODO-63 | `[ ]`    | Frontend | Paginile căminului pe Supabase în mod implicit | _(liber)_      |
 | TODO-64 | `[ ]`    | Frontend | Teste Playwright pentru cămin | _(liber)_      |
 | TODO-65 | `[ ]`    | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | _(liber)_      |
@@ -1609,9 +1609,9 @@ Nimic. Textul îl citește cineva din echipă care nu l-a scris (vezi „Ce treb
 - [ ] Un cont demo fără consimțământ primește `consent_required` la rezervare; după `acceptConsent` merge.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-65.
 
-### TODO-62 `[ ]` Ștergerea contului, cu toate tabelele căminului
+### TODO-62 `[~]` Ștergerea contului, cu toate tabelele căminului
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/core-delete-account` · **Backlog:** #50
+**Asignat:** Luca · **Branch:** `feat/core-delete-account` · **Backlog:** #50
 
 #### De ce
 GDPR: un student care pleacă din cămin trebuie să-și poată șterge datele. CLAUDE.md §3.10 spune că funcția de ștergere atinge **fiecare** tabel cu date de utilizator, iar etapa a 5-a a adăugat multe: `dorm_members`, `laundry_bookings`, `laundry_machine_issues`, `maintenance_reports` (și pozele din bucket), `announcements`, `expenses`, `expense_splits`, `settlements`, `loan_requests`, plus `profiles`, `room_checkins` și `room_reports`.
