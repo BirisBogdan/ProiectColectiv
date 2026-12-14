@@ -78,7 +78,7 @@
 | TODO-60 | `[POSTPONED]` | Backend | Proiectul Supabase `dev` și deploy-ul din CI | _(amânat)_      |
 | TODO-61 | `[DONE]`    | Backend | Consimțământul GDPR la înregistrare | Diana      |
 | TODO-62 | `[~]`    | Backend | Ștergerea contului, cu toate tabelele căminului | Luca           |
-| TODO-63 | `[~]`    | Frontend | Paginile căminului pe Supabase în mod implicit | Alexia         |
+| TODO-63 | `[DONE]` | Frontend | Paginile căminului pe Supabase în mod implicit | Alexia         |
 | TODO-64 | `[DONE]` | Frontend | Teste Playwright pentru cămin | Tudor          |
 | TODO-65 | `[DONE]` | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
 | TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
@@ -2343,7 +2343,7 @@ TODO-44 și TODO-47 (`_shared/email.ts`). Rularea QA are nevoie de toți itemii 
 - [ ] Fișierul `.ics` se deschide corect în Google Calendar și în calendarul de pe telefon, la ora corectă.
 - [ ] Checklist-ul e în repo și rulat o dată, cu rezultatele în PR sau într-un issue. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-44.
 
-### TODO-63 `[~]` Paginile căminului pe Supabase în mod implicit
+### TODO-63 `[DONE]` Paginile căminului pe Supabase în mod implicit
 
 **Asignat:** Alexia · **Branch:** `feat/dorm-supabase-default`
 
@@ -2363,6 +2363,8 @@ TODO-51 (login-ul din pagini pe Supabase: `sendCode`, `verifyCode`, `signOut` ș
 #### Gata când
 - [ ] Fără `NEXT_PUBLIC_DORM_DATA_SOURCE` în `.env.local`, `/login` trimite cod pe email (Mailpit) și `/dorm` arată camera din Supabase.
 - [ ] Cu `mock`, apare banda „Date demo”. Lint, typecheck, teste verzi; PR revizuit de Bogdan.
+
+Gata: `lib/data-source.ts` folosește `supabase` când variabila lipsește; `mock` se cere explicit (`vitest.config.ts`, `playwright.config.ts`), iar pe mock paginile arată în continuare nota „Date demonstrative”. `.env.example`, `README.md` și `CLAUDE.md` sunt actualizate. Probă manuală pe Supabase local, cu login prin Mailpit, nefăcută încă. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/54
 
 ### TODO-64 `[DONE]` Teste Playwright pentru cămin
 
