@@ -83,7 +83,7 @@ describe("proxy.ts", () => {
   });
 
   it("does nothing while the dorm pages run on the demo mocks", async () => {
-    supabaseEnv(undefined);
+    supabaseEnv("mock");
     const response = await proxy(new NextRequest("http://localhost:3000/dorm"));
     expect(location(response)).toBeNull();
   });
