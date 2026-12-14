@@ -1,6 +1,6 @@
 # TODO — UBB Campus
 
-**Sprintul curent: StudyRoom Finder.** Etapa 1 (onboarding, TODO-01..08) e gata; acum lucrăm în paralel la etapa a 2-a (TODO-09..16) și etapa a 3-a (TODO-17..24), fiecare cu 4 itemi de backend și 4 de frontend. Etapa a 4-a (TODO-26..40) duce aplicația pe date reale: orarul importat, check-in-uri în baza de date și rapoarte de probleme, plus extra-urile amânate. Etapa a 5-a (TODO-41..58) pornește al doilea modul, **Cămin / Dorm Manager**: login, codurile de invitație, spălătoria, raportările către administrator, anunțurile, cheltuielile și împrumuturile. Etapa a 6-a (TODO-59..67) termină modulul de cămin: backendul verificat, paginile pe Supabase, teste end-to-end, GDPR și documentația; deploy-ul și pilotul sunt amânate. Fișierul conține doar itemii sprintului.
+**Sprintul curent: StudyRoom Finder.** Etapa 1 (onboarding, TODO-01..08) e gata; acum lucrăm în paralel la etapa a 2-a (TODO-09..16) și etapa a 3-a (TODO-17..24), fiecare cu 4 itemi de backend și 4 de frontend. Etapa a 4-a (TODO-26..40) duce aplicația pe date reale: orarul importat, check-in-uri în baza de date și rapoarte de probleme, plus extra-urile amânate. Etapa a 5-a (TODO-41..58) pornește al doilea modul, **Cămin / Dorm Manager**: login, codurile de invitație, spălătoria, raportările către administrator, anunțurile, cheltuielile și împrumuturile. Etapa a 6-a (TODO-59..67) termină modulul de cămin: backendul verificat, paginile pe Supabase, teste end-to-end, GDPR și documentația; deploy-ul și pilotul sunt amânate. Etapa a 7-a (TODO-68..76) vine din feedbackul de la demo 1: rezervarea unei săli devine o **cerere** pe care o aprobă sau o respinge **contul de admin al facultății**, iar studentul primește răspunsul în aplicație și pe email. Fișierul conține doar itemii sprintului.
 
 ## Cum folosim fișierul
 
@@ -83,6 +83,15 @@
 | TODO-65 | `[DONE]` | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
 | TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
 | TODO-67 | `[ ]`    | Docs | Documentația completă a proiectului, pentru predare | _(liber)_      |
+| TODO-68 | `[ ]`    | Backend | Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă | _(liber)_      |
+| TODO-69 | `[ ]`    | Backend | Cererile de sală: tabelul `room_requests` și trimiterea de către student | _(liber)_      |
+| TODO-70 | `[ ]`    | Backend | Decizia adminului: aprobă, respinge, anulează | _(liber)_      |
+| TODO-71 | `[ ]`    | Backend | O cerere aprobată ocupă sala: starea, săptămâna și lista | _(liber)_      |
+| TODO-72 | `[ ]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | _(liber)_      |
+| TODO-73 | `[ ]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | _(liber)_      |
+| TODO-74 | `[ ]`    | Frontend | „Cererile mele”: statusul și răspunsul decanatului | _(liber)_      |
+| TODO-75 | `[ ]`    | Frontend | Pagina adminului: cererile de aprobat și login-ul pentru personal | _(liber)_      |
+| TODO-76 | `[ ]`    | Frontend | QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori) | _(liber)_      |
 
 ---
 
@@ -544,6 +553,109 @@ TODO-51..54 și TODO-57 rămân la cine le are (`[~]`). Itemii de aici pornesc d
 - **Sincronizarea cu WhatsApp** (TODO-58) rămâne `[POSTPONED]`.
 - **Deploy-ul și pilotul** (TODO-60, TODO-66) sunt amânate: aplicația rulează doar local, cu date demo, până decidem altfel.
 - **Al doilea cămin:** TODO-66 pune un singur cămin; al doilea e doar încă o rulare a aceluiași script, după ce pilotul merge.
+
+---
+
+## Etapa a 7-a (TODO-68..76): cererile de sală și contul de admin
+
+**De unde pornim: feedbackul de la demo 1.** Scenariul „studentul își rezervă singur o sală” nu e realist: sălile le rezervă **doar administrația facultății**, pentru sălile facultății ei. Studenții pot cel mult să **ceară decanatului** aprobarea unei săli la o anumită dată și oră, în situații excepționale. Am decis în echipă:
+
+- **rezervarea devine o cerere**: studentul trimite o cerere pentru o sală, o zi și un interval, cu motivul; până la răspuns sala **nu** e rezervată;
+- **un cont de admin** (secretariatul / decanatul facultății, rolul `faculty_admin`) vede cererile pentru sălile facultății lui și le **aprobă** sau le **respinge**, cu o notă;
+- **studentul primește răspunsul**: în aplicație („Cererile mele”, cu statusul și nota) și pe email;
+- **o cerere aprobată ocupă sala** în intervalul ei, deci apare „ocupată” pentru toată lumea, ca o oră din orar;
+- **profesorii** folosesc finder-ul **exact cum e acum**, fără ecrane noi și fără cont: verifică dacă o sală e liberă pentru o recuperare sau o oră mutată. E doar un mod de a prezenta aplicația la demo (vezi mai jos).
+
+Itemii existenți rămân cum sunt: etapa asta doar adaugă. Check-in-ul, rapoartele și TODO-40 („Vin la 14:00”, `[POSTPONED]`) sunt semnale între studenți, nu rezervări, și nu se schimbă.
+
+**Statusurile unei cereri** (în cod în engleză, în UI în română):
+
+| Status | În UI | Cine îl pune | Ce înseamnă |
+|---|---|---|---|
+| `pending` | „În așteptare” | studentul, la trimitere | nimeni nu a răspuns încă; sala nu e rezervată |
+| `approved` | „Aprobată” | `faculty_admin` | sala e ocupată în intervalul cererii |
+| `rejected` | „Respinsă” | `faculty_admin` (cu notă obligatorie) sau automat, când se aprobă altă cerere pe același interval | studentul vede motivul |
+| `cancelled` | „Anulată” | studentul (cât e `pending` sau `approved`) sau `faculty_admin` (doar `approved`, cu notă) | sala se eliberează |
+| `expired` | „Expirată” | nimeni: o cerere `pending` a cărei oră de început a trecut | calculat la citire, fără cron |
+
+Tranziții permise: `pending → approved | rejected | cancelled`, `approved → cancelled`. Orice altceva e refuzat de baza de date.
+
+**Scenariul pentru profesor (doar demo, fără cod nou).** Un profesor are de recuperat un seminar sau și-a mutat ora. Deschide `/rooms` fără cont, alege clădirea, pune filtrul „liberă cel puțin 2 ore” și „proiector”, apoi intră pe `/rooms/[id]/week` și vede intervalele libere din săptămână, inclusiv cererile deja aprobate de decanat (TODO-71). Cu sala găsită, merge la secretariat ca până acum. TODO-76 scrie scenariul în scriptul de demo, ca să-l prezentăm la fel ca pe cel al studentului.
+
+**Unde e codul:** cererile urmează modelul de la cămin: regulile stau în baza de date (funcții SQL și RLS), iar frontendul cheamă `supabase.rpc(...)` prin funcțiile tipate din `features/rooms/queries/requests.ts`. Finder-ul public (`/rooms`, API-ul de săli) rămâne fără login; doar „Cere sala”, „Cererile mele” și pagina adminului cer sesiune.
+
+### Ce trebuie înainte, în afara etapei
+
+Nimic de aici nu blochează lucrul local (Supabase local, date demo), dar fiecare blochează folosirea reală:
+
+- **Cine e adminul** pentru fiecare facultate (secretariatul FMI? decanatul?) și ce adrese de email au. Până atunci, `seed.sql` are un admin demo pentru FMI.
+- **Regulile cererii**, de confirmat cu decanatul: cu cât timp înainte se poate cere (propunem minim 24 de ore, maxim 30 de zile), cât poate dura (propunem maxim 4 ore, între 08:00 și 22:00) și câte cereri în așteptare poate avea un student (propunem 3). Constantele sunt marcate „demo” în comentarii.
+- **Un cont Resend** cu domeniu verificat pentru emailurile reale (ca la etapa a 5-a). Local, emailurile se văd în Mailpit (`localhost:54324`).
+
+### Propunere de împărțire
+
+Regula „te asignezi singur” rămâne. Ca punct de pornire, după cine a lucrat deja în zona respectivă (confirmați pe grup):
+
+| TODO | Propunere | De ce |
+|---|---|---|
+| TODO-68 | Buruian Bogdan | a făcut login-ul și `user_roles` (TODO-41, 42) |
+| TODO-69 | Diana | a făcut check-in-ul pe baza de date și `get-week` (TODO-20, 34) |
+| TODO-70 | Darius | a făcut rezervările fără suprapuneri la spălătorie (TODO-44) |
+| TODO-71 | Luca, după TODO-62 | a făcut „liberă cel puțin N ore” (TODO-10) |
+| TODO-72 | Alexia | a făcut emailul către administrator (TODO-47) |
+| TODO-73 | Tudor | a făcut „Raportează o problemă” pe pagina sălii (TODO-37) |
+| TODO-74 | Raul | a făcut `/rooms/[id]/week` și traducerile (TODO-21, 25) |
+| TODO-75 | Bogdan | a făcut pagina de login și ecranele de `dorm_admin` (TODO-51, 53) |
+| TODO-76 | Tudor sau Raul, după 73 / 74 | au scris testele Playwright (TODO-24, 64) |
+
+### Fișiere și regula anti-conflicte
+
+| TODO | Parte | Fișiere proprii |
+|---|---|---|
+| TODO-68 | Backend | Migrația `faculty_admins` (rolul nou, lista de admini, hook-ul), `supabase/tests/faculty_admins.test.sql`, `features/core/queries/roles.ts`, `features/dorm/lib/auth.ts` (doar `isStaffEmail`) |
+| TODO-69 | Backend | Migrația `room_requests` și funcțiile studentului, `supabase/tests/room_requests.test.sql`, `features/rooms/queries/requests.ts` (partea de student) |
+| TODO-70 | Backend | Migrația cu funcțiile adminului, `supabase/tests/room_request_decisions.test.sql`, `features/rooms/queries/requests.ts` (partea de admin, la finalul fișierului) |
+| TODO-71 | Backend | Migrația cu noua versiune a `room_status`, `supabase/tests/room_status.test.sql` (doar cazurile noi), `features/rooms/server/supabase-source.ts`, `demo-source.ts`, `data/schedule.ts` (o cerere aprobată demo) |
+| TODO-72 | Backend | `supabase/functions/room-request-email/`, webhook-urile din `config.toml`, migrația `faculty_admin_contacts` |
+| TODO-73 | Frontend | `app/(app)/rooms/[id]/request/`, `features/rooms/components/RoomRequestForm.tsx`, `RequestRoomButton.tsx`, `features/rooms/mock/requests.ts` |
+| TODO-74 | Frontend | `app/(app)/rooms/requests/`, `features/rooms/components/MyRoomRequests.tsx`, `RoomRequestStatusBadge.tsx`, `RequestsBadge.tsx` |
+| TODO-75 | Frontend | `app/(app)/admin/`, `features/admin/components/RequestQueue.tsx`, `RequestDecision.tsx`, `app/(auth)/login/LoginForm.tsx` |
+| TODO-76 | Frontend | `apps/web/tests/e2e/room-requests.spec.ts`, `docs/qa/room-requests.md`, `docs/demo/demo-2.md` |
+
+Căile din `features/`, `app/` și `lib/` sunt relative la `apps/web/`.
+
+**Excepții planificate:**
+
+- **`features/rooms/types.ts`:** doar TODO-69 (tipurile `RoomRequest`, `RoomRequestStatus`) și TODO-71 (câmpul opțional `kind` din `ScheduleEntry`). Se adaugă câmpuri, nu se schimbă cele existente.
+- **`features/rooms/queries/requests.ts`:** îl creează TODO-69; TODO-70 adaugă funcțiile adminului la final. Până intră, TODO-73..75 lucrează pe `features/rooms/mock/requests.ts`, cu aceleași semnături.
+- **`app/(app)/rooms/[id]/page.tsx`:** TODO-73 adaugă butonul „Cere sala”, o singură linie.
+- **`app/(app)/layout.tsx`:** TODO-74 adaugă linkul „Cererile mele” cu `RequestsBadge`, TODO-75 linkul „Administrare” (doar pentru `faculty_admin`). La conflict, păstrați ambele.
+- **`proxy.ts`:** TODO-75 adaugă `/admin`, `/rooms/requests` și `/rooms/[id]/request` la rutele care cer sesiune. `/rooms` și `/rooms/[id]` rămân publice.
+- **`lib/i18n/messages.ts`:** cheile noi stau sub `rooms.request`, `rooms.myRequests` și `admin.requests`. La conflict, păstrați ambele.
+- **`supabase/seed.sql`:** TODO-68 adaugă adminul demo, TODO-69 câteva cereri demo (una în fiecare status), TODO-72 adresa de test a secretariatului, la finalul fișierului.
+- **`delete_my_account`** (TODO-62): TODO-69 adaugă ștergerea cererilor studentului în funcție, cu o migrație nouă, după ce TODO-62 e pe `main`.
+- **`database.types.ts`:** fiecare item cu migrație îl regenerează. La conflict, regenerezi după rebase.
+- **`CLAUDE.md`:** TODO-68 actualizează §3.1 (rolul `faculty_admin`, intrarea pe listă), TODO-69 și 70 §3.4 (cererile), TODO-72 §3.9. La conflict, păstrați ambele modificări.
+
+### Dependențe și ordinea de merge
+
+| TODO | Poate porni | Trebuie să aștepte |
+|---|---|---|
+| TODO-68, 69 | imediat | nimic (Supabase local); politica de citire pentru admin din TODO-69 folosește `is_faculty_admin`, deci PR-ul lui 69 intră după 68 |
+| TODO-70 | după TODO-69 | TODO-68 și TODO-69 pe `main` |
+| TODO-71 | după TODO-69 | TODO-69 pe `main` (citește rândurile `approved`) |
+| TODO-72 | după TODO-70 | TODO-70 pe `main`; Resend doar pentru emailurile reale |
+| TODO-73, 74 | imediat, pe mock | TODO-69 (74 și TODO-70, pentru notă și „văzut”) |
+| TODO-75 | imediat, pe mock | TODO-68 și TODO-70 |
+| TODO-76 | imediat, pe mock | rularea QA: TODO-68..75 pe `main` |
+
+### Ce rămâne deschis după etapa asta
+
+- **Rezervările făcute direct de administrație** (pentru cursuri, examene, evenimente) nu au ecran: adminul doar răspunde la cereri. Dacă la demo 2 se cere, e un item nou care scrie în același tabel, cu `requested_by` = adminul și status direct `approved`.
+- **Conturi pentru profesori** nu facem: finder-ul e public, iar un profesor rezervă tot prin secretariat. Dacă ar vrea să trimită cereri din aplicație, e doar încă o valoare în lista de admini / roluri.
+- **Notificările push** (backlog #10) lipsesc și aici: răspunsul vine pe email și ca bulină în aplicație.
+- **FSEGA** (TODO-32) rămâne `[POSTPONED]`: cererile merg pe orice sală din `rooms`, dar avem admin demo doar pentru FMI.
+- **Regulile cererii** (vezi „Ce trebuie înainte”) sunt propunerile noastre până răspunde decanatul.
 
 ---
 
@@ -1656,6 +1768,140 @@ TODO-60 (proiectul `dev`), răspunsul la OQ-3 și alegerea căminului pilot.
 - [ ] Un raport de probă ajunge pe emailul administratorului (sau al omului stabilit la OQ-3), cu poza.
 - [ ] `docs/pilot.md` e în repo și aprobat de toată echipa.
 
+### TODO-68 `[ ]` Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be16-faculty-admin` · **Backlog:** #08 (extins), OQ-4
+
+#### De ce
+Feedbackul de la demo 1: sălile le rezervă doar administrația facultății. Ca să poată răspunde la cereri, secretariatul / decanatul are nevoie de un cont în aplicație. Azi intră doar `@stud.ubbcluj.ro` (hook-ul din TODO-41), iar `user_roles` știe doar de `admin` și `dorm_admin`.
+
+#### Depinde de
+Nimic. Supabase local; emailurile cu codul apar în Mailpit.
+
+#### Ce ai de făcut
+
+1. **Migrație** `faculty_admins`:
+   - `user_roles`: rolul nou `faculty_admin`, cu coloana `faculty_id text null references faculties (id)` și un `check` că un `faculty_admin` are mereu `faculty_id` (la fel ca `dorm_admin` cu `dorm_id`). Constrângerea veche se înlocuiește, nu se editează migrația TODO-42.
+   - `staff_allowlist`: `email text primary key` (salvat cu litere mici), `faculty_id`, `role text check (role = 'faculty_admin')`, `created_at`. Fără politici RLS: se citește și se scrie doar cu `service_role` sau de proprietarul bazei, ca `dorm_admin_contacts`.
+2. **Hook-ul before-user-created** (o funcție nouă, nu editarea celei vechi): acceptă `@stud.ubbcluj.ro` ca până acum **sau** un email aflat în `staff_allowlist`. Orice alt email e refuzat cu același 403. Nu deschidem tot `@ubbcluj.ro`: doar cine e pe listă.
+3. **La crearea contului**, un trigger dă rolul din `staff_allowlist` (rând în `user_roles` cu `faculty_id`). Ștergerea cuiva de pe listă nu șterge contul, dar îi scoate rolul (scrie asta în comentariul tabelului).
+4. **Funcții ajutătoare** `security definer stable`: `is_faculty_admin(p_faculty_id)` și `my_admin_faculties()` (lista facultăților unde ești admin, goală pentru studenți). Le folosesc TODO-69, 70 și 75.
+5. **`seed.sql`**: un admin demo pentru FMI, `secretariat.demo@ubbcluj.ro` pe listă, plus contul lui (doar local). Comentariu: adresa reală vine după răspunsul la „cine e adminul”.
+6. **`features/core/queries/roles.ts`**: `getMyRoles()` → `{ facultyAdminOf: string[], dormAdminOf: string[] }`. În `features/dorm/lib/auth.ts` adaugi `isStaffEmail` (`@ubbcluj.ro`, exact, ca `isStudentEmail`), doar pentru formular; regula e în hook.
+7. **Teste** pgTAP `supabase/tests/faculty_admins.test.sql`: hook-ul acceptă studentul și emailul de pe listă (și cu litere mari), refuză `x@ubbcluj.ro` care nu e pe listă și `x@ubbcluj.ro.evil.com`; trigger-ul dă rolul cu facultatea corectă; un student nu citește `staff_allowlist` și nu își poate da singur rolul.
+8. Actualizează §3.1 din `CLAUDE.md` (rolul `faculty_admin`, intrarea pe listă) și scoate OQ-4 din §6 dacă echipa e de acord că asta îl închide pentru demo.
+
+#### Gata când
+- [ ] Local, `secretariat.demo@ubbcluj.ro` primește codul în Mailpit și intră; `getMyRoles()` întoarce `facultyAdminOf: ["FMI"]`. `altcineva@ubbcluj.ro` e refuzat de hook.
+- [ ] Login-ul studenților merge exact ca înainte (testele din TODO-41 trec neschimbate).
+- [ ] `supabase test db`, `pnpm lint`, `pnpm typecheck`, `pnpm test:run` trec. PR revizuit de cine are TODO-75.
+
+### TODO-69 `[ ]` Cererile de sală: tabelul `room_requests` și trimiterea de către student
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be17-room-requests` · **Backlog:** #38 (înlocuiește „rezervarea” cu o cerere)
+
+#### De ce
+Studentul nu rezervă, ci cere. Cererea trebuie să ajungă la adminul facultății care deține sala, cu tot ce îi trebuie ca să decidă (cine, când, câți, de ce), și să nu poată fi trimisă pentru o oră în care sala are deja curs.
+
+#### Depinde de
+Nimic ca să începi. PR-ul intră după TODO-68 (politica de citire pentru admin folosește `is_faculty_admin`).
+
+#### Ce ai de făcut
+
+1. **Migrație** `room_requests`: `id uuid`, `room_id text references rooms`, `faculty_id text` (copiat din clădirea sălii la insert, ca RLS să fie simplu), `requested_by uuid references auth.users on delete cascade`, `starts_at timestamptz`, `ends_at timestamptz`, `check (starts_at < ends_at)`, `attendees int check (attendees >= 1)`, `reason text check (char_length(reason) between 20 and 500)`, `status text check (status in ('pending', 'approved', 'rejected', 'cancelled')) default 'pending'`, `decided_by uuid null`, `decided_at null`, `decision_note text null check (char_length(decision_note) <= 500)`, `student_seen_at timestamptz null`, `created_at`. `expired` **nu** e o valoare în tabel: e `pending` cu `starts_at <= now()` și se calculează la citire.
+2. **Constrângerea care contează:** `exclude using gist (room_id with =, tstzrange(starts_at, ends_at) with &&) where (status = 'approved')`. Două cereri aprobate nu se pot suprapune pe aceeași sală, oricine ar scrie în tabel (ca la spălătorie, CLAUDE.md §3.7). Cererile `pending` se pot suprapune: decide adminul.
+3. **Funcții SQL pentru student** (`security definer`, `search_path = ''`):
+   - `create_room_request(p_room_id, p_starts_at, p_ends_at, p_attendees, p_reason)`: doar utilizatori cu email de student; începe în cel puțin 24 de ore și cel mult 30 de zile; durează cel mult 4 ore, între 08:00 și 22:00 ora României; `attendees` nu depășește capacitatea sălii; sala nu are curs în interval după `room_schedule` (cu paritatea și perioada de cursuri din `room_status`); nu se suprapune cu o cerere deja aprobată; cel mult 3 cereri `pending` de student. Fiecare refuz are un cod de eroare propriu (`too_soon`, `too_long`, `outside_hours`, `over_capacity`, `room_has_class`, `room_taken`, `too_many_pending`), pe care frontendul îl traduce.
+   - `cancel_my_room_request(p_id)`: doar autorul, doar din `pending` sau `approved`, doar înainte de `starts_at`.
+   - `my_room_requests()`: cererile mele, cele mai noi primele, cu `effective_status` (`expired` calculat), codul sălii și clădirea.
+   - `mark_my_room_requests_seen()`: pune `student_seen_at = now()` pe cererile decise, pentru bulina din TODO-74.
+4. **RLS:** studentul își citește doar cererile lui; `faculty_admin` le citește pe cele cu `faculty_id` al lui. Nimeni nu scrie direct în tabel: doar prin funcții. Constantele (24 de ore, 30 de zile, 4 ore, 3 cereri) stau într-un singur loc, cu comentariul „demo, de confirmat cu decanatul”.
+5. **`features/rooms/types.ts`**: `RoomRequestStatus = "pending" | "approved" | "rejected" | "cancelled" | "expired"` și `RoomRequest`. **`features/rooms/queries/requests.ts`**: `createRoomRequest`, `cancelMyRoomRequest`, `getMyRoomRequests`, `markMyRoomRequestsSeen`, cu erorile ca tip (`RoomRequestError`).
+6. **`seed.sql`**: câte o cerere demo în fiecare status, pe sălile FMI, de la utilizatorii demo.
+7. **Ștergerea contului:** după ce TODO-62 e pe `main`, o migrație nouă adaugă `room_requests` în `delete_my_account` (cererile studentului se șterg; dacă era aprobată, sala se eliberează).
+8. **Teste** pgTAP `supabase/tests/room_requests.test.sql`: fiecare cod de refuz; a patra cerere `pending` refuzată; un student nu vede cererile altuia; adminul FMI vede cererile FMI și nu altele; insert direct refuzat; anularea după `starts_at` refuzată; `expired` apare la citire.
+
+#### Gata când
+- [ ] Ca student demo, o cerere validă apare în `getMyRoomRequests()` ca `pending`; una peste un curs din orar e refuzată cu `room_has_class`.
+- [ ] Ca admin demo FMI, cererea se vede cu `select`; ca alt student, nu.
+- [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-73.
+
+### TODO-70 `[ ]` Decizia adminului: aprobă, respinge, anulează
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be18-request-decisions` · **Backlog:** #38, #18 (partea de admin)
+
+#### De ce
+Asta e funcționalitatea pe care o cere feedbackul: administrația facultății decide. Decizia trebuie să fie sigură (nu aprobi două cereri pe aceeași oră, nu aprobi o sală a altei facultăți) și să lase studentului un motiv.
+
+#### Depinde de
+TODO-68 și TODO-69 pe `main`.
+
+#### Ce ai de făcut
+
+1. **Funcții SQL** (`security definer`), toate verifică `is_faculty_admin(faculty_id)` al cererii:
+   - `approve_room_request(p_id, p_note default null)`: doar din `pending` și doar dacă `starts_at` nu a trecut. Sala trebuie să fie tot liberă după orar (orarul se poate schimba între timp, la un import). Cererile `pending` care se suprapun cu ea pe aceeași sală trec automat pe `rejected`, cu nota „Sala a fost aprobată pentru o altă cerere în acest interval.” Totul într-o tranzacție, cu lock pe rândurile sălii, ca două aprobări simultane să nu treacă amândouă (constrângerea din TODO-69 e plasa de siguranță).
+   - `reject_room_request(p_id, p_note)`: doar din `pending`; nota e obligatorie (minim 5 caractere), pentru că studentul trebuie să știe de ce.
+   - `cancel_approved_room_request(p_id, p_note)`: adminul anulează o cerere aprobată (sala e necesară în altă parte), cu notă obligatorie.
+   - Fiecare pune `decided_by`, `decided_at` și golește `student_seen_at`, ca studentul să vadă bulina.
+2. **`admin_room_requests(p_status default null, p_from default null, p_to default null)`**: cererile facultăților mele, cu sala, clădirea, numele afișat al studentului (`display_name`, nu emailul), `effective_status` și două câmpuri care ajută decizia: `overlapping_pending` (câte alte cereri în așteptare pe aceeași sală și interval) și `schedule_unknown` (orarul sălii nu e cunoscut în ziua aia, deci starea ar fi `unknown`, CLAUDE.md §6). Ordinea: întâi `pending`, cele mai apropiate în timp primele.
+3. **`features/rooms/queries/requests.ts`** (la finalul fișierului): `getAdminRoomRequests`, `approveRoomRequest`, `rejectRoomRequest`, `cancelApprovedRoomRequest`.
+4. **Teste** pgTAP `supabase/tests/room_request_decisions.test.sql`: un student nu poate aproba; adminul FMI nu aprobă o sală FSEGA; aprobarea respinge automat cererile suprapuse și le lasă pe celelalte; a doua aprobare pe același interval e refuzată; respingerea fără notă e refuzată; `approved → pending` și `rejected → approved` sunt refuzate; o cerere expirată nu se mai poate aproba.
+5. Actualizează §3.4 din `CLAUDE.md`: cererile aprobate sunt singurul mod prin care aplicația „rezervă” o sală, și doar adminul facultății le aprobă.
+
+#### Gata când
+- [ ] Ca admin demo, aprobi o cerere `pending`; studentul o vede `approved` cu nota, iar a doua cerere pe același interval e `rejected` cu nota automată.
+- [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-75.
+
+### TODO-71 `[ ]` O cerere aprobată ocupă sala: starea, săptămâna și lista
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be19-approved-requests-status` · **Backlog:** #19 (extins)
+
+#### De ce
+Dacă decanatul a aprobat sala pentru joi 16:00–18:00, nimeni altcineva (nici un student, nici un profesor care caută o sală pentru recuperare) nu trebuie să o vadă „liberă” atunci. Fără asta, aprobarea nu schimbă nimic în finder.
+
+#### Depinde de
+TODO-69 pe `main`.
+
+#### Ce ai de făcut
+
+1. **Migrație** cu noua versiune a `room_status` (și a funcției care dă intervalele pe săptămână, dacă e în SQL): o cerere `approved` se comportă ca o oră din orar, deci sala e `occupied` până la `ends_at`. Cererile `pending`, `rejected`, `cancelled` nu schimbă nimic. Funcția citește cererile cu `security definer`, pentru că publicul nu are drept pe `room_requests`.
+2. **Ce se vede public:** doar intervalul și eticheta „Rezervată (aprobat de decanat)”. **Niciodată** numele studentului, motivul sau numărul de persoane (CLAUDE.md §5).
+3. **`features/rooms/types.ts`**: câmpul opțional `kind?: "class" | "approved_request"` în `ScheduleEntry`. Lipsă = `"class"`, deci frontendul existent merge neschimbat.
+4. **`supabase-source.ts`** și **`demo-source.ts`**: întorc și intervalele aprobate în ziua de azi și în săptămână, cu `kind: "approved_request"`, `subject: "Rezervată"`, `group: ""`. În datele demo (`data/schedule.ts`) adaugi o cerere aprobată, ca testele fără bază de date să o vadă.
+5. Filtrul „liberă cel puțin N ore” (`free-for.ts`) ține cont automat de ele, pentru că lucrează pe aceleași intrări; verifici cu un test.
+6. **Teste**: pgTAP (`room_status` dă `occupied` în intervalul aprobat și `free` după; o cerere `pending` nu schimbă nimic); Vitest pe `demo-source` și `free-for`.
+
+#### Gata când
+- [ ] După ce adminul demo aprobă o cerere pentru azi, `/rooms` arată sala „ocupată până la HH:MM” în intervalul ei, iar `/rooms/[id]/week` arată blocul „Rezervată”.
+- [ ] Nici API-ul public, nici pagina nu conțin numele studentului sau motivul (verificat în răspunsul JSON, pus în PR).
+- [ ] `supabase test db`, `pnpm typecheck`, `pnpm test:run` trec. PR revizuit de cine are TODO-74.
+
+### TODO-72 `[ ]` Emailurile: cererea nouă pentru admin, răspunsul pentru student
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be20-request-emails` · **Backlog:** #44 (refolosit), #10 (parțial)
+
+#### De ce
+Adminul nu stă cu aplicația deschisă, iar studentul trebuie să afle răspunsul „cumva”. Emailul e cel mai simplu canal pe care îl avem deja (TODO-47); push-ul (backlog #10) nu există încă.
+
+#### Depinde de
+TODO-70 pe `main`. Resend doar pentru emailurile reale; local merge cu Mailpit.
+
+#### Ce ai de făcut
+
+1. **Migrație** `faculty_admin_contacts`: `faculty_id`, `email`, citibil doar cu `service_role`, la fel ca `dorm_admin_contacts`. Adresa e configurație, nu se ia din formular (CLAUDE.md §3.9). În `seed.sql`, o adresă de test pentru FMI.
+2. **`supabase/functions/room-request-email/`**, apelată de webhook-uri pe `room_requests`:
+   - **la insert**: email către adresa facultății, „Cerere nouă: sala C510, joi 18 dec., 16:00–18:00, 25 de persoane”, cu motivul și linkul spre `/admin/requests`;
+   - **la schimbarea statusului** în `approved`, `rejected` sau `cancelled` de către admin: email către student, cu sala, intervalul, decizia și nota. Anularea făcută chiar de student nu trimite nimic.
+3. Folosești `supabase/functions/_shared/email.ts` (TODO-47). Regula anti-spam: cel mult un email per cerere și per schimbare de status (o coloană `notified_status` sau un tabel mic de log, la alegere, cu motivul în comentariu).
+4. Textele emailurilor în română, cu data scrisă în `Europe/Bucharest`.
+5. **Teste**: Deno sau Vitest pe construirea emailului (subiect, corp, ora corectă) și pe regula anti-spam; un test pgTAP că webhook-ul există.
+6. Actualizează §3.9 din `CLAUDE.md`.
+
+#### Gata când
+- [ ] Local, o cerere nouă produce un email în Mailpit la adresa de test FMI; aprobarea ei produce un email la student, cu nota.
+- [ ] A doua salvare a aceleiași decizii nu trimite încă un email.
+- [ ] Testele trec. PR revizuit de cine are TODO-74.
+
 ---
 
 ## Frontend
@@ -2415,6 +2661,107 @@ Poți începe pe mock. Pentru varianta reală: TODO-61 și TODO-62 pe `main`.
 #### Gata când
 - [ ] Un cont nou ajunge întâi pe `/consent`; după „Accept” nu mai vede pagina până la o versiune nouă.
 - [ ] „Șterge-mi contul” cere confirmarea și te scoate din cont. Screenshot-uri la 375px în PR. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-61.
+
+### TODO-73 `[ ]` „Cere sala” pe pagina sălii: formularul de cerere
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-fe16-request-form` · **Backlog:** #38
+
+#### De ce
+Studentul trebuie să poată cere o sală din locul unde a văzut-o liberă, în mai puțin de un minut, și să înțeleagă clar că **cere**, nu rezervă: la demo 1 asta a fost problema.
+
+#### Depinde de
+TODO-69 pentru funcții. Până atunci, lucrezi pe `features/rooms/mock/requests.ts`, cu aceleași semnături ca `features/rooms/queries/requests.ts`.
+
+#### Ce ai de făcut
+
+1. **`RequestRoomButton.tsx`** pe `/rooms/[id]` (o linie în `page.tsx`): „Cere sala”. Fără sesiune, duce la `/login?next=/rooms/[id]/request`. Pentru un `faculty_admin` nu apare.
+2. **`app/(app)/rooms/[id]/request/page.tsx`** cu **`RoomRequestForm.tsx`**: ziua, ora de început și de sfârșit (din 30 în 30 de minute), numărul de persoane, motivul (cu contor, 20–500 de caractere). Dacă vii din `/rooms/[id]/week` cu un interval liber ales (`?start=...&end=...`), câmpurile sunt deja completate.
+3. Deasupra butonului de trimitere, scris clar: „Sala nu e rezervată până nu aprobă decanatul. Primești răspunsul în aplicație și pe email.”
+4. Fiecare cod de eroare din TODO-69 are mesajul lui, lângă câmpul potrivit (de ex. `room_has_class`: „Sala are curs în acest interval. Alege alt interval.”, `too_many_pending`: „Ai deja 3 cereri în așteptare.”).
+5. După trimitere: „Cererea a fost trimisă” și trimitere spre „Cererile mele” (TODO-74).
+6. Textele în `lib/i18n/messages.ts`, sub `rooms.request`, în română și engleză. Butoane de cel puțin 44px, formular fără scroll orizontal la 375px.
+7. **Teste** Vitest: validarea câmpurilor, completarea din `?start=&end=`, mesajul pentru fiecare cod de eroare, butonul ascuns pentru admin.
+
+#### Gata când
+- [ ] Pe Supabase local, o cerere trimisă din `/rooms/c-510` apare la adminul demo; una peste un curs arată mesajul `room_has_class`. Screenshot-uri în PR, la 375px, în ambele limbi.
+- [ ] Niciun mock rămas în calea reală. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-69.
+
+### TODO-74 `[ ]` „Cererile mele”: statusul și răspunsul decanatului
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-fe17-my-requests` · **Backlog:** #38, #10 (bulina în loc de push)
+
+#### De ce
+Asta e partea „primești răspunsul cumva”: studentul trebuie să vadă fără să caute dacă cererea a fost aprobată sau de ce a fost respinsă.
+
+#### Depinde de
+TODO-69 și TODO-70 (nota, `student_seen_at`). Până atunci, pe mock.
+
+#### Ce ai de făcut
+
+1. **`app/(app)/rooms/requests/page.tsx`** cu **`MyRoomRequests.tsx`**: cererile mele, cele viitoare primele, apoi istoricul. Pentru fiecare: sala (link spre `/rooms/[id]`), ziua și intervalul, numărul de persoane, statusul și nota adminului.
+2. **`RoomRequestStatusBadge.tsx`**: „În așteptare”, „Aprobată”, „Respinsă”, „Anulată”, „Expirată”, scrise, nu doar colorate (ca `ReportStatusBadge` de la cămin).
+3. **Anulare:** „Anulează cererea” pentru `pending` și `approved` viitoare, cu confirmare în pagină (fără `window.confirm`).
+4. **`RequestsBadge.tsx`** lângă linkul „Cererile mele” din header (o linie în `layout.tsx`): o bulină cu numărul de cereri decise pe care nu le-ai văzut încă. Deschiderea paginii cheamă `markMyRoomRequestsSeen()`. Se reîncarcă la 60 de secunde, ca lista de săli.
+5. Pe pagina sălii, dacă ai o cerere pentru sala asta, un rând scurt: „Ai o cerere în așteptare pentru joi, 16:00–18:00”.
+6. Textele sub `rooms.myRequests`, în română și engleză.
+7. **Teste** Vitest: eticheta fiecărui status, ordinea, butonul de anulare doar unde e permis, bulina dispare după deschiderea paginii.
+
+#### Gata când
+- [ ] După ce adminul demo respinge o cerere, studentul vede bulina în header, iar pe pagină „Respinsă” cu nota. Screenshot-uri la 375px în PR.
+- [ ] Lint, typecheck, teste verzi; PR revizuit de cine are TODO-70.
+
+### TODO-75 `[ ]` Pagina adminului: cererile de aprobat și login-ul pentru personal
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-fe18-admin-requests` · **Backlog:** #18, #38
+
+#### De ce
+Feedbackul spune că utilizatorii reali ai unei astfel de aplicații ar fi personalul administrativ al facultății. Pagina asta e locul lor: vede cererile pentru sălile facultății și răspunde în câteva secunde, cu tot contextul pe ecran.
+
+#### Depinde de
+TODO-68 (rolul și login-ul) și TODO-70 (funcțiile). Până atunci, pe mock.
+
+#### Ce ai de făcut
+
+1. **Login:** `LoginForm.tsx` acceptă și `@ubbcluj.ro` (`isStaffEmail` din TODO-68). Mesajul de eroare spune „Folosește adresa de student (@stud.ubbcluj.ro) sau adresa de la facultate, dacă ai primit acces de administrator.” Regula reală rămâne în hook. După login, un `faculty_admin` fără `next` ajunge pe `/admin/requests`, nu pe `/dorm`.
+2. **`proxy.ts`:** `/admin`, `/rooms/requests` și `/rooms/[id]/request` cer sesiune. Pagina `/admin` verifică și rolul pe server (`getMyRoles()`); fără rol, 404, nu un mesaj care spune că pagina există.
+3. **`app/(app)/admin/requests/page.tsx`** cu **`RequestQueue.tsx`**: filă „În așteptare” (implicit), „Aprobate”, „Toate”; filtru pe clădire și pe zi. Pentru fiecare cerere: sala, ziua și intervalul, numele afișat al studentului, numărul de persoane față de capacitate, motivul, plus avertismentele din TODO-70 („Încă 2 cereri pe același interval”, „Orarul sălii nu e cunoscut în ziua asta”).
+4. **`RequestDecision.tsx`:** „Aprobă” (notă opțională) și „Respinge” (notă obligatorie), iar pentru cele aprobate „Anulează aprobarea” (notă obligatorie). După aprobare, cererile suprapuse respinse automat dispar din „În așteptare”, cu un mesaj scurt care spune câte au fost.
+5. Link „Administrare” în header, doar pentru `faculty_admin` (o linie în `layout.tsx`).
+6. Pagina e gândită pentru desktop (secretariat), dar merge și la 375px.
+7. Textele sub `admin.requests`, în română și engleză.
+8. **Teste** Vitest: login-ul acceptă `@ubbcluj.ro` și refuză `@gmail.com`; nota obligatorie la respingere; filtrele; avertismentele; pagina nu apare pentru un student.
+
+#### Gata când
+- [ ] Pe Supabase local, `secretariat.demo@ubbcluj.ro` intră, vede cererea trimisă la TODO-73, o aprobă, iar studentul o vede „Aprobată”. Screenshot-uri desktop și 375px în PR.
+- [ ] Un student care deschide `/admin/requests` primește 404.
+- [ ] Lint, typecheck, teste verzi; PR revizuit de cine are TODO-68 sau 70.
+
+### TODO-76 `[ ]` QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori)
+
+**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `test/srf-requests-e2e-demo` · **Backlog:** —
+
+#### De ce
+La demo 2 trebuie să arătăm că am înțeles feedbackul: cererea, decizia administrației și răspunsul către student, cap-coadă, plus faptul că același finder îi ajută pe profesori. Testele țin fluxul verde până atunci.
+
+#### Depinde de
+Poți porni imediat, pe mock-uri. Rularea finală de QA are nevoie de TODO-68..75 pe `main`.
+
+#### Ce ai de făcut
+
+1. **`apps/web/tests/e2e/room-requests.spec.ts`** (Playwright, ca TODO-24 și TODO-64): studentul trimite o cerere → adminul o vede și o aprobă → studentul vede „Aprobată” și bulina → sala apare „Rezervată” în săptămână. Plus: respingerea cu notă, anularea de către student, un student pe `/admin/requests` primește 404.
+2. **`docs/qa/room-requests.md`**: checklist-ul manual (telefon și desktop, română și engleză), cu fiecare cod de refuz din TODO-69 și fiecare status.
+3. **`docs/demo/demo-2.md`**, scriptul de prezentare (în română, 5–7 minute):
+   - **Ce am schimbat după demo 1**, în două propoziții: studenții nu rezervă, cer; administrația facultății decide.
+   - **Scenariul student:** grupa are nevoie de o sală pentru pregătirea unui proiect, în afara orarului → găsește o sală liberă în `/rooms` → „Cere sala” → adminul (în altă fereastră, contul `secretariat.demo@ubbcluj.ro`) aprobă → studentul vede răspunsul și emailul în Mailpit → sala apare ocupată pentru toată lumea.
+   - **Scenariul profesor (fără ecrane noi):** un profesor are de recuperat un seminar → deschide `/rooms` fără cont, filtrele „liberă cel puțin 2 ore” și „proiector” → `/rooms/[id]/week` arată intervalele libere, inclusiv cererile deja aprobate → merge la secretariat cu sala aleasă. Spunem explicit că profesorii nu au nevoie de cont și că finderul e același.
+   - **Ce urmează:** rezervările făcute direct de administrație și notificările push, din „Ce rămâne deschis”.
+   - Conturile demo, datele din `seed.sql` pe care se bazează scenariul și ce faci dacă ceva nu merge live (screenshot-uri de rezervă în `docs/demo/img/`).
+4. Rulezi o dată scenariul cap-coadă cu cineva din echipă care nu l-a scris și notezi în PR ce a fost neclar.
+
+#### Gata când
+- [ ] `pnpm test:e2e` trece local cu testele noi și cele vechi.
+- [ ] Scriptul de demo a fost rulat cap-coadă de altcineva din echipă, pe `main`, fără ajutor.
+- [ ] PR revizuit de cine are TODO-75.
 
 ---
 
