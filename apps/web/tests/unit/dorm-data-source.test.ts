@@ -11,14 +11,16 @@ afterEach(() => {
 });
 
 describe("dormDataSource", () => {
-  it("is the mocks when unset or empty, so nobody needs a database for the dorm pages", () => {
-    expect(dormDataSource(undefined)).toBe("mock");
-    expect(dormDataSource("")).toBe("mock");
-    expect(dormDataSource("mock")).toBe("mock");
+  it("is Supabase when unset or empty, so nobody sees the demo data by accident", () => {
+    // Unset: the argument is read from the environment, which the unit tests set to "mock".
+    vi.stubEnv("NEXT_PUBLIC_DORM_DATA_SOURCE", undefined);
+    expect(dormDataSource()).toBe("supabase");
+    expect(dormDataSource("")).toBe("supabase");
+    expect(dormDataSource("supabase")).toBe("supabase");
   });
 
-  it("is Supabase only when asked for", () => {
-    expect(dormDataSource("supabase")).toBe("supabase");
+  it("is the mocks only when asked for", () => {
+    expect(dormDataSource("mock")).toBe("mock");
   });
 
   it("throws on anything else, instead of quietly showing the demo data", () => {
@@ -28,8 +30,17 @@ describe("dormDataSource", () => {
 });
 
 describe("features/dorm/backend.ts", () => {
-  it("uses the mocks by default", async () => {
+  it("uses Supabase by default", async () => {
     vi.stubEnv("NEXT_PUBLIC_DORM_DATA_SOURCE", undefined);
+    const backend = await import("@/features/dorm/backend");
+    expect(backend.DORM_DATA_SOURCE).toBe("supabase");
+    expect(backend.IS_DEMO).toBe(false);
+    const { supabaseBackend: fresh } = await import("@/features/dorm/sources/supabase");
+    expect(backend.getMyDorm).toBe(fresh.getMyDorm);
+  });
+
+  it("uses the mocks with NEXT_PUBLIC_DORM_DATA_SOURCE=mock", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DORM_DATA_SOURCE", "mock");
     const backend = await import("@/features/dorm/backend");
     expect(backend.DORM_DATA_SOURCE).toBe("mock");
     expect(backend.IS_DEMO).toBe(true);

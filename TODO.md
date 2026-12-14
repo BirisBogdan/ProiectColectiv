@@ -78,7 +78,7 @@
 | TODO-60 | `[POSTPONED]` | Backend | Proiectul Supabase `dev` și deploy-ul din CI | _(amânat)_      |
 | TODO-61 | `[DONE]`    | Backend | Consimțământul GDPR la înregistrare | Diana      |
 | TODO-62 | `[~]`    | Backend | Ștergerea contului, cu toate tabelele căminului | Luca           |
-| TODO-63 | `[ ]`    | Frontend | Paginile căminului pe Supabase în mod implicit | _(liber)_      |
+| TODO-63 | `[~]`    | Frontend | Paginile căminului pe Supabase în mod implicit | Alexia         |
 | TODO-64 | `[DONE]` | Frontend | Teste Playwright pentru cămin | Tudor          |
 | TODO-65 | `[DONE]` | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
 | TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
@@ -2343,9 +2343,9 @@ TODO-44 și TODO-47 (`_shared/email.ts`). Rularea QA are nevoie de toți itemii 
 - [ ] Fișierul `.ics` se deschide corect în Google Calendar și în calendarul de pe telefon, la ora corectă.
 - [ ] Checklist-ul e în repo și rulat o dată, cu rezultatele în PR sau într-un issue. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-44.
 
-### TODO-63 `[ ]` Paginile căminului pe Supabase în mod implicit
+### TODO-63 `[~]` Paginile căminului pe Supabase în mod implicit
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/dorm-supabase-default`
+**Asignat:** Alexia · **Branch:** `feat/dorm-supabase-default`
 
 #### De ce
 Acum `NEXT_PUBLIC_DORM_DATA_SOURCE` e `mock` dacă nu e setat, așa că oricine pornește aplicația vede datele demo, iar pe un deploy am arăta studenților un cămin inventat. „Niciun mock rămas” e cerut la TODO-51..56, dar comutarea în sine nu e a nimănui.
