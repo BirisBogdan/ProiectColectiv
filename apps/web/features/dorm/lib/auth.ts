@@ -22,27 +22,12 @@ export function isStudentEmail(email: string): boolean {
 }
 
 /**
- * Convenience check for the login form only (TODO-68): exact `@ubbcluj.ro` domain.
- * The real rule lives in the before-user-created hook, which only accepts addresses listed in
- * `public.staff_allowlist`, never the whole `@ubbcluj.ro` domain.
- */
-export function isStaffEmail(email: string): boolean {
-  return hasExactDomain(email, STAFF_DOMAIN);
-}
-
-export const STAFF_DOMAIN = "ubbcluj.ro";
-
-/**
  * TODO-68/75: a faculty address, exactly @ubbcluj.ro (x@ubbcluj.ro.evil.com and
  * x@cs.ubbcluj.ro are refused). For the login form only: not every @ubbcluj.ro may sign in,
  * only who is on staff_allowlist, and that rule is the hook of TODO-68.
  */
 export function isStaffEmail(email: string): boolean {
-  const value = email.trim().toLowerCase();
-  const at = value.indexOf("@");
-  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
-  if (/\s/.test(value)) return false;
-  return value.slice(at + 1) === STAFF_DOMAIN;
+  return hasExactDomain(email, STAFF_DOMAIN);
 }
 
 /** What the login form lets through: a student address or a faculty one (TODO-75). */
