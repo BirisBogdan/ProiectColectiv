@@ -5,6 +5,9 @@ export const sheetHistory = { openedFromList: false };
 /** The room id for /rooms/<id>, or null for /rooms and for pages that are not a room's detail. */
 export function selectedRoomId(pathname: string): string | null {
   const parts = pathname.split("/").filter(Boolean);
-  if (parts.length !== 2 || parts[0] !== "rooms" || parts[1] === "plan") return null;
+  // Static pages under /rooms, never room ids: the plan (TODO-15) and "Cererile mele" (TODO-74).
+  if (parts.length !== 2 || parts[0] !== "rooms" || ["plan", "requests"].includes(parts[1])) {
+    return null;
+  }
   return decodeURIComponent(parts[1]);
 }
