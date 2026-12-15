@@ -23,7 +23,11 @@ test.describe("login", () => {
     await page.goto("/login?next=/dorm");
     await page.getByLabel("Adresa de email").fill("cineva@gmail.com");
     await page.getByRole("button", { name: "Trimite codul" }).click();
-    await expect(page.getByText("Folosește adresa de student, …@stud.ubbcluj.ro")).toBeVisible();
+    await expect(
+      page.getByText(
+        "Folosește adresa de student (@stud.ubbcluj.ro) sau adresa de la facultate, dacă ai primit acces de administrator.",
+      ),
+    ).toBeVisible();
     await expect(page.getByLabel("Codul din email")).toHaveCount(0);
 
     await page.getByLabel("Adresa de email").fill(studentEmail("e2e.login"));
