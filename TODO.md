@@ -91,7 +91,7 @@
 | TODO-73 | `[~]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | Raul           |
 | TODO-74 | `[DONE]` | Frontend | „Cererile mele”: statusul și răspunsul decanatului | Tudor          |
 | TODO-75 | `[DONE]` | Frontend | Pagina adminului: cererile de aprobat și login-ul pentru personal | Bogdan         |
-| TODO-76 | `[ ]`    | Frontend | QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori) | _(liber)_      |
+| TODO-76 | `[~]`    | Frontend | QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori) | Buruian Bogdan |
 
 ---
 
@@ -2757,9 +2757,9 @@ TODO-68 (rolul și login-ul) și TODO-70 (funcțiile). Până atunci, pe mock.
 - [ ] Un student care deschide `/admin/requests` primește 404.
 - [ ] Lint, typecheck, teste verzi; PR revizuit de cine are TODO-68 sau 70.
 
-### TODO-76 `[ ]` QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori)
+### TODO-76 `[~]` QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori)
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `test/srf-requests-e2e-demo` · **Backlog:** —
+**Asignat:** Buruian Bogdan · **Branch:** `test/srf-requests-e2e-demo` · **Backlog:** —
 
 #### De ce
 La demo 2 trebuie să arătăm că am înțeles feedbackul: cererea, decizia administrației și răspunsul către student, cap-coadă, plus faptul că același finder îi ajută pe profesori. Testele țin fluxul verde până atunci.
