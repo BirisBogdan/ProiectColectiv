@@ -1,6 +1,15 @@
 // Sign-in helpers shared by the login page and the auth callback (TODO-51).
 
 export const STUDENT_DOMAIN = "stud.ubbcluj.ro";
+export const STAFF_DOMAIN = "ubbcluj.ro";
+
+function hasExactDomain(email: string, domain: string): boolean {
+  const value = email.trim().toLowerCase();
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
+  if (/\s/.test(value)) return false;
+  return value.slice(at + 1) === domain;
+}
 
 /**
  * Convenience check for the login form only: the rule itself is the before-user-created
@@ -9,11 +18,16 @@ export const STUDENT_DOMAIN = "stud.ubbcluj.ro";
  * are refused.
  */
 export function isStudentEmail(email: string): boolean {
-  const value = email.trim().toLowerCase();
-  const at = value.indexOf("@");
-  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
-  if (/\s/.test(value)) return false;
-  return value.slice(at + 1) === STUDENT_DOMAIN;
+  return hasExactDomain(email, STUDENT_DOMAIN);
+}
+
+/**
+ * Convenience check for the login form only (TODO-68): exact `@ubbcluj.ro` domain.
+ * The real rule lives in the before-user-created hook, which only accepts addresses listed in
+ * `public.staff_allowlist`, never the whole `@ubbcluj.ro` domain.
+ */
+export function isStaffEmail(email: string): boolean {
+  return hasExactDomain(email, STAFF_DOMAIN);
 }
 
 export const DEFAULT_AFTER_LOGIN = "/dorm";
