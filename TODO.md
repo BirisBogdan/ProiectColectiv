@@ -2761,6 +2761,16 @@ TODO-68 (rolul și login-ul) și TODO-70 (funcțiile). Până atunci, pe mock.
 
 **Asignat:** Buruian Bogdan · **Branch:** `test/srf-requests-e2e-demo` · **Backlog:** —
 
+**Stare:** gata tot ce se poate pe mock. `apps/web/tests/e2e/room-requests.spec.ts` (pașii comuni în `room-request-helpers.ts`, cu ceasul browserului fixat pe o săptămână de cursuri): cererea → aprobarea → bulina și nota, respingerea automată a cererii suprapuse, respingerea și anularea cu notă obligatorie, anularea de către student, refuzurile din formular, 404 pentru student, paginile la 360px. Plus `docs/qa/room-requests.md` și `docs/demo/demo-2.md`, cu capturi de rezervă în `docs/demo/img/`. Rămâne `[~]` până la:
+- testul „sala apare Rezervată în săptămână”, acum `test.fixme`: are nevoie de TODO-71;
+- rularea QA pe Supabase și scenariul rulat de altcineva din echipă: TODO-70, 71, 72 și paginile scoase de pe mock. Când `request-source.ts` trece pe Supabase, trebuie păstrată o variantă mock pentru `pnpm test:e2e`, care rulează fără bază de date.
+
+**Găsite la TODO-76, nefăcute aici (nu sunt fișierele itemului):**
+- **Codurile de refuz diferă între formular și baza de date** (TODO-73, la trecerea pe Supabase): `create_room_request` dă `room_not_found`, `invalid_reason`, `invalid_attendees` și `invalid_time`, iar formularul știe doar `invalid`. La anulare, SQL dă `invalid_status` și `already_started`, iar „Cererile mele” (TODO-74) știe `not_allowed`. Fără mesaje pentru ele, textul ar lipsi.
+- **Cererile de sală nu sunt în politica de confidențialitate** (TODO-61): `room_requests` ține motivul și numărul de persoane, le vede adminul facultății, dar `docs/privacy-policy.md` nu le pomenește și nici nu se cere acordul înainte (tabelul nu are `require_consent`). De decis: o versiune nouă a politicii și trigger-ul pe `room_requests`, sau alt temei, scris în politică.
+- **Eticheta „Câte persoane” e lipită de câmp** în `RoomRequestForm.tsx` (TODO-73): `<span>`-ul etichetei nu e `block`, ca la celelalte câmpuri. La fel „Motivul”, fără spațiu dedesubt.
+- **`/rooms/[id]/week` arată doar săptămâna curentă**, deci o cerere aprobată pentru săptămâna viitoare nu se vede nicăieri public până luni. De decis la TODO-71 sau într-un item nou: navigare pe săptămâni.
+
 #### De ce
 La demo 2 trebuie să arătăm că am înțeles feedbackul: cererea, decizia administrației și răspunsul către student, cap-coadă, plus faptul că același finder îi ajută pe profesori. Testele țin fluxul verde până atunci.
 
