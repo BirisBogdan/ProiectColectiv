@@ -30,7 +30,35 @@ export function isStaffEmail(email: string): boolean {
   return hasExactDomain(email, STAFF_DOMAIN);
 }
 
+export const STAFF_DOMAIN = "ubbcluj.ro";
+
+/**
+ * TODO-68/75: a faculty address, exactly @ubbcluj.ro (x@ubbcluj.ro.evil.com and
+ * x@cs.ubbcluj.ro are refused). For the login form only: not every @ubbcluj.ro may sign in,
+ * only who is on staff_allowlist, and that rule is the hook of TODO-68.
+ */
+export function isStaffEmail(email: string): boolean {
+  const value = email.trim().toLowerCase();
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
+  if (/\s/.test(value)) return false;
+  return value.slice(at + 1) === STAFF_DOMAIN;
+}
+
+/** What the login form lets through: a student address or a faculty one (TODO-75). */
+export function isSignInEmail(email: string): boolean {
+  return isStudentEmail(email) || isStaffEmail(email);
+}
+
+/**
+ * The demo staff_allowlist of TODO-68 (its seed), for the mocks only. On Supabase the list is
+ * the table, read by the hook.
+ */
+export const DEMO_STAFF_ALLOWLIST: readonly string[] = ["secretariat.demo@ubbcluj.ro"];
+
 export const DEFAULT_AFTER_LOGIN = "/dorm";
+/** Where a faculty_admin lands after signing in without a `next` (TODO-75). */
+export const ADMIN_AFTER_LOGIN = "/admin/requests";
 
 /**
  * Where to go after signing in: `next` only when it is a path inside the app. Anything

@@ -8,6 +8,7 @@ import { CheckinButton } from "@/features/rooms/components/CheckinButton";
 import { DayStrip, DayStripAxis } from "@/features/rooms/components/DayStrip";
 import { ReportProblem } from "@/features/rooms/components/ReportProblem";
 import { recentReportsOf } from "@/features/rooms/components/ReportSignal";
+import { RequestRoomButton } from "@/features/rooms/components/RequestRoomButton";
 import { RoomHeader } from "@/features/rooms/components/RoomHeader";
 import { RoomSchedule } from "@/features/rooms/components/RoomSchedule";
 import { bucharestNow } from "@/features/rooms/server/time";
@@ -114,6 +115,7 @@ function RoomDetailContent({ id }: { id: string }) {
           {recentReportsOf(state.detail.room) !== null && (
             <ReportProblem roomId={id} onReported={() => setAttempt((value) => value + 1)} />
           )}
+          <RequestRoomButton roomId={id} />
           <RoomSchedule entries={state.detail.today} now={state.now} />
           <Link href={`/rooms/${encodeURIComponent(id)}/week`} className="link inline-block text-sm">
             {t.room.viewWeek}

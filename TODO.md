@@ -69,7 +69,7 @@
 | TODO-51 | `[DONE]` | Frontend | Pagina de login și pagina `/dorm` cu „Intră cu un cod”                | Bogdan         |
 | TODO-52 | `[DONE]` | Frontend | Spălătoria: grila de sloturi, rezervarea și starea mașinilor          | Bogdan         |
 | TODO-53 | `[DONE]` | Frontend | Formularul de raportare și „Rapoartele mele”                          | Bogdan         |
-| TODO-54 | `[~]`    | Frontend | Anunțurile: lista, formularul și e„Trimite pe WhatsApp”               | Raul           |
+| TODO-54 | `[DONE]` | Frontend | Anunțurile: lista, formularul și e„Trimite pe WhatsApp”               | Raul           |
 | TODO-55 | `[DONE]` | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează”              | Tudor          |
 | TODO-56 | `[DONE]` | Frontend | Împrumuturile între vecini: cereri și oferte                          | Tudor          |
 | TODO-57 | `[~]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | Alexia         |
@@ -88,7 +88,7 @@
 | TODO-70 | `[ ]`    | Backend | Decizia adminului: aprobă, respinge, anulează | _(liber)_      |
 | TODO-71 | `[ ]`    | Backend | O cerere aprobată ocupă sala: starea, săptămâna și lista | _(liber)_      |
 | TODO-72 | `[ ]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | _(liber)_      |
-| TODO-73 | `[ ]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | _(liber)_      |
+| TODO-73 | `[~]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | Raul           |
 | TODO-74 | `[ ]`    | Frontend | „Cererile mele”: statusul și răspunsul decanatului | _(liber)_      |
 | TODO-75 | `[ ]`    | Frontend | Pagina adminului: cererile de aprobat și login-ul pentru personal | _(liber)_      |
 | TODO-76 | `[ ]`    | Frontend | QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori) | _(liber)_      |
@@ -2493,11 +2493,11 @@ TODO-46. Până intră, lucrezi pe un mock.
 - [ ] Ca `dorm_admin`, „Marchează rezolvat” schimbă statusul și la autor. Screenshot-uri în PR, la 375px.
 - [ ] Niciun mock rămas. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-46.
 
-### TODO-54 `[~]` Anunțurile: lista, formularul și „Trimite pe WhatsApp”
+### TODO-54 `[DONE]` Anunțurile: lista, formularul și „Trimite pe WhatsApp”
 
 **Asignat:** Raul · **Branch:** `feat/dorm-fe4-announcements` · **Backlog:** #45
 
-**Stare:** UI-ul e făcut pe mock-uri, cu teste Vitest (`tests/unit/dorm-announcements.test.tsx`): `/dorm/announcements` (filtrul „Tot căminul” / „Etajul meu” în URL, `?scope=floor`; „Etajul meu” arată și anunțurile pentru tot căminul), `/dorm/announcements/new`, `AnnouncementList`, `AnnouncementForm`, `ShareOnWhatsApp` și cardul „Anunțuri” din `DormHome`, cu textele sub `dorm.announcements`. Datele vin din `features/dorm/backend.ts`, din `features/dorm/mock/announcements.ts`, care urmează regulile din TODO-48 (3 pe zi, inclusiv cele șterse; „oficial” doar pentru `dorm_admin`; ștergere logică de autor sau admin; doar etajul tău sau tot căminul). Tipurile `Announcement` și `NewAnnouncement` sunt în `features/dorm/mock/types.ts`; TODO-48 le preia (sau le înlocuiește) în `features/dorm/types.ts`. Rămâne `[~]` până intră TODO-48 și se scot mock-urile.
+Gata: `/dorm/announcements` (filtrul „Tot căminul” / „Etajul meu” în URL, `?scope=floor`; „Etajul meu” arată și anunțurile pentru tot căminul), `/dorm/announcements/new`, `AnnouncementList`, `AnnouncementForm`, `ShareOnWhatsApp` (link `wa.me` codat cu `encodeURIComponent`) și cardul „Anunțuri” din `DormHome`, în română și engleză. Funcțiile sunt în `DormBackend`, în ambele surse: pe `supabase` merg pe `queries/announcements.ts` (TODO-48), pe `mock` pe `mock/announcements.ts`, cu aceleași reguli. Paginile și componentele iau tipurile din `features/dorm/types.ts`, iar limitele titlului și textului din `features/dorm/lib/announcements.ts` (aceleași ca în migrația `announcements`); din `mock/` nu mai importă nimic. Teste: Vitest (`tests/unit/dorm-announcements.test.tsx`) și e2e pe mock (`tests/e2e/dorm.spec.ts`). Probă manuală pe Supabase local, screenshot-urile la 375px și PR-ul nefăcute încă.
 
 #### De ce
 Partea vizibilă a lui TODO-48. Butonul „Trimite pe WhatsApp” e primul pas spre WhatsApp: azi toată lumea e pe grupul căminului, așa că un anunț scris în aplicație trebuie să ajungă ușor și acolo, fără nicio integrare cu WhatsApp.
@@ -2666,9 +2666,16 @@ Poți începe pe mock. Pentru varianta reală: TODO-61 și TODO-62 pe `main`.
 - [ ] Un cont nou ajunge întâi pe `/consent`; după „Accept” nu mai vede pagina până la o versiune nouă.
 - [ ] „Șterge-mi contul” cere confirmarea și te scoate din cont. Screenshot-uri la 375px în PR. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-61.
 
-### TODO-73 `[ ]` „Cere sala” pe pagina sălii: formularul de cerere
+### TODO-73 `[~]` „Cere sala” pe pagina sălii: formularul de cerere
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-fe16-request-form` · **Backlog:** #38
+**Asignat:** Raul · **Branch:** `feat/srf-fe16-request-form` · **Backlog:** #38
+
+**Stare:** UI-ul e făcut pe mock, cu teste Vitest (`tests/unit/room-requests-mock.test.ts`, `tests/unit/room-request-form.test.tsx`): butonul „Cere sala” (`RequestRoomButton`) pe `/rooms/[id]` (fără sesiune duce la `/login?next=/rooms/[id]/request`; ascuns pentru un cont care nu e de student, până când TODO-68 dă `getMyRoles()`), pagina `/rooms/[id]/request` cu `RoomRequestForm` (ziua, orele din 30 în 30 de minute între 08:00 și 22:00, persoanele, motivul cu contor; completat din `?start=&end=`; avertismentul că sala nu e rezervată până aprobă decanatul; fiecare eroare lângă câmpul ei; „Cererea a fost trimisă” la final), cu textele sub `rooms.request`, în română și engleză. Datele vin din `features/rooms/mock/requests.ts`, cu funcțiile pe care le va avea `features/rooms/queries/requests.ts` și regulile din TODO-69 (constantele „demo, de confirmat cu decanatul” într-un singur loc; capacitatea și orarul din datele demo din `features/rooms/data/`, deci pe mock se pot cere doar sălile de acolo). Tipurile `RoomRequest`, `NewRoomRequest` și `RoomRequestError` sunt tot acolo; TODO-69 le preia în `features/rooms/types.ts`. Rămâne `[~]` până intră TODO-69 și se scoate mock-ul. Deschise, de luat de cine e trecut în paranteză:
+- **Coduri de eroare în plus față de lista din TODO-69** (TODO-69): mock-ul are și `too_far` (peste 30 de zile; lista din TODO-69 nu are un cod pentru asta), `not_student`, `invalid` și `not_signed_in`. `create_room_request` trebuie să dea aceleași chei, altfel formularul arată „Nu am putut trimite cererea”.
+- **Niciun link nu trimite încă `?start=&end=`** (TODO-74, care are `RoomWeek.tsx`): formularul le citește (`2026-12-14T18:00`, ora României, sau un ISO), dar intervalele libere din `/rooms/[id]/week` nu sunt încă linkuri spre `/rooms/[id]/request`. Nu l-am pus aici, ca să nu ating fișierele lui TODO-74.
+- **„Vezi cererile mele” duce la `/rooms/requests`**, care dă 404 până intră TODO-74.
+- **Pagina e păzită doar în browser** (TODO-75 adaugă `/rooms/[id]/request` în `proxy.ts`).
+- Nedeschisă încă în browser; screenshot-urile la 375px, în ambele limbi, și proba pe Supabase local rămân pentru PR.
 
 #### De ce
 Studentul trebuie să poată cere o sală din locul unde a văzut-o liberă, în mai puțin de un minut, și să înțeleagă clar că **cere**, nu rezervă: la demo 1 asta a fost problema.

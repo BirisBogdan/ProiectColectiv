@@ -1,12 +1,12 @@
 import type { AuthError, User } from "@supabase/supabase-js";
 import { createBrowserSupabase, type SessionBrowserSupabase } from "@/lib/supabase/client";
-import { isStudentEmail } from "../lib/auth";
+import { isSignInEmail } from "../lib/auth";
 import type { QueryResult, SendCodeError, Session, VerifyCodeError } from "../mock/types";
 
 // TODO-51: the pages' sign-in on Supabase Auth, with the same signatures as ../mock/auth.ts.
 // sendCode is signInWithOtp (the email holds the 6-digit code and the magic link, which lands
 // on app/(auth)/auth/callback), verifyCode is verifyOtp. The @stud.ubbcluj.ro rule is the
-// before-user-created hook (CLAUDE.md §3.1); isStudentEmail here only saves a round trip.
+// before-user-created hook (CLAUDE.md §3.1); isSignInEmail here only saves a round trip.
 //
 // The session store: the session client keeps the session in cookies, so proxy.ts and the
 // callback see it too. Here we keep a copy for useSyncExternalStore, filled by
@@ -120,7 +120,7 @@ export async function sendCode(
   next = "/dorm",
   client?: SessionBrowserSupabase,
 ): Promise<QueryResult<null, SendCodeError>> {
-  if (!isStudentEmail(email)) return { ok: false, error: "not_student_email" };
+  if (!isSignInEmail(email)) return { ok: false, error: "not_student_email" };
   const supabase = client ?? createBrowserSupabase();
   const callback = new URL("/auth/callback", window.location.origin);
   callback.searchParams.set("next", next);
@@ -137,7 +137,7 @@ export async function verifyCode(
   code: string,
   client?: SessionBrowserSupabase,
 ): Promise<QueryResult<Session, VerifyCodeError>> {
-  if (!isStudentEmail(email) || !/^\d{6}$/.test(code)) return { ok: false, error: "invalid_code" };
+  if (!isSignInEmail(email) || !/^\d{6}$/.test(code)) return { ok: false, error: "invalid_code" };
   const supabase = client ?? createBrowserSupabase();
   const { data, error } = await supabase.auth.verifyOtp({
     email: email.trim().toLowerCase(),

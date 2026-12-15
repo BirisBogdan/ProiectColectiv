@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { postAnnouncement } from "@/features/dorm/backend";
-import { BODY_MAX, TITLE_MAX, TITLE_MIN } from "@/features/dorm/mock/announcements";
+import { BODY_MAX, TITLE_MAX, TITLE_MIN } from "@/features/dorm/lib/announcements";
 import {
   ANNOUNCEMENT_CATEGORIES,
   ANNOUNCEMENT_DURATIONS,
@@ -11,7 +11,7 @@ import {
   type AnnouncementDuration,
   type MyDorm,
   type PostAnnouncementError,
-} from "@/features/dorm/mock/types";
+} from "@/features/dorm/types";
 import { useMessages } from "@/lib/i18n/use-locale";
 
 export interface AnnouncementFormValues {

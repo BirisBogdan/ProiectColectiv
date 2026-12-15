@@ -14,7 +14,7 @@ import type {
   Announcement,
   DeleteAnnouncementError,
   MyDorm,
-} from "@/features/dorm/mock/types";
+} from "@/features/dorm/types";
 import { useMessages } from "@/lib/i18n/use-locale";
 
 type Scope = "dorm" | "floor";
