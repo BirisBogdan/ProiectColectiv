@@ -13,7 +13,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(29);
 
 -- The columns that hold a user id ---------------------------------------------------------------
 
@@ -62,6 +62,8 @@ insert into handled_columns values
   ('profiles', 'id', 'delete'),
   ('room_checkins', 'user_id', 'delete'),
   ('room_reports', 'user_id', 'delete'),
+  ('room_requests', 'decided_by', 'anonymise'),
+  ('room_requests', 'requested_by', 'delete'),
   ('settlements', 'from_user', 'anonymise'),
   ('settlements', 'to_user', 'anonymise'),
   ('user_roles', 'user_id', 'delete');
@@ -128,6 +130,19 @@ insert into public.room_checkins (room_id, user_id, expires_at) values
   ('c-510', 'a0000000-0000-4000-8000-000000000001', now() + interval '2 hours');
 insert into public.room_reports (room_id, user_id, kind) values
   ('c-510', 'a0000000-0000-4000-8000-000000000001', 'projector');
+-- rezident1 has an approved room request (deleted on account deletion) and decided one for
+-- rezident2 (anonymised to null on account deletion).
+insert into public.room_requests (
+  id, room_id, faculty_id, requested_by, starts_at, ends_at, attendees, reason, status, decided_by, decided_at
+) values
+  ('c6200000-0000-4000-8000-000000000011', '5-i', 'FMI', 'a0000000-0000-4000-8000-000000000001',
+   date_trunc('hour', now()) + interval '10 days', date_trunc('hour', now()) + interval '10 days 2 hours',
+   10, 'Cerere aprobată a lui rezident1, trebuie ștearsă la ștergerea contului.', 'approved',
+   'a0000000-0000-4000-8000-000000000009', now() - interval '1 hour'),
+  ('c6200000-0000-4000-8000-000000000012', '5-i', 'FMI', 'a0000000-0000-4000-8000-000000000002',
+   date_trunc('hour', now()) + interval '11 days', date_trunc('hour', now()) + interval '11 days 2 hours',
+   10, 'Cerere decisă de rezident1, trebuie păstrată cu decided_by null.', 'approved',
+   'a0000000-0000-4000-8000-000000000001', now() - interval '1 hour');
 insert into public.maintenance_reports (dorm_id, dorm_room_id, user_id, category, description) values
   ('d0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000101',
    'a0000000-0000-4000-8000-000000000001', 'plumbing', 'Curge robinetul de la chiuvetă.');
@@ -245,6 +260,10 @@ select is_empty(
 select is_empty(
   $$select 1 from public.loan_requests where item in ('Fier de călcat', 'Uscător de păr')$$,
   'the loans rezident1 was part of are deleted, on both sides'
+);
+select is_empty(
+  $$select 1 from public.room_requests where id = 'c6200000-0000-4000-8000-000000000011'$$,
+  'the student''s approved room request is deleted, freeing the room'
 );
 
 -- Anonymised: what the administration and the roommates need.

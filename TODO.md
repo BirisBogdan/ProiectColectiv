@@ -83,8 +83,8 @@
 | TODO-65 | `[DONE]` | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
 | TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
 | TODO-67 | `[ ]`    | Docs | Documentația completă a proiectului, pentru predare | _(liber)_      |
-| TODO-68 | `[ ]`    | Backend | Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă | _(liber)_      |
-| TODO-69 | `[ ]`    | Backend | Cererile de sală: tabelul `room_requests` și trimiterea de către student | _(liber)_      |
+| TODO-68 | `[DONE]` | Backend | Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă | Darius         |
+| TODO-69 | `[DONE]` | Backend | Cererile de sală: tabelul `room_requests` și trimiterea de către student | Darius         |
 | TODO-70 | `[ ]`    | Backend | Decizia adminului: aprobă, respinge, anulează | _(liber)_      |
 | TODO-71 | `[ ]`    | Backend | O cerere aprobată ocupă sala: starea, săptămâna și lista | _(liber)_      |
 | TODO-72 | `[ ]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | _(liber)_      |
@@ -1768,9 +1768,11 @@ TODO-60 (proiectul `dev`), răspunsul la OQ-3 și alegerea căminului pilot.
 - [ ] Un raport de probă ajunge pe emailul administratorului (sau al omului stabilit la OQ-3), cu poza.
 - [ ] `docs/pilot.md` e în repo și aprobat de toată echipa.
 
-### TODO-68 `[ ]` Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă
+### TODO-68 `[DONE]` Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be16-faculty-admin` · **Backlog:** #08 (extins), OQ-4
+**Asignat:** Darius · **Branch:** `feat/srf-be16-be17-faculty-admin-room-requests` · **Backlog:** #08 (extins), OQ-4
+
+Migrația `faculty_admins` (`user_roles.faculty_id`, `staff_allowlist`, hook-ul `before-user-created` actualizat, triggerele de rol, `is_faculty_admin`, `my_admin_faculties`), contul demo `secretariat.demo@ubbcluj.ro` în `seed.sql`, `getMyRoles()` în `features/core/queries/roles.ts` și `isStaffEmail()` în `features/dorm/lib/auth.ts`, cu teste pgTAP și Vitest.
 
 #### De ce
 Feedbackul de la demo 1: sălile le rezervă doar administrația facultății. Ca să poată răspunde la cereri, secretariatul / decanatul are nevoie de un cont în aplicație. Azi intră doar `@stud.ubbcluj.ro` (hook-ul din TODO-41), iar `user_roles` știe doar de `admin` și `dorm_admin`.
@@ -1796,9 +1798,11 @@ Nimic. Supabase local; emailurile cu codul apar în Mailpit.
 - [ ] Login-ul studenților merge exact ca înainte (testele din TODO-41 trec neschimbate).
 - [ ] `supabase test db`, `pnpm lint`, `pnpm typecheck`, `pnpm test:run` trec. PR revizuit de cine are TODO-75.
 
-### TODO-69 `[ ]` Cererile de sală: tabelul `room_requests` și trimiterea de către student
+### TODO-69 `[DONE]` Cererile de sală: tabelul `room_requests` și trimiterea de către student
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be17-room-requests` · **Backlog:** #38 (înlocuiește „rezervarea” cu o cerere)
+**Asignat:** Darius · **Branch:** `feat/srf-be16-be17-faculty-admin-room-requests` · **Backlog:** #38 (înlocuiește „rezervarea” cu o cerere)
+
+Migrația `room_requests` cu constrângerea GiST împotriva suprapunerilor pe cererile `approved`, RLS, `room_has_scheduled_class`, funcțiile SQL ale studentului (`create_room_request`, `cancel_my_room_request`, `my_room_requests`, `mark_my_room_requests_seen`), actualizarea `delete_my_account()`, cererile demo în `seed.sql` și wrapper-ele din `features/rooms/queries/requests.ts`, cu teste pgTAP și Vitest.
 
 #### De ce
 Studentul nu rezervă, ci cere. Cererea trebuie să ajungă la adminul facultății care deține sala, cu tot ce îi trebuie ca să decidă (cine, când, câți, de ce), și să nu poată fi trimisă pentru o oră în care sala are deja curs.

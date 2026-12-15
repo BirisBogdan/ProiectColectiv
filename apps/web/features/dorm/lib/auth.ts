@@ -1,6 +1,15 @@
 // Sign-in helpers shared by the login page and the auth callback (TODO-51).
 
 export const STUDENT_DOMAIN = "stud.ubbcluj.ro";
+export const STAFF_DOMAIN = "ubbcluj.ro";
+
+function hasExactDomain(email: string, domain: string): boolean {
+  const value = email.trim().toLowerCase();
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
+  if (/\s/.test(value)) return false;
+  return value.slice(at + 1) === domain;
+}
 
 /**
  * Convenience check for the login form only: the rule itself is the before-user-created
@@ -9,14 +18,8 @@ export const STUDENT_DOMAIN = "stud.ubbcluj.ro";
  * are refused.
  */
 export function isStudentEmail(email: string): boolean {
-  const value = email.trim().toLowerCase();
-  const at = value.indexOf("@");
-  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
-  if (/\s/.test(value)) return false;
-  return value.slice(at + 1) === STUDENT_DOMAIN;
+  return hasExactDomain(email, STUDENT_DOMAIN);
 }
-
-export const STAFF_DOMAIN = "ubbcluj.ro";
 
 /**
  * TODO-68/75: a faculty address, exactly @ubbcluj.ro (x@ubbcluj.ro.evil.com and
@@ -24,11 +27,7 @@ export const STAFF_DOMAIN = "ubbcluj.ro";
  * only who is on staff_allowlist, and that rule is the hook of TODO-68.
  */
 export function isStaffEmail(email: string): boolean {
-  const value = email.trim().toLowerCase();
-  const at = value.indexOf("@");
-  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
-  if (/\s/.test(value)) return false;
-  return value.slice(at + 1) === STAFF_DOMAIN;
+  return hasExactDomain(email, STAFF_DOMAIN);
 }
 
 /** What the login form lets through: a student address or a faculty one (TODO-75). */

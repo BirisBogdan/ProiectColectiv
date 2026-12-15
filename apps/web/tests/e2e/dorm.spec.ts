@@ -23,7 +23,11 @@ test.describe("login", () => {
     await page.goto("/login?next=/dorm");
     await page.getByLabel("Adresa de email").fill("cineva@gmail.com");
     await page.getByRole("button", { name: "Trimite codul" }).click();
-    await expect(page.getByText("Folosește adresa de student, …@stud.ubbcluj.ro")).toBeVisible();
+    await expect(
+      page.getByText(
+        "Folosește adresa de student (@stud.ubbcluj.ro) sau adresa de la facultate, dacă ai primit acces de administrator.",
+      ),
+    ).toBeVisible();
     await expect(page.getByLabel("Codul din email")).toHaveCount(0);
 
     await page.getByLabel("Adresa de email").fill(studentEmail("e2e.login"));
@@ -64,7 +68,9 @@ test.describe("laundry", () => {
     await page.goto("/dorm/laundry");
 
     // Tomorrow always has free slots, whatever time the test runs.
-    await page.getByRole("button", { name: "Mâine" }).click();
+    const tomorrow = page.getByRole("button", { name: "Mâine" });
+    await tomorrow.click();
+    await expect(tomorrow).toHaveAttribute("aria-pressed", "true");
     // On a phone one machine shows at a time, picked with a tab; on a desktop all show.
     await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible();
     const tab = page
@@ -197,7 +203,9 @@ test.describe("at 375px", () => {
     await signInWithRoom(page, studentEmail("e2e.narrow.laundry"));
     await page.goto("/dorm/laundry");
     await expect(page.getByRole("region", { name: "Rezervările mele" })).toBeVisible();
-    await page.getByRole("button", { name: "Mâine" }).click();
+    const tomorrow = page.getByRole("button", { name: "Mâine" });
+    await tomorrow.click();
+    await expect(tomorrow).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("button", { name: /Liber$/ }).first()).toBeVisible();
     expect(await horizontalOverflow(page)).toBe(0);
   });

@@ -76,7 +76,8 @@ export function LaundryDayGrid({
 }) {
   const t = useMessages();
   const locale = useLocale();
-  const [machines, setMachines] = useState<LaundryMachineDay[] | null>(null);
+  const [loaded, setLoaded] = useState<{ day: string; machines: LaundryMachineDay[] } | null>(null);
+  const machines = loaded?.day === day ? loaded.machines : null;
   const [loadFailed, setLoadFailed] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -87,10 +88,11 @@ export function LaundryDayGrid({
   const [feedbackState, setFeedback] = useState<Feedback | null>(null);
   const feedback = feedbackState?.day === day ? feedbackState : null;
   const bookRef = useRef<HTMLButtonElement>(null);
-  const hasData = useRef(false);
+  const loadedDay = useRef<string | null>(null);
 
-  // Load on day change, then every 60 s and when the tab comes back. The old grid stays on
-  // screen while a refresh runs, so nothing flickers (same approach as RoomList).
+  // Load on day change, then every 60 s and when the tab comes back. Refreshes of the same day
+  // keep the grid on screen so nothing flickers; switching to another day waits for its slots
+  // so nobody can click a slot from the previous day while the new one loads.
   useEffect(() => {
     let disposed = false;
     let latest = 0;
@@ -101,13 +103,13 @@ export function LaundryDayGrid({
         const result = await getLaundryDay(day);
         if (disposed || request !== latest) return;
         if (!result.ok) throw new Error(result.error);
-        setMachines(result.data);
-        hasData.current = true;
+        setLoaded({ day, machines: result.data });
+        loadedDay.current = day;
         setLoadFailed(false);
         setRefreshFailed(false);
       } catch {
         if (disposed || request !== latest) return;
-        if (hasData.current) setRefreshFailed(true);
+        if (loadedDay.current === day) setRefreshFailed(true);
         else setLoadFailed(true);
       }
     }

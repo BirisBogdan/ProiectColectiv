@@ -86,3 +86,24 @@ export interface BuildingPlan {
   building: Building;
   floors: BuildingFloor[]; // sortate crescător după floor
 }
+
+/** Status of a room request; "expired" is computed on read for past pending rows (TODO-69). */
+export type RoomRequestStatus = "pending" | "approved" | "rejected" | "cancelled" | "expired";
+
+/** A room request as seen by the student who submitted it (TODO-69). */
+export interface RoomRequest {
+  id: string;
+  roomId: string;
+  roomCode: string;
+  buildingName: string;
+  facultyId: string;
+  startsAt: string; // ISO 8601
+  endsAt: string; // ISO 8601
+  attendees: number;
+  reason: string;
+  status: RoomRequestStatus;
+  decisionNote: string | null;
+  decidedAt: string | null;
+  studentSeenAt: string | null;
+  createdAt: string; // ISO 8601
+}

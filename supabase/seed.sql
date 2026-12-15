@@ -303,3 +303,70 @@ exception when others then
   raise notice 'laundry reminder schedule not installed: %', sqlerrm;
 end
 $do$;
+
+-- TODO-68: demo FMI faculty_admin account (local only). The real address comes once the faculty
+-- confirms who the administrator is (secretariat / dean's office). Inserting into staff_allowlist
+-- first lets on_auth_user_created_staff_role grant the faculty_admin role automatically.
+insert into public.staff_allowlist (email, faculty_id, role) values
+  ('secretariat.demo@ubbcluj.ro', 'FMI', 'faculty_admin');
+
+insert into auth.users (
+  instance_id, id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values
+  ('00000000-0000-4000-8000-000000000000', 'a0000000-0000-4000-8000-000000000009', 'authenticated',
+   'authenticated', 'secretariat.demo@ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
+   '{}', now(), now(), '', '', '', '');
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select u.id::text, u.id,
+       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+       'email', now(), now(), now()
+from auth.users u
+where u.id = 'a0000000-0000-4000-8000-000000000009';
+
+-- TODO-69: demo room requests on FMI rooms covering every effective status (pending, approved,
+-- rejected, cancelled, and expired = past pending). Local only.
+insert into public.room_requests (
+  id, room_id, faculty_id, requested_by, starts_at, ends_at, attendees, reason,
+  status, decided_by, decided_at, decision_note, student_seen_at, created_at
+) values
+  (
+    'f0000000-0000-4000-8000-000000000001', 'c-510', 'FMI', 'a0000000-0000-4000-8000-000000000001',
+    (((now() at time zone 'Europe/Bucharest')::date + 3) + time '16:00') at time zone 'Europe/Bucharest',
+    (((now() at time zone 'Europe/Bucharest')::date + 3) + time '18:00') at time zone 'Europe/Bucharest',
+    18, 'Pregătire pentru concursul de algoritmică ACM cu echipa de anul 2.',
+    'pending', null, null, null, null, now() - interval '3 hours'
+  ),
+  (
+    'f0000000-0000-4000-8000-000000000002', 'c-512', 'FMI', 'a0000000-0000-4000-8000-000000000001',
+    (((now() at time zone 'Europe/Bucharest')::date + 4) + time '18:00') at time zone 'Europe/Bucharest',
+    (((now() at time zone 'Europe/Bucharest')::date + 4) + time '20:00') at time zone 'Europe/Bucharest',
+    15, 'Întâlnire a cercului studențesc de securitate informatică.',
+    'approved', 'a0000000-0000-4000-8000-000000000009', now() - interval '2 hours',
+    'Aprobat; vă rugăm să lăsați sala în ordine la plecare.', null, now() - interval '1 day'
+  ),
+  (
+    'f0000000-0000-4000-8000-000000000003', 'l-001', 'FMI', 'a0000000-0000-4000-8000-000000000002',
+    (((now() at time zone 'Europe/Bucharest')::date + 5) + time '16:00') at time zone 'Europe/Bucharest',
+    (((now() at time zone 'Europe/Bucharest')::date + 5) + time '18:00') at time zone 'Europe/Bucharest',
+    12, 'Workshop introductiv de Git și Linux pentru bobocii din anul 1.',
+    'rejected', 'a0000000-0000-4000-8000-000000000009', now() - interval '1 day',
+    'Laboratorul este programat pentru mentenanță în acel interval.', now() - interval '12 hours',
+    now() - interval '2 days'
+  ),
+  (
+    'f0000000-0000-4000-8000-000000000004', '2-i', 'FMI', 'a0000000-0000-4000-8000-000000000002',
+    (((now() at time zone 'Europe/Bucharest')::date + 6) + time '16:00') at time zone 'Europe/Bucharest',
+    (((now() at time zone 'Europe/Bucharest')::date + 6) + time '18:00') at time zone 'Europe/Bucharest',
+    40, 'Prezentare demo pentru proiectul colectiv al grupei 213.',
+    'cancelled', null, null, null, null, now() - interval '2 days'
+  ),
+  (
+    'f0000000-0000-4000-8000-000000000005', 'gamma', 'FMI', 'a0000000-0000-4000-8000-000000000001',
+    (((now() at time zone 'Europe/Bucharest')::date - 2) + time '16:00') at time zone 'Europe/Bucharest',
+    (((now() at time zone 'Europe/Bucharest')::date - 2) + time '18:00') at time zone 'Europe/Bucharest',
+    35, 'Sesiune de întrebări și recapitulare înainte de colocviu.',
+    'pending', null, null, null, null, now() - interval '5 days'
+  );

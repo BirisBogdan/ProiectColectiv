@@ -396,6 +396,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"room_requests": {
+                  Row: {
+                    "attendees": number,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"ends_at": string,"faculty_id": string,"id": string,"reason": string,"requested_by": string,"room_id": string,"starts_at": string,"status": string,"student_seen_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attendees": number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_at": string,"faculty_id": string,"id"?: string,"reason": string,"requested_by": string,"room_id": string,"starts_at": string,"status"?: string,"student_seen_at"?: string | null
+                  }
+                  Update: {
+                    "attendees"?: number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_at"?: string,"faculty_id"?: string,"id"?: string,"reason"?: string,"requested_by"?: string,"room_id"?: string,"starts_at"?: string,"status"?: string,"student_seen_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "room_requests_faculty_id_fkey"
+      columns: ["faculty_id"]
+isOneToOne: false
+      referencedRelation: "faculties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "room_requests_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "room_checkin_counts"
+      referencedColumns: ["room_id"]
+    },{
+      foreignKeyName: "room_requests_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "rooms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"room_schedule": {
                   Row: {
                     "batch_id": number | null,"day": number,"end_time": string,"group_name": string,"id": number,"parity": string,"room_id": string,"start_time": string,"subject": string
@@ -488,6 +520,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"staff_allowlist": {
+                  Row: {
+                    "created_at": string,"email": string,"faculty_id": string,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"faculty_id": string,"role"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"faculty_id"?: string,"role"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_allowlist_faculty_id_fkey"
+      columns: ["faculty_id"]
+isOneToOne: false
+      referencedRelation: "faculties"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"teaching_periods": {
                   Row: {
                     "end_date": string,"id": number,"start_date": string
@@ -504,14 +556,14 @@ isOneToOne: false
                   ]
                 },"user_roles": {
                   Row: {
-                    "dorm_id": string | null,"id": string,"role": string,"user_id": string
+                    "dorm_id": string | null,"faculty_id": string | null,"id": string,"role": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "dorm_id"?: string | null,"id"?: string,"role": string,"user_id": string
+                    "dorm_id"?: string | null,"faculty_id"?: string | null,"id"?: string,"role": string,"user_id": string
                   }
                   Update: {
-                    "dorm_id"?: string | null,"id"?: string,"role"?: string,"user_id"?: string
+                    "dorm_id"?: string | null,"faculty_id"?: string | null,"id"?: string,"role"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -519,6 +571,12 @@ isOneToOne: false
       columns: ["dorm_id"]
 isOneToOne: false
       referencedRelation: "dorms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_roles_faculty_id_fkey"
+      columns: ["faculty_id"]
+isOneToOne: false
+      referencedRelation: "faculties"
       referencedColumns: ["id"]
     }
                   ]
@@ -585,6 +643,9 @@ isOneToOne: false
 "cancel_loan_request":
 { Args: { "p_request_id": string }; Returns: undefined
                            },
+"cancel_my_room_request":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "checkin_room":
 { Args: { "p_room_id": string }; Returns: {
               "created_at": string,"expires_at": string,"id": string,"room_id": string
@@ -604,6 +665,11 @@ isOneToOne: false
 "create_maintenance_report":
 { Args: { "p_category": string,"p_description": string,"p_in_my_room"?: boolean,"p_location"?: string }; Returns: {
               "category": string,"created_at": string,"description": string,"id": string,"location": string,"photo_path": string,"room_number": string,"status": string,"status_changed_at": string
+            }[]
+                           },
+"create_room_request":
+{ Args: { "p_attendees": number,"p_ends_at": string,"p_reason": string,"p_room_id": string,"p_starts_at": string }; Returns: {
+              "attendees": number,"building_name": string,"created_at": string,"decided_at": string,"decision_note": string,"effective_status": string,"ends_at": string,"faculty_id": string,"id": string,"reason": string,"room_code": string,"room_id": string,"starts_at": string,"status": string,"student_seen_at": string
             }[]
                            },
 "current_policy_version":
@@ -640,6 +706,9 @@ isOneToOne: false
 "is_dorm_member":
 { Args: { "p_dorm_id": string }; Returns: boolean
                            },
+"is_faculty_admin":
+{ Args: { "p_faculty_id": string }; Returns: boolean
+                           },
 "is_student_email":
 { Args: { "p_email": string }; Returns: boolean
                            },
@@ -654,8 +723,14 @@ isOneToOne: false
 "loan_request_lifetime":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"mark_my_room_requests_seen":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "mark_returned":
 { Args: { "p_request_id": string }; Returns: undefined
+                           },
+"my_admin_faculties":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "my_consent_status":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -675,6 +750,11 @@ isOneToOne: false
                            },
 "my_report_photo_paths":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"my_room_requests":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "attendees": number,"building_name": string,"created_at": string,"decided_at": string,"decision_note": string,"effective_status": string,"ends_at": string,"faculty_id": string,"id": string,"reason": string,"room_code": string,"room_id": string,"starts_at": string,"status": string,"student_seen_at": string
+            }[]
                            },
 "my_roommates":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -719,6 +799,9 @@ isOneToOne: false
 { Args: { "p_at": string,"p_room_id"?: string }; Returns: {
               "day": number,"end_time": string,"group_name": string,"parity": string,"room_id": string,"start_time": string,"subject": string
             }[]
+                           },
+"room_has_scheduled_class":
+{ Args: { "p_ends_at": string,"p_room_id": string,"p_starts_at": string }; Returns: boolean
                            },
 "room_status":
 { Args: { "p_at": string,"p_room_id": string }; Returns: {
