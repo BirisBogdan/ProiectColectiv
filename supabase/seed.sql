@@ -315,7 +315,7 @@ insert into auth.users (
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
   confirmation_token, recovery_token, email_change_token_new, email_change
 ) values
-  ('00000000-0000-4000-8000-000000000000', 'a0000000-0000-4000-8000-000000000009', 'authenticated',
+  ('00000000-0000-0000-0000-000000000000', 'a0000000-0000-4000-8000-000000000009', 'authenticated',
    'authenticated', 'secretariat.demo@ubbcluj.ro', now(), '{"provider":"email","providers":["email"]}',
    '{}', now(), now(), '', '', '', '');
 

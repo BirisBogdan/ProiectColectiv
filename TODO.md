@@ -72,12 +72,12 @@
 | TODO-54 | `[DONE]` | Frontend | Anunțurile: lista, formularul și e„Trimite pe WhatsApp”               | Raul           |
 | TODO-55 | `[DONE]` | Frontend | Cheltuielile pe cameră: adăugare și „cine cui datorează”              | Tudor          |
 | TODO-56 | `[DONE]` | Frontend | Împrumuturile între vecini: cereri și oferte                          | Tudor          |
-| TODO-57 | `[~]`    | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | Alexia         |
+| TODO-57 | `[DONE]` | Frontend | Reminderul înainte de spălătorie și QA pentru etapa a 5-a             | Alexia         |
 | TODO-58 | `[POSTPONED]` | Extra | Sincronizarea anunțurilor cu grupurile de WhatsApp                    | _(amânat)_      |
 | TODO-59 | `[DONE]`    | Backend | Backendul etapei a 5-a verificat cap-coadă și închis | Diana     |
 | TODO-60 | `[POSTPONED]` | Backend | Proiectul Supabase `dev` și deploy-ul din CI | _(amânat)_      |
 | TODO-61 | `[DONE]`    | Backend | Consimțământul GDPR la înregistrare | Diana      |
-| TODO-62 | `[~]`    | Backend | Ștergerea contului, cu toate tabelele căminului | Luca           |
+| TODO-62 | `[DONE]` | Backend | Ștergerea contului, cu toate tabelele căminului | Luca           |
 | TODO-63 | `[DONE]` | Frontend | Paginile căminului pe Supabase în mod implicit | Alexia         |
 | TODO-64 | `[DONE]` | Frontend | Teste Playwright pentru cămin | Tudor          |
 | TODO-65 | `[DONE]` | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
@@ -90,7 +90,7 @@
 | TODO-72 | `[ ]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | _(liber)_      |
 | TODO-73 | `[~]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | Raul           |
 | TODO-74 | `[DONE]` | Frontend | „Cererile mele”: statusul și răspunsul decanatului | Tudor          |
-| TODO-75 | `[ ]`    | Frontend | Pagina adminului: cererile de aprobat și login-ul pentru personal | _(liber)_      |
+| TODO-75 | `[DONE]` | Frontend | Pagina adminului: cererile de aprobat și login-ul pentru personal | Bogdan         |
 | TODO-76 | `[ ]`    | Frontend | QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori) | _(liber)_      |
 
 ---
@@ -1721,9 +1721,11 @@ Nimic. Textul îl citește cineva din echipă care nu l-a scris (vezi „Ce treb
 - [ ] Un cont demo fără consimțământ primește `consent_required` la rezervare; după `acceptConsent` merge.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-65.
 
-### TODO-62 `[~]` Ștergerea contului, cu toate tabelele căminului
+### TODO-62 `[DONE]` Ștergerea contului, cu toate tabelele căminului
 
 **Asignat:** Luca · **Branch:** `feat/core-delete-account` · **Backlog:** #50
+
+Gata: migrația `delete_my_account` (toate tabelele căminului), `supabase/tests/delete_account.test.sql`, `features/core/queries/account.ts` și `tests/unit/core-account.test.ts`. TODO-69 a adăugat apoi și `room_requests` în funcție. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/51
 
 #### De ce
 GDPR: un student care pleacă din cămin trebuie să-și poată șterge datele. CLAUDE.md §3.10 spune că funcția de ștergere atinge **fiecare** tabel cu date de utilizator, iar etapa a 5-a a adăugat multe: `dorm_members`, `laundry_bookings`, `laundry_machine_issues`, `maintenance_reports` (și pozele din bucket), `announcements`, `expenses`, `expense_splits`, `settlements`, `loan_requests`, plus `profiles`, `room_checkins` și `room_reports`.
@@ -1772,7 +1774,7 @@ TODO-60 (proiectul `dev`), răspunsul la OQ-3 și alegerea căminului pilot.
 
 **Asignat:** Darius · **Branch:** `feat/srf-be16-be17-faculty-admin-room-requests` · **Backlog:** #08 (extins), OQ-4
 
-Migrația `faculty_admins` (`user_roles.faculty_id`, `staff_allowlist`, hook-ul `before-user-created` actualizat, triggerele de rol, `is_faculty_admin`, `my_admin_faculties`), contul demo `secretariat.demo@ubbcluj.ro` în `seed.sql`, `getMyRoles()` în `features/core/queries/roles.ts` și `isStaffEmail()` în `features/dorm/lib/auth.ts`, cu teste pgTAP și Vitest.
+Migrația `faculty_admins` (`user_roles.faculty_id`, `staff_allowlist`, hook-ul `before-user-created` actualizat, triggerele de rol, `is_faculty_admin`, `my_admin_faculties`), contul demo `secretariat.demo@ubbcluj.ro` în `seed.sql`, `getMyRoles()` în `features/core/queries/roles.ts` și `isStaffEmail()` în `features/dorm/lib/auth.ts`, cu teste pgTAP și Vitest. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/58
 
 #### De ce
 Feedbackul de la demo 1: sălile le rezervă doar administrația facultății. Ca să poată răspunde la cereri, secretariatul / decanatul are nevoie de un cont în aplicație. Azi intră doar `@stud.ubbcluj.ro` (hook-ul din TODO-41), iar `user_roles` știe doar de `admin` și `dorm_admin`.
@@ -1802,7 +1804,7 @@ Nimic. Supabase local; emailurile cu codul apar în Mailpit.
 
 **Asignat:** Darius · **Branch:** `feat/srf-be16-be17-faculty-admin-room-requests` · **Backlog:** #38 (înlocuiește „rezervarea” cu o cerere)
 
-Migrația `room_requests` cu constrângerea GiST împotriva suprapunerilor pe cererile `approved`, RLS, `room_has_scheduled_class`, funcțiile SQL ale studentului (`create_room_request`, `cancel_my_room_request`, `my_room_requests`, `mark_my_room_requests_seen`), actualizarea `delete_my_account()`, cererile demo în `seed.sql` și wrapper-ele din `features/rooms/queries/requests.ts`, cu teste pgTAP și Vitest.
+Migrația `room_requests` cu constrângerea GiST împotriva suprapunerilor pe cererile `approved`, RLS, `room_has_scheduled_class`, funcțiile SQL ale studentului (`create_room_request`, `cancel_my_room_request`, `my_room_requests`, `mark_my_room_requests_seen`), actualizarea `delete_my_account()`, cererile demo în `seed.sql` și wrapper-ele din `features/rooms/queries/requests.ts`, cu teste pgTAP și Vitest. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/58
 
 #### De ce
 Studentul nu rezervă, ci cere. Cererea trebuie să ajungă la adminul facultății care deține sala, cu tot ce îi trebuie ca să decidă (cine, când, câți, de ce), și să nu poată fi trimisă pentru o oră în care sala are deja curs.
@@ -2569,9 +2571,11 @@ TODO-50. Până intră, lucrezi pe un mock. Prioritate mai mică decât MVP-ul.
 - [ ] Cu doi utilizatori demo: cererea apare la celălalt, „Îl am eu” o acceptă, iar „Mi l-a dat înapoi” o închide.
 - [ ] Screenshot-uri în PR, la 375px. Niciun mock rămas. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-50.
 
-### TODO-57 `[~]` Reminderul înainte de spălătorie și QA pentru etapa a 5-a
+### TODO-57 `[DONE]` Reminderul înainte de spălătorie și QA pentru etapa a 5-a
 
 **Asignat:** Alexia · **Branch:** `feat/dorm-fe7-reminders-qa` · **Backlog:** #42
+
+Gata: emailul de reminder (`supabase/functions/laundry-reminders/`), bifa pentru reminder, fișierul `.ics` și checklist-ul de QA din `docs/qa/dorm-manager.md`. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/48
 
 #### De ce
 Reminderul e ultimul punct din „Programare la spălătorie” din MVP: un slot uitat e un slot pierdut pentru toată lumea. Și, ca la TODO-08 și TODO-16, cineva verifică la final că tot modulul merge cap-coadă.
@@ -2668,7 +2672,9 @@ Poți începe pe mock. Pentru varianta reală: TODO-61 și TODO-62 pe `main`.
 
 ### TODO-73 `[~]` „Cere sala” pe pagina sălii: formularul de cerere
 
-**Asignat:** Raul · **Branch:** `feat/srf-fe16-request-form` · **Backlog:** #38
+**Asignat:** Raul · **Branch:** `feat/TOdo54-73` · **Backlog:** #38
+
+UI-ul e gata pe mock. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/56, https://github.com/BirisBogdan/ProiectColectiv/pull/57. Rămâne `[~]` până se scoate mock-ul: `RoomRequestForm.tsx` importă încă din `features/rooms/mock/requests.ts`; acum că TODO-69 e pe `main`, trebuie trecut pe `createRoomRequest` din `features/rooms/queries/requests.ts` (prin `request-source.ts`).
 
 **Stare:** UI-ul e făcut pe mock, cu teste Vitest (`tests/unit/room-requests-mock.test.ts`, `tests/unit/room-request-form.test.tsx`): butonul „Cere sala” (`RequestRoomButton`) pe `/rooms/[id]` (fără sesiune duce la `/login?next=/rooms/[id]/request`; ascuns pentru un cont care nu e de student, până când TODO-68 dă `getMyRoles()`), pagina `/rooms/[id]/request` cu `RoomRequestForm` (ziua, orele din 30 în 30 de minute între 08:00 și 22:00, persoanele, motivul cu contor; completat din `?start=&end=`; avertismentul că sala nu e rezervată până aprobă decanatul; fiecare eroare lângă câmpul ei; „Cererea a fost trimisă” la final), cu textele sub `rooms.request`, în română și engleză. Datele vin din `features/rooms/mock/requests.ts`, cu funcțiile pe care le va avea `features/rooms/queries/requests.ts` și regulile din TODO-69 (constantele „demo, de confirmat cu decanatul” într-un singur loc; capacitatea și orarul din datele demo din `features/rooms/data/`, deci pe mock se pot cere doar sălile de acolo). Tipurile `RoomRequest`, `NewRoomRequest` și `RoomRequestError` sunt tot acolo; TODO-69 le preia în `features/rooms/types.ts`. Rămâne `[~]` până intră TODO-69 și se scoate mock-ul. Deschise, de luat de cine e trecut în paranteză:
 - **Coduri de eroare în plus față de lista din TODO-69** (TODO-69): mock-ul are și `too_far` (peste 30 de zile; lista din TODO-69 nu are un cod pentru asta), `not_student`, `invalid` și `not_signed_in`. `create_room_request` trebuie să dea aceleași chei, altfel formularul arată „Nu am putut trimite cererea”.
@@ -2723,9 +2729,11 @@ TODO-69 și TODO-70 (nota, `student_seen_at`). Până atunci, pe mock.
 - [ ] După ce adminul demo respinge o cerere, studentul vede bulina în header, iar pe pagină „Respinsă” cu nota. Screenshot-uri la 375px în PR.
 - [ ] Lint, typecheck, teste verzi; PR revizuit de cine are TODO-70.
 
-### TODO-75 `[ ]` Pagina adminului: cererile de aprobat și login-ul pentru personal
+### TODO-75 `[DONE]` Pagina adminului: cererile de aprobat și login-ul pentru personal
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-fe18-admin-requests` · **Backlog:** #18, #38
+**Asignat:** Bogdan · **Branch:** `feat/TODO75` · **Backlog:** #18, #38
+
+Gata pe mock: `/admin/requests` cu `RequestQueue` și `RequestDecision`, login-ul acceptă `@ubbcluj.ro`, `proxy.ts` cere sesiune, 404 pentru cine nu e `faculty_admin`, linkul „Administrare” în header, cu teste Vitest. Funcțiile vin din `features/rooms/request-source.ts`, pe mock până intră TODO-70. PR: https://github.com/BirisBogdan/ProiectColectiv/pull/59
 
 #### De ce
 Feedbackul spune că utilizatorii reali ai unei astfel de aplicații ar fi personalul administrativ al facultății. Pagina asta e locul lor: vede cererile pentru sălile facultății și răspunde în câteva secunde, cu tot contextul pe ecran.
