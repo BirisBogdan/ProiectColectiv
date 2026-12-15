@@ -24,6 +24,9 @@ export interface RoomRequest {
   id: string;
   roomId: string;
   roomCode: string;
+  /** Added by TODO-74, as in features/rooms/types.ts. */
+  buildingName: string;
+  facultyId: string;
   startsAt: string;
   endsAt: string;
   attendees: number;
@@ -32,6 +35,8 @@ export interface RoomRequest {
   /** The admin's note: always there on `rejected`, and on `cancelled` by the admin. */
   decisionNote: string | null;
   decidedAt: string | null;
+  /** When the student opened "Cererile mele" after the decision (TODO-74's badge). */
+  studentSeenAt: string | null;
   createdAt: string;
 }
 
@@ -98,6 +103,8 @@ interface DemoRoomRequest {
   decidedAt: string | null;
   /** The admin who decided (TODO-70's decided_by); absent on rows from before TODO-75. */
   decidedBy?: string | null;
+  /** Absent on rows from before TODO-74: not seen yet. */
+  studentSeenAt?: string | null;
   createdAt: string;
 }
 
@@ -149,7 +156,9 @@ export function setDemoRoomRequestStatus(
 ): void {
   writeState(
     readState().map((row) =>
-      row.id === id ? { ...row, status, decisionNote: note, decidedAt: now.toISOString() } : row,
+      row.id === id
+        ? { ...row, status, decisionNote: note, decidedAt: now.toISOString(), studentSeenAt: null }
+        : row,
     ),
   );
 }
@@ -249,10 +258,14 @@ export function checkRoomRequest(
 }
 
 function toRoomRequest(row: DemoRoomRequest, now: Date): RoomRequest {
+  const room = rooms.find((candidate) => candidate.id === row.roomId);
+  const building = buildings.find((candidate) => candidate.id === room?.buildingId);
   return {
     id: row.id,
     roomId: row.roomId,
-    roomCode: rooms.find((room) => room.id === row.roomId)?.code ?? row.roomId,
+    roomCode: room?.code ?? row.roomId,
+    buildingName: building?.name ?? "",
+    facultyId: building?.faculty ?? "",
     startsAt: row.startsAt,
     endsAt: row.endsAt,
     attendees: row.attendees,
@@ -260,6 +273,7 @@ function toRoomRequest(row: DemoRoomRequest, now: Date): RoomRequest {
     status: effectiveStatus(row, now),
     decisionNote: row.decisionNote,
     decidedAt: row.decidedAt,
+    studentSeenAt: row.studentSeenAt ?? null,
     createdAt: row.createdAt,
   };
 }
@@ -329,9 +343,18 @@ export async function getMyRoomRequests(now: Date = new Date()): Promise<RoomReq
     .map((row) => toRoomRequest(row, now));
 }
 
-/** For the badge of TODO-74; the demo keeps no "seen" time, so it only waits like the others. */
-export async function markMyRoomRequestsSeen(): Promise<void> {
+/** mark_my_room_requests_seen(): my decided requests count as seen from now on (TODO-74). */
+export async function markMyRoomRequestsSeen(now: Date = new Date()): Promise<void> {
   await latency();
+  const session = getSession();
+  if (!session) return;
+  writeState(
+    readState().map((row) =>
+      row.email === session.email && row.decidedAt !== null && !row.studentSeenAt
+        ? { ...row, studentSeenAt: now.toISOString() }
+        : row,
+    ),
+  );
 }
 
 // ---- Faculty admin: my_admin_faculties() of TODO-68 and the functions of TODO-70 ----
@@ -356,7 +379,7 @@ export async function getMyAdminFaculties(): Promise<string[]> {
 }
 
 /** A row of admin_room_requests() (TODO-70). */
-export interface AdminRoomRequest extends RoomRequest {
+export interface AdminRoomRequest extends Omit<RoomRequest, "studentSeenAt"> {
   buildingId: string;
   buildingName: string;
   facultyId: string;
@@ -498,7 +521,13 @@ async function decide(
     if (status !== "pending") return { ok: false, error: "not_pending" };
   }
 
-  const decided = { decisionNote: text, decidedAt: now.toISOString(), decidedBy: email };
+  const decided = {
+    decisionNote: text,
+    decidedAt: now.toISOString(),
+    decidedBy: email,
+    // A new decision is news for the student again (TODO-74's badge).
+    studentSeenAt: null,
+  };
   if (decision !== "approve") {
     const next = decision === "reject" ? ("rejected" as const) : ("cancelled" as const);
     writeState(state.map((c) => (c.id === id ? { ...c, ...decided, status: next } : c)));

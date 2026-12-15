@@ -7,6 +7,7 @@ import { useAdminFaculties } from "@/features/admin/use-admin-faculties";
 import { signOut } from "@/features/dorm/backend";
 import { loginPath } from "@/features/dorm/lib/auth";
 import { useSession } from "@/features/dorm/use-session";
+import { RequestsBadge } from "@/features/rooms/components/RequestsBadge";
 import { useMessages } from "@/lib/i18n/use-locale";
 
 // Header and content share one width: edge padding grows with the screen, and the content
@@ -22,10 +23,15 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   const router = useRouter();
   const session = useSession();
   const adminOf = useAdminFaculties();
-  // /rooms/plan is its own tab; every other /rooms page belongs to "Săli".
+  // /rooms/plan and /rooms/requests are their own tabs; every other /rooms page is "Săli".
   const onPlan = pathname.startsWith("/rooms/plan");
+  const onRequests = pathname.startsWith("/rooms/requests");
   const links: { href: string; label: string; iconOnPhone?: boolean; active: boolean }[] = [
-    { href: "/rooms", label: t.nav.rooms, active: pathname.startsWith("/rooms") && !onPlan },
+    {
+      href: "/rooms",
+      label: t.nav.rooms,
+      active: pathname.startsWith("/rooms") && !onPlan && !onRequests,
+    },
     { href: "/rooms/plan", label: t.nav.plan, active: onPlan },
     { href: "/dorm", label: t.nav.dorm, active: pathname.startsWith("/dorm") },
     // TODO-75: only for a faculty_admin.
@@ -87,6 +93,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
                 )}
               </Link>
             ))}
+            <RequestsBadge className={NAV_CLASS} active={onRequests} />
             {/* Nothing until the session is known, so a signed-in user never sees "Intră". */}
             {session === null && (
               <Link

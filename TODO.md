@@ -89,7 +89,7 @@
 | TODO-71 | `[ ]`    | Backend | O cerere aprobată ocupă sala: starea, săptămâna și lista | _(liber)_      |
 | TODO-72 | `[ ]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | _(liber)_      |
 | TODO-73 | `[~]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | Raul           |
-| TODO-74 | `[ ]`    | Frontend | „Cererile mele”: statusul și răspunsul decanatului | _(liber)_      |
+| TODO-74 | `[DONE]` | Frontend | „Cererile mele”: statusul și răspunsul decanatului | Tudor          |
 | TODO-75 | `[ ]`    | Frontend | Pagina adminului: cererile de aprobat și login-ul pentru personal | _(liber)_      |
 | TODO-76 | `[ ]`    | Frontend | QA, teste Playwright și scenariul pentru demo 2 (cereri și profesori) | _(liber)_      |
 
@@ -2697,9 +2697,11 @@ TODO-69 pentru funcții. Până atunci, lucrezi pe `features/rooms/mock/requests
 - [ ] Pe Supabase local, o cerere trimisă din `/rooms/c-510` apare la adminul demo; una peste un curs arată mesajul `room_has_class`. Screenshot-uri în PR, la 375px, în ambele limbi.
 - [ ] Niciun mock rămas în calea reală. Lint, typecheck, teste verzi; PR revizuit de cine are TODO-69.
 
-### TODO-74 `[ ]` „Cererile mele”: statusul și răspunsul decanatului
+### TODO-74 `[DONE]` „Cererile mele”: statusul și răspunsul decanatului
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-fe17-my-requests` · **Backlog:** #38, #10 (bulina în loc de push)
+**Asignat:** Tudor · **Branch:** `feat/srf-fe17-my-requests` · **Backlog:** #38, #10 (bulina în loc de push)
+
+Gata: `/rooms/requests` cu `MyRoomRequests` (cele viitoare primele, apoi istoricul; sala cu link, ziua și intervalul, persoanele, statusul scris de `RoomRequestStatusBadge`, nota decanatului, motivul și „Anulează cererea” cu confirmare în pagină doar pentru `pending` / `approved` viitoare), `RequestsBadge` în header (linkul „Cererile mele” cu bulina deciziilor nevăzute, reîncărcat la 60 de secunde; deschiderea paginii cheamă `markMyRoomRequestsSeen()` și marchează deciziile noi cu „Nou”) și rândul „Ai o cerere în așteptare pentru …” pe pagina sălii, în română și engleză. Funcțiile de student sunt exportate din `features/rooms/request-source.ts`, pe mock deocamdată, ca pagina adminului; mock-ul ține acum `studentSeenAt`, ca `mark_my_room_requests_seen()`. `room-route.ts` nu mai citește `/rooms/requests` ca pe o sală. Verificat la 375px: cererea trimisă, respinsă de adminul demo, bulina în header, „Respinsă” cu nota, apoi bulina dispare. Branch: `feat/srf-fe17-my-requests`.
 
 #### De ce
 Asta e partea „primești răspunsul cumva”: studentul trebuie să vadă fără să caute dacă cererea a fost aprobată sau de ce a fost respinsă.
