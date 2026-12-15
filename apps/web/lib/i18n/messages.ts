@@ -30,6 +30,7 @@ const ro = {
     dorm: "Cămin",
     signIn: "Intră în cont",
     signOut: "Ieși din cont",
+    admin: "Administrare",
   },
   rooms: {
     title: "Săli",
@@ -206,10 +207,11 @@ const ro = {
   },
   auth: {
     title: "Intră în cont",
-    intro: "Folosește adresa ta de student. Îți trimitem un cod de 6 cifre pe email.",
+    intro: "Folosește adresa ta de student sau, dacă ai acces de administrator, adresa de la facultate. Îți trimitem un cod de 6 cifre pe email.",
     email: "Adresa de email",
     emailPlaceholder: "prenume.nume@stud.ubbcluj.ro",
-    notStudent: "Folosește adresa de student, …@stud.ubbcluj.ro",
+    notStudent:
+      "Folosește adresa de student (@stud.ubbcluj.ro) sau adresa de la facultate, dacă ai primit acces de administrator.",
     sendCode: "Trimite codul",
     sending: "Se trimite…",
     codeSent: (email: string) => `Ți-am trimis un cod pe ${email}. Poți apăsa și pe linkul din email.`,
@@ -220,7 +222,8 @@ const ro = {
     otherEmail: "Altă adresă",
     resend: "Trimite din nou",
     failed: "Ceva nu a mers. Încearcă din nou.",
-    demoHint: (code: string) => `Demo: codul este ${code}. Contul care începe cu „admin” e administratorul căminului.`,
+    demoHint: (code: string) =>
+      `Demo: codul este ${code}. Contul care începe cu „admin” e administratorul căminului, iar secretariat.demo@ubbcluj.ro (sau un cont care începe cu „secretariat”) e secretariatul FMI.`,
     linkFailed: "Linkul din email nu mai e valid. Cere un cod nou.",
   },
   dorm: {
@@ -676,6 +679,87 @@ const ro = {
       },
     },
   },
+  // TODO-75: the faculty admin's page. A request is not a booking until it is approved.
+  admin: {
+    // The same words as any missing page: a student must not learn that /admin exists.
+    notFound: { title: "Pagina nu există.", back: "Mergi la săli" },
+    requests: {
+      title: "Cererile de sală",
+      intro: (faculties: string) =>
+        `Cererile studenților pentru sălile ${faculties}. Studentul vede răspunsul în aplicație și pe email.`,
+      demo: "Demo: cererile sunt păstrate doar în acest browser, până intră funcțiile din TODO-70.",
+      demoSeed: "Adaugă câteva cereri demo",
+      loading: "Se încarcă cererile…",
+      error: "Nu am putut încărca cererile.",
+      retry: "Reîncearcă",
+      tabsLabel: "Ce cereri vezi",
+      tabs: { pending: "În așteptare", approved: "Aprobate", all: "Toate" },
+      building: "Clădirea",
+      allBuildings: "Toate clădirile",
+      day: "Ziua",
+      anyDay: "Orice zi",
+      empty: {
+        pending: "Nu sunt cereri în așteptare.",
+        approved: "Nu sunt cereri aprobate.",
+        all: "Nu sunt cereri încă.",
+      },
+      emptyFiltered: "Nicio cerere nu se potrivește filtrelor.",
+      count: (count: number) => (count === 1 ? "1 cerere" : `${count}${count >= 20 ? " de" : ""} cereri`),
+      people: (count: number, capacity: number | null) =>
+        capacity === null
+          ? `${count} ${count === 1 ? "persoană" : "persoane"}`
+          : `${count} ${count === 1 ? "persoană" : "persoane"} / ${capacity} locuri`,
+      sentAt: (date: string) => `Trimisă ${date}`,
+      status: {
+        pending: "În așteptare",
+        approved: "Aprobată",
+        rejected: "Respinsă",
+        cancelled: "Anulată",
+        expired: "Expirată",
+      },
+      note: "Nota",
+      warnings: {
+        overlapping: (count: number) =>
+          count === 1 ? "Încă o cerere pe același interval" : `Încă ${count} cereri pe același interval`,
+        scheduleUnknown: "Orarul sălii nu e cunoscut în ziua asta",
+        overCapacity: "Mai multe persoane decât locuri",
+      },
+      approve: "Aprobă",
+      reject: "Respinge",
+      cancelApproval: "Anulează aprobarea",
+      noteOptional: "Notă pentru student (opțional)",
+      noteRequired: "Motivul, pentru student (obligatoriu)",
+      confirm: {
+        approve: "Confirmă aprobarea",
+        reject: "Confirmă respingerea",
+        cancel: "Confirmă anularea",
+      },
+      back: "Renunță",
+      saving: "Se salvează…",
+      noteTooShort: (min: number) => `Scrie un motiv de cel puțin ${min} caractere.`,
+      done: {
+        approved: (code: string) => `Cererea pentru ${code} a fost aprobată.`,
+        rejected: (code: string) => `Cererea pentru ${code} a fost respinsă.`,
+        cancelled: (code: string) => `Aprobarea pentru ${code} a fost anulată.`,
+      },
+      autoRejected: (count: number) =>
+        count === 1
+          ? "O cerere suprapusă a fost respinsă automat."
+          : `${count} cereri suprapuse au fost respinse automat.`,
+      errors: {
+        not_signed_in: "Nu mai ești în cont. Intră din nou.",
+        not_faculty_admin: "Nu ești administratorul facultății acestei săli.",
+        not_found: "Cererea nu mai există.",
+        not_pending: "Cererea nu mai e în așteptare. Reîncarcă lista.",
+        not_approved: "Cererea nu mai e aprobată. Reîncarcă lista.",
+        started: "Ora cererii a trecut, nu se mai poate aproba.",
+        note_required: "Scrie un motiv pentru student.",
+        room_has_class: "Sala are acum curs în acest interval, după orar.",
+        room_taken: "Sala e deja aprobată pentru altă cerere în acest interval.",
+        failed: "Nu am putut salva. Încearcă din nou.",
+      },
+    },
+  },
   days: {
     1: "Luni",
     2: "Marți",
@@ -715,6 +799,7 @@ const en: Messages = {
     dorm: "Dorm",
     signIn: "Sign in",
     signOut: "Sign out",
+    admin: "Admin",
   },
   rooms: {
     title: "Rooms",
@@ -887,10 +972,11 @@ const en: Messages = {
   },
   auth: {
     title: "Sign in",
-    intro: "Use your student address. We will email you a 6-digit code.",
+    intro: "Use your student address or, if you have admin access, your faculty address. We will email you a 6-digit code.",
     email: "Email address",
     emailPlaceholder: "firstname.lastname@stud.ubbcluj.ro",
-    notStudent: "Use your student address, …@stud.ubbcluj.ro",
+    notStudent:
+      "Use your student address (@stud.ubbcluj.ro) or your faculty address, if you were given admin access.",
     sendCode: "Send code",
     sending: "Sending…",
     codeSent: (email) => `We sent a code to ${email}. You can also use the link in the email.`,
@@ -901,7 +987,8 @@ const en: Messages = {
     otherEmail: "Use another address",
     resend: "Send again",
     failed: "Something went wrong. Try again.",
-    demoHint: (code) => `Demo: the code is ${code}. An account starting with "admin" is the dorm administrator.`,
+    demoHint: (code) =>
+      `Demo: the code is ${code}. An account starting with "admin" is the dorm administrator, and secretariat.demo@ubbcluj.ro (or an account starting with "secretariat") is the FMI office.`,
     linkFailed: "The link in the email is no longer valid. Ask for a new code.",
   },
   dorm: {
@@ -1357,6 +1444,85 @@ const en: Messages = {
         not_signed_in: "You are no longer signed in. Sign in and try again.",
         photos_remaining: "We could not delete the photos in your reports, so we did not delete the account either. Try again.",
         failed: "We could not delete the account. Try again.",
+      },
+    },
+  },
+  admin: {
+    notFound: { title: "This page does not exist.", back: "Go to rooms" },
+    requests: {
+      title: "Room requests",
+      intro: (faculties) =>
+        `Students' requests for the rooms of ${faculties}. The student sees your answer in the app and by email.`,
+      demo: "Demo: the requests are kept in this browser only, until the functions of TODO-70 are in.",
+      demoSeed: "Add a few demo requests",
+      loading: "Loading the requests…",
+      error: "We could not load the requests.",
+      retry: "Try again",
+      tabsLabel: "Which requests",
+      tabs: { pending: "Pending", approved: "Approved", all: "All" },
+      building: "Building",
+      allBuildings: "All buildings",
+      day: "Day",
+      anyDay: "Any day",
+      empty: {
+        pending: "No requests are waiting.",
+        approved: "No approved requests.",
+        all: "No requests yet.",
+      },
+      emptyFiltered: "No request matches the filters.",
+      count: (count) => (count === 1 ? "1 request" : `${count} requests`),
+      people: (count, capacity) =>
+        capacity === null
+          ? `${count} ${count === 1 ? "person" : "people"}`
+          : `${count} ${count === 1 ? "person" : "people"} / ${capacity} seats`,
+      sentAt: (date) => `Sent ${date}`,
+      status: {
+        pending: "Pending",
+        approved: "Approved",
+        rejected: "Rejected",
+        cancelled: "Cancelled",
+        expired: "Expired",
+      },
+      note: "Note",
+      warnings: {
+        overlapping: (count) =>
+          count === 1 ? "1 more request for the same time" : `${count} more requests for the same time`,
+        scheduleUnknown: "The room's timetable is not known on that day",
+        overCapacity: "More people than seats",
+      },
+      approve: "Approve",
+      reject: "Reject",
+      cancelApproval: "Cancel the approval",
+      noteOptional: "Note for the student (optional)",
+      noteRequired: "The reason, for the student (required)",
+      confirm: {
+        approve: "Confirm the approval",
+        reject: "Confirm the rejection",
+        cancel: "Confirm the cancellation",
+      },
+      back: "Back",
+      saving: "Saving…",
+      noteTooShort: (min) => `Write a reason of at least ${min} characters.`,
+      done: {
+        approved: (code) => `The request for ${code} was approved.`,
+        rejected: (code) => `The request for ${code} was rejected.`,
+        cancelled: (code) => `The approval for ${code} was cancelled.`,
+      },
+      autoRejected: (count) =>
+        count === 1
+          ? "1 overlapping request was rejected automatically."
+          : `${count} overlapping requests were rejected automatically.`,
+      errors: {
+        not_signed_in: "You are signed out. Sign in again.",
+        not_faculty_admin: "You are not the admin of this room's faculty.",
+        not_found: "The request no longer exists.",
+        not_pending: "The request is no longer pending. Reload the list.",
+        not_approved: "The request is no longer approved. Reload the list.",
+        started: "The request's time has passed; it can no longer be approved.",
+        note_required: "Write a reason for the student.",
+        room_has_class: "The room now has a class at that time, according to the timetable.",
+        room_taken: "The room is already approved for another request at that time.",
+        failed: "We could not save. Try again.",
       },
     },
   },

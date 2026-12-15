@@ -5,7 +5,8 @@ import { dormDataSource } from "@/features/dorm/lib/data-source";
 
 // TODO-41: runs before every /dorm request (proxy.ts is the new name of middleware.ts in our
 // Next.js version). It refreshes the Supabase session cookies and sends a request without a
-// session to /login?next=<the page>. /rooms stays public: the matcher does not include it.
+// session to /login?next=<the page>. TODO-75 adds /admin, /rooms/requests and
+// /rooms/[id]/request; /rooms and /rooms/[id] stay public: the matcher does not include them.
 //
 // It only acts when the dorm pages use Supabase, NEXT_PUBLIC_DORM_DATA_SOURCE=supabase
 // (features/dorm/lib/data-source.ts). On the demo mocks (the default, TODO-51), the demo
@@ -61,5 +62,12 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dorm", "/dorm/:path*"],
+  matcher: [
+    "/dorm",
+    "/dorm/:path*",
+    "/admin",
+    "/admin/:path*",
+    "/rooms/requests",
+    "/rooms/:id/request",
+  ],
 };

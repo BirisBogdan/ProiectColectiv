@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { useAdminFaculties } from "@/features/admin/use-admin-faculties";
 import { signOut } from "@/features/dorm/backend";
 import { loginPath } from "@/features/dorm/lib/auth";
 import { useSession } from "@/features/dorm/use-session";
@@ -20,12 +21,24 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   const pathname = usePathname();
   const router = useRouter();
   const session = useSession();
+  const adminOf = useAdminFaculties();
   // /rooms/plan is its own tab; every other /rooms page belongs to "Săli".
   const onPlan = pathname.startsWith("/rooms/plan");
-  const links = [
+  const links: { href: string; label: string; iconOnPhone?: boolean; active: boolean }[] = [
     { href: "/rooms", label: t.nav.rooms, active: pathname.startsWith("/rooms") && !onPlan },
     { href: "/rooms/plan", label: t.nav.plan, active: onPlan },
     { href: "/dorm", label: t.nav.dorm, active: pathname.startsWith("/dorm") },
+    // TODO-75: only for a faculty_admin.
+    ...(adminOf?.length
+      ? [
+          {
+            href: "/admin/requests",
+            label: t.nav.admin,
+            iconOnPhone: true,
+            active: pathname.startsWith("/admin"),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -42,7 +55,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <span className="hidden sm:inline">StudyRoom Finder</span>
           </Link>
           <nav className="flex items-center gap-1 sm:gap-5">
-            {links.map(({ href, label, active }) => (
+            {links.map(({ href, label, iconOnPhone, active }) => (
               <Link
                 key={href}
                 href={href}
@@ -51,7 +64,27 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
                   active ? "border-fg text-fg" : "border-transparent text-fg-muted hover:text-fg"
                 }`}
               >
-                {label}
+                {iconOnPhone ? (
+                  <>
+                    {/* An icon on phones: the word does not fit next to the other links. */}
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-5 sm:hidden"
+                    >
+                      <path d="M10 2.75 16 5v4.5c0 3.9-2.5 6.6-6 7.75-3.5-1.15-6-3.85-6-7.75V5l6-2.25Z" />
+                      <path d="m7.25 10 2 2 3.5-3.75" />
+                    </svg>
+                    <span className="sr-only sm:not-sr-only">{label}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </Link>
             ))}
             {/* Nothing until the session is known, so a signed-in user never sees "Intră". */}

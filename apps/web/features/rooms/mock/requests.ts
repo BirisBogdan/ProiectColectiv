@@ -1,14 +1,16 @@
-// Mock of features/rooms/queries/requests.ts (TODO-69), for TODO-73..75 until it exists:
+// Mock of features/rooms/queries/requests.ts (TODO-69 for the student, TODO-70 for the admin, at
+// the end of the file) and of my_admin_faculties() (TODO-68), for TODO-73..75 until they exist:
 // the same function names and results, and the rules of create_room_request, so the pages
 // behave as they will on Supabase. State in localStorage, like the dorm mocks.
 // The types move to features/rooms/types.ts with TODO-69; this file goes away with it.
 
 import { getSession } from "@/features/dorm/backend";
-import { isStudentEmail } from "@/features/dorm/lib/auth";
-import { bucharestDate, bucharestTime } from "@/features/dorm/lib/time";
+import { DEMO_STAFF_ALLOWLIST, isStudentEmail } from "@/features/dorm/lib/auth";
+import { addDays, bucharestDate, bucharestTime, bucharestToUtc } from "@/features/dorm/lib/time";
+import { buildings } from "../data/buildings";
 import { rooms } from "../data/rooms";
 import { scheduleEntries } from "../data/schedule";
-import { entriesToday } from "../server/calendar";
+import { entriesToday, teachingWeek } from "../server/calendar";
 
 export type QueryResult<T, E extends string> = { ok: true; data: T } | { ok: false; error: E };
 
@@ -94,6 +96,8 @@ interface DemoRoomRequest {
   status: Exclude<RoomRequestStatus, "expired">;
   decisionNote: string | null;
   decidedAt: string | null;
+  /** The admin who decided (TODO-70's decided_by); absent on rows from before TODO-75. */
+  decidedBy?: string | null;
   createdAt: string;
 }
 
@@ -328,4 +332,319 @@ export async function getMyRoomRequests(now: Date = new Date()): Promise<RoomReq
 /** For the badge of TODO-74; the demo keeps no "seen" time, so it only waits like the others. */
 export async function markMyRoomRequestsSeen(): Promise<void> {
   await latency();
+}
+
+// ---- Faculty admin: my_admin_faculties() of TODO-68 and the functions of TODO-70 ----
+
+/**
+ * The faculties this account is admin of; [] for a student. The demo list is the seed of
+ * TODO-68 (secretariat.demo@ubbcluj.ro) plus, so the admin page can be shown on today's
+ * Supabase sign-in (students only, until the hook of TODO-68), any account whose name starts
+ * with "secretariat", e.g. secretariat@stud.ubbcluj.ro. All are admins of FMI.
+ */
+export function demoAdminFacultiesOf(email: string | null | undefined): string[] {
+  const value = email?.trim().toLowerCase();
+  if (!value) return [];
+  if (DEMO_STAFF_ALLOWLIST.includes(value) || value.startsWith("secretariat")) return ["FMI"];
+  return [];
+}
+
+/** my_admin_faculties() (TODO-68): the faculties the signed-in user is admin of. */
+export async function getMyAdminFaculties(): Promise<string[]> {
+  await latency(50);
+  return demoAdminFacultiesOf(getSession()?.email);
+}
+
+/** A row of admin_room_requests() (TODO-70). */
+export interface AdminRoomRequest extends RoomRequest {
+  buildingId: string;
+  buildingName: string;
+  facultyId: string;
+  /** null = not checked yet (TODO-28): no "over capacity" warning then. */
+  capacity: number | null;
+  /** profiles.display_name, never the email. */
+  studentName: string;
+  /** Other `pending` requests on the same room that overlap this one. */
+  overlappingPending: number;
+  /** The room's timetable is not known on that day (holidays, exams): CLAUDE.md §6. */
+  scheduleUnknown: boolean;
+}
+
+export interface AdminRoomRequestFilter {
+  /** Only this status (`expired` included); null = all. */
+  status?: RoomRequestStatus | null;
+  /** Instants: requests that start at or after `from` and before `to`. */
+  from?: string | null;
+  to?: string | null;
+}
+
+export type DecideRoomRequestError =
+  | "not_signed_in"
+  | "not_faculty_admin"
+  | "not_found"
+  | "not_pending"
+  | "not_approved"
+  | "started"
+  | "note_required"
+  | "room_has_class"
+  | "room_taken"
+  | "failed";
+
+/** The note of the requests rejected because another one got the room (TODO-70). */
+export const AUTO_REJECT_NOTE = "Sala a fost aprobată pentru o altă cerere în acest interval.";
+/** reject and cancel_approved need a note of at least 5 characters (TODO-70). */
+export const DECISION_NOTE_MIN = 5;
+export const DECISION_NOTE_MAX = 500;
+
+function facultyOfRoom(roomId: string): string | null {
+  const room = rooms.find((candidate) => candidate.id === roomId);
+  return buildings.find((building) => building.id === room?.buildingId)?.faculty ?? null;
+}
+
+function sameSlot(a: DemoRoomRequest, b: DemoRoomRequest): boolean {
+  return (
+    a.id !== b.id &&
+    a.roomId === b.roomId &&
+    overlaps(
+      new Date(a.startsAt).getTime(),
+      new Date(a.endsAt).getTime(),
+      new Date(b.startsAt).getTime(),
+      new Date(b.endsAt).getTime(),
+    )
+  );
+}
+
+function toAdminRoomRequest(
+  row: DemoRoomRequest,
+  state: readonly DemoRoomRequest[],
+  now: Date,
+): AdminRoomRequest {
+  const room = rooms.find((candidate) => candidate.id === row.roomId);
+  const building = buildings.find((candidate) => candidate.id === room?.buildingId);
+  return {
+    ...toRoomRequest(row, now),
+    buildingId: building?.id ?? "",
+    buildingName: building?.name ?? "",
+    facultyId: building?.faculty ?? "",
+    capacity: room?.capacity ?? null,
+    studentName: row.email.split("@")[0],
+    overlappingPending: state.filter(
+      (other) => sameSlot(row, other) && effectiveStatus(other, now) === "pending",
+    ).length,
+    scheduleUnknown: teachingWeek(new Date(row.startsAt)) === null,
+  };
+}
+
+/**
+ * admin_room_requests(p_status, p_from, p_to): the requests for the rooms of my faculties,
+ * `pending` first, then the nearest in time. Null for someone who is not a faculty admin.
+ */
+export async function getAdminRoomRequests(
+  filter: AdminRoomRequestFilter = {},
+  now: Date = new Date(),
+): Promise<AdminRoomRequest[] | null> {
+  await latency();
+  const faculties = demoAdminFacultiesOf(getSession()?.email);
+  if (faculties.length === 0) return null;
+  const state = readState();
+  const from = filter.from ? new Date(filter.from).getTime() : -Infinity;
+  const to = filter.to ? new Date(filter.to).getTime() : Infinity;
+  return state
+    .filter((row) => faculties.includes(facultyOfRoom(row.roomId) ?? ""))
+    .map((row) => toAdminRoomRequest(row, state, now))
+    .filter((row) => !filter.status || row.status === filter.status)
+    .filter((row) => {
+      const start = new Date(row.startsAt).getTime();
+      return start >= from && start < to;
+    })
+    .sort(
+      (a, b) =>
+        Number(b.status === "pending") - Number(a.status === "pending") ||
+        a.startsAt.localeCompare(b.startsAt),
+    );
+}
+
+type Decision = "approve" | "reject" | "cancel_approved";
+
+async function decide(
+  decision: Decision,
+  id: string,
+  note: string | null,
+  now: Date,
+): Promise<QueryResult<{ autoRejected: number }, DecideRoomRequestError>> {
+  await latency();
+  const email = getSession()?.email;
+  if (!email) return { ok: false, error: "not_signed_in" };
+  const faculties = demoAdminFacultiesOf(email);
+  if (faculties.length === 0) return { ok: false, error: "not_faculty_admin" };
+
+  const state = readState();
+  const row = state.find((candidate) => candidate.id === id);
+  if (!row) return { ok: false, error: "not_found" };
+  if (!faculties.includes(facultyOfRoom(row.roomId) ?? "")) {
+    return { ok: false, error: "not_faculty_admin" };
+  }
+
+  const text = note?.trim() ? note.trim().slice(0, DECISION_NOTE_MAX) : null;
+  if (decision !== "approve" && (text?.length ?? 0) < DECISION_NOTE_MIN) {
+    return { ok: false, error: "note_required" };
+  }
+
+  const status = effectiveStatus(row, now);
+  if (decision === "cancel_approved") {
+    if (status !== "approved") return { ok: false, error: "not_approved" };
+  } else {
+    if (status === "expired") return { ok: false, error: "started" };
+    if (status !== "pending") return { ok: false, error: "not_pending" };
+  }
+
+  const decided = { decisionNote: text, decidedAt: now.toISOString(), decidedBy: email };
+  if (decision !== "approve") {
+    const next = decision === "reject" ? ("rejected" as const) : ("cancelled" as const);
+    writeState(state.map((c) => (c.id === id ? { ...c, ...decided, status: next } : c)));
+    return { ok: true, data: { autoRejected: 0 } };
+  }
+
+  // The timetable may have changed since the request was sent (an import): check it again.
+  const start = new Date(row.startsAt);
+  const startTime = bucharestTime(start);
+  const endTime = bucharestTime(row.endsAt);
+  if (
+    entriesToday(row.roomId, scheduleEntries, start).some(
+      (entry) => entry.start < endTime && startTime < entry.end,
+    )
+  ) {
+    return { ok: false, error: "room_has_class" };
+  }
+  if (state.some((other) => sameSlot(row, other) && other.status === "approved")) {
+    return { ok: false, error: "room_taken" };
+  }
+
+  const losers = new Set(
+    state
+      .filter((other) => sameSlot(row, other) && effectiveStatus(other, now) === "pending")
+      .map((other) => other.id),
+  );
+  writeState(
+    state.map((c) => {
+      if (c.id === id) return { ...c, ...decided, status: "approved" as const };
+      if (losers.has(c.id)) {
+        return { ...c, ...decided, decisionNote: AUTO_REJECT_NOTE, status: "rejected" as const };
+      }
+      return c;
+    }),
+  );
+  return { ok: true, data: { autoRejected: losers.size } };
+}
+
+/** Only from `pending`, before the start; overlapping `pending` requests become `rejected`. */
+export function approveRoomRequest(id: string, note: string | null = null, now = new Date()) {
+  return decide("approve", id, note, now);
+}
+
+/** Only from `pending`; the note is required, so the student knows why. */
+export function rejectRoomRequest(id: string, note: string, now = new Date()) {
+  return decide("reject", id, note, now);
+}
+
+/** The admin takes back an approval (the room is needed elsewhere); the note is required. */
+export function cancelApprovedRoomRequest(id: string, note: string, now = new Date()) {
+  return decide("cancel_approved", id, note, now);
+}
+
+/**
+ * Demo only: a few requests from other students, so the admin page has something to show on
+ * an empty demo (two on the same interval, one in the holidays when there are some within 30
+ * days, one for more people than seats, one for FSEGA that an FMI admin does not see). The seed of TODO-69 does the same on Supabase.
+ */
+export function addDemoRoomRequests(now: Date = new Date()): void {
+  const today = bucharestDate(now);
+  // The first day 4..29 days ahead whose timetable is not known (holidays), else a week ahead.
+  const unknownDay =
+    Array.from({ length: 26 }, (_, index) => index + 4).find(
+      (days) => teachingWeek(bucharestToUtc(addDays(today, days), "12:00")) === null,
+    ) ?? 7;
+  const at = (days: number, time: string) =>
+    bucharestToUtc(addDays(today, days), time).toISOString();
+  const row = (
+    suffix: string,
+    email: string,
+    roomId: string,
+    days: number,
+    from: string,
+    to: string,
+    attendees: number,
+    reason: string,
+  ): DemoRoomRequest => ({
+    id: `request-demo-${suffix}-${now.getTime().toString(36)}`,
+    email,
+    roomId,
+    startsAt: at(days, from),
+    endsAt: at(days, to),
+    attendees,
+    reason,
+    status: "pending",
+    decisionNote: null,
+    decidedAt: null,
+    decidedBy: null,
+    createdAt: now.toISOString(),
+  });
+  writeState([
+    ...readState(),
+    row(
+      "a",
+      "ana.pop@stud.ubbcluj.ro",
+      "c-510",
+      2,
+      "18:00",
+      "20:00",
+      12,
+      "Repetăm prezentarea pentru proiectul colectiv și avem nevoie de proiector.",
+    ),
+    row(
+      "b",
+      "mihai.ionescu@stud.ubbcluj.ro",
+      "c-510",
+      2,
+      "19:00",
+      "21:00",
+      25,
+      "Sesiune de pregătire pentru examenul de algoritmi, cu tot anul.",
+    ),
+    row(
+      "c",
+      "ioana.marin@stud.ubbcluj.ro",
+      "c-512",
+      unknownDay,
+      "10:00",
+      "12:00",
+      8,
+      "Întâlnirea echipei de robotică pentru concursul din ianuarie.",
+    ),
+    row(
+      "d",
+      "radu.matei@stud.ubbcluj.ro",
+      "l-001",
+      3,
+      "16:00",
+      "18:00",
+      40,
+      "Atelier de Git pentru studenții din anul întâi, organizat de liga studenților.",
+    ),
+    ...rooms
+      .filter((room) => facultyOfRoom(room.id) === "FSEGA")
+      .slice(0, 1)
+      .map((room) =>
+        row(
+          "e",
+          "elena.stan@stud.ubbcluj.ro",
+          room.id,
+          2,
+          "18:00",
+          "20:00",
+          10,
+          "Pregătim studiul de caz pentru seminarul de marketing.",
+        ),
+      ),
+  ]);
 }
