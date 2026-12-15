@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ShareOnWhatsApp } from "@/features/dorm/components/ShareOnWhatsApp";
 import { formatDateTime } from "@/features/dorm/lib/time";
-import type { Announcement } from "@/features/dorm/mock/types";
+import type { Announcement } from "@/features/dorm/types";
 import type { Messages } from "@/lib/i18n/messages";
 import { useLocale, useMessages } from "@/lib/i18n/use-locale";
 

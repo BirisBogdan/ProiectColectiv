@@ -22,10 +22,8 @@ import {
   type QueryResult,
 } from "./types";
 
-// Same limits as the announcements checks in TODO-48.
-export const TITLE_MIN = 3;
-export const TITLE_MAX = 100;
-export const BODY_MAX = 1000;
+import { BODY_MAX, TITLE_MAX, TITLE_MIN } from "../lib/announcements";
+
 /** "Cel mult 3 anunțuri de om pe zi": the last 24 hours, deleted ones included. */
 export const MAX_ANNOUNCEMENTS_PER_DAY = 3;
 

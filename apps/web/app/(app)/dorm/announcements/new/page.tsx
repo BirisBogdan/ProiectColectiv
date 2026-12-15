@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getMyDorm } from "@/features/dorm/backend";
 import { AnnouncementForm } from "@/features/dorm/components/AnnouncementForm";
-import type { MyDorm } from "@/features/dorm/mock/types";
+import type { MyDorm } from "@/features/dorm/types";
 import { useMessages } from "@/lib/i18n/use-locale";
 
 export default function NewAnnouncementPage() {

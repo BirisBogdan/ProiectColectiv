@@ -18,7 +18,7 @@ import {
 import { DEMO_OTP, verifyCode } from "@/features/dorm/mock/auth";
 import { redeemInvite } from "@/features/dorm/mock/invites";
 import { resetDemo } from "@/features/dorm/mock/store";
-import type { Announcement, NewAnnouncement } from "@/features/dorm/mock/types";
+import type { Announcement, NewAnnouncement } from "@/features/dorm/types";
 import { messages } from "@/lib/i18n/messages";
 import { stubBrowserStorage } from "./dorm-test-storage";
 

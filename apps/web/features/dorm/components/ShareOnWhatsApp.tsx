@@ -1,4 +1,4 @@
-import type { Announcement } from "@/features/dorm/mock/types";
+import type { Announcement } from "@/features/dorm/types";
 import type { Messages } from "@/lib/i18n/messages";
 
 // "Trimite pe WhatsApp" (TODO-54): the first step towards the dorm's WhatsApp groups, with no
