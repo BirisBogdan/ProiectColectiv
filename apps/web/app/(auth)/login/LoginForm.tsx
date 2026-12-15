@@ -5,8 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { DEMO_OTP, IS_DEMO, sendCode, verifyCode } from "@/features/dorm/backend";
-import { isStudentEmail, normalizeOtp, safeNextPath } from "@/features/dorm/lib/auth";
+import {
+  ADMIN_AFTER_LOGIN,
+  isSignInEmail,
+  normalizeOtp,
+  safeNextPath,
+} from "@/features/dorm/lib/auth";
 import { useSession } from "@/features/dorm/use-session";
+import { getMyAdminFaculties } from "@/features/rooms/request-source";
 import { useMessages } from "@/lib/i18n/use-locale";
 
 type Step = "email" | "code";
@@ -19,7 +25,8 @@ export function LoginForm() {
   const t = useMessages();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = safeNextPath(searchParams.get("next"));
+  const askedNext = searchParams.get("next");
+  const next = safeNextPath(askedNext);
   const session = useSession();
   const id = useId();
   const [step, setStep] = useState<Step>("email");
@@ -31,17 +38,31 @@ export function LoginForm() {
   );
   const codeRef = useRef<HTMLInputElement>(null);
 
-  // Already signed in (or just signed in): straight to where the user was going.
+  // Already signed in (or just signed in): straight to where the user was going. Without a
+  // `next`, a faculty_admin goes to the request queue instead of /dorm (TODO-75).
   useEffect(() => {
-    if (session) router.replace(next);
-  }, [session, next, router]);
+    if (!session) return;
+    if (askedNext) {
+      router.replace(next);
+      return;
+    }
+    let live = true;
+    void getMyAdminFaculties()
+      .catch(() => [])
+      .then((faculties) => {
+        if (live) router.replace(faculties.length > 0 ? ADMIN_AFTER_LOGIN : next);
+      });
+    return () => {
+      live = false;
+    };
+  }, [session, askedNext, next, router]);
 
   useEffect(() => {
     if (step === "code") codeRef.current?.focus();
   }, [step]);
 
   async function requestCode() {
-    if (!isStudentEmail(email)) {
+    if (!isSignInEmail(email)) {
       setError("notStudent");
       return;
     }

@@ -53,8 +53,18 @@ afterEach(() => {
 });
 
 describe("proxy.ts", () => {
-  it("runs only on /dorm, so /rooms stays public", () => {
-    expect(config.matcher).toEqual(["/dorm", "/dorm/:path*"]);
+  it("runs on /dorm and the request pages, so /rooms and /rooms/[id] stay public", () => {
+    // TODO-75 adds /admin, /rooms/requests and /rooms/[id]/request.
+    expect(config.matcher).toEqual([
+      "/dorm",
+      "/dorm/:path*",
+      "/admin",
+      "/admin/:path*",
+      "/rooms/requests",
+      "/rooms/:id/request",
+    ]);
+    expect(config.matcher).not.toContain("/rooms");
+    expect(config.matcher).not.toContain("/rooms/:path*");
   });
 
   it("sends /dorm without a session to /login?next=/dorm", async () => {
