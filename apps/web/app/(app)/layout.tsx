@@ -50,7 +50,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-canvas/95 backdrop-blur">
-        <div className={`flex h-14 items-center justify-between gap-4 ${PAGE_WIDTH}`}>
+        {/* Tighter gaps on phones: at 360px every item has to fit on one line, also in the
+            wider fallback font CI renders with (Inter is not installed there). */}
+        <div className={`flex h-14 items-center justify-between gap-2 sm:gap-4 ${PAGE_WIDTH}`}>
           <Link href="/" className="flex items-center gap-2.5 rounded-sm text-sm font-semibold">
             <span
               aria-hidden
@@ -60,7 +62,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </span>
             <span className="hidden sm:inline">StudyRoom Finder</span>
           </Link>
-          <nav className="flex items-center gap-1 sm:gap-5">
+          <nav className="flex items-center gap-0.5 sm:gap-5">
             {links.map(({ href, label, iconOnPhone, active }) => (
               <Link
                 key={href}
