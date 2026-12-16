@@ -87,7 +87,7 @@
 | TODO-69 | `[DONE]` | Backend | Cererile de sală: tabelul `room_requests` și trimiterea de către student | Darius         |
 | TODO-70 | `[DONE]`    | Backend | Decizia adminului: aprobă, respinge, anulează | Diana      |
 | TODO-71 | `[DONE]`    | Backend | O cerere aprobată ocupă sala: starea, săptămâna și lista | Diana     |
-| TODO-72 | `[ ]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | _(liber)_      |
+| TODO-72 | `[~]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | Alexia         |
 | TODO-73 | `[~]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | Raul           |
 | TODO-74 | `[DONE]` | Frontend | „Cererile mele”: statusul și răspunsul decanatului | Tudor          |
 | TODO-75 | `[DONE]` | Frontend | Pagina adminului: cererile de aprobat și login-ul pentru personal | Bogdan         |
@@ -1882,9 +1882,9 @@ TODO-69 pe `main`.
 - [ ] Nici API-ul public, nici pagina nu conțin numele studentului sau motivul (verificat în răspunsul JSON, pus în PR).
 - [ ] `supabase test db`, `pnpm typecheck`, `pnpm test:run` trec. PR revizuit de cine are TODO-74.
 
-### TODO-72 `[ ]` Emailurile: cererea nouă pentru admin, răspunsul pentru student
+### TODO-72 `[~]` Emailurile: cererea nouă pentru admin, răspunsul pentru student
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be20-request-emails` · **Backlog:** #44 (refolosit), #10 (parțial)
+**Asignat:** Alexia · **Branch:** `feat/srf-be20-request-emails` · **Backlog:** #44 (refolosit), #10 (parțial)
 
 #### De ce
 Adminul nu stă cu aplicația deschisă, iar studentul trebuie să afle răspunsul „cumva”. Emailul e cel mai simplu canal pe care îl avem deja (TODO-47); push-ul (backlog #10) nu există încă.
