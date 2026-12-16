@@ -80,7 +80,23 @@ Răspunde la întrebarea „unde pot învăța acum?”.
 
 **În lucru (etapa „demo 2”, TODO-68..76):** un cont de administrator de facultate (`faculty_admin`) și „Cere sala”, adică studentul sau profesorul cere o sală, iar adminul aprobă sau respinge. Tabelele `room_requests` și rolul `faculty_admin` există (TODO-68, 69); decizia adminului, emailurile și paginile sunt încă de făcut.
 
-> _Capturi de ecran (de adăugat în `docs/img/`):_ `rooms-list.png`, `room-detail.png`, `room-week.png`, `room-plan.png`.
+**Lista de săli**, cu starea fiecărei săli și bara de timp a zilei:
+
+![Lista de săli](img/rooms-list.png)
+
+**Pagina unei săli**, cu dotările, orarul de azi și butoanele „Sunt aici", „Raportează o problemă" și „Cere sala":
+
+![Pagina unei săli](img/room-detail.png)
+
+**Orarul săptămânii** pentru o sală:
+
+![Orarul săptămânii](img/room-week.png)
+
+**Planul clădirii**, pe etaje (schemă orientativă, nu planul real):
+
+![Planul clădirii](img/room-plan.png)
+
+_Capturile sunt făcute pe datele demonstrative._
 
 ## Modulul C: Cămin / Dorm Manager
 
@@ -107,7 +123,31 @@ Pentru rezidenții din Hașdeu și Economica. Paginile sunt în `apps/web/app/(a
 - **Cheltuieli:** balanțele între colegii de cameră se calculează în baza de date; se pot șterge doar de cine le-a adăugat, în 48 de ore.
 - **Reminder:** un email la 30 de minute înainte de slot, o singură dată pentru fiecare rezervare, doar dacă studentul n-a debifat opțiunea.
 
-> _Capturi de ecran (de adăugat în `docs/img/`):_ `dorm-home.png`, `dorm-laundry.png`, `dorm-reports.png`, `dorm-announcements.png`, `dorm-expenses.png`, `dorm-loans.png`.
+**Pagina principală a căminului**, cu cele cinci module:
+
+![Pagina principală a căminului](img/dorm-home.png)
+
+**Spălătoria**: rezervarea, reminderul pe email cu 30 de minute înainte și adăugarea în calendar:
+
+![Spălătoria](img/dorm-laundry.png)
+
+**Raportări către administrator**:
+
+![Raportări](img/dorm-reports.png)
+
+**Anunțuri** pentru etaj sau pentru tot căminul:
+
+![Anunțuri](img/dorm-announcements.png)
+
+**Cheltuieli** împărțite între colegi de cameră, cu balanța fiecăruia:
+
+![Cheltuieli](img/dorm-expenses.png)
+
+**Împrumuturi** între vecini:
+
+![Împrumuturi](img/dorm-loans.png)
+
+_Capturile sunt făcute pe datele demonstrative; numele sunt fictive._
 
 ## Modelul de date
 
