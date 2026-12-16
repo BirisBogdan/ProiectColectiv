@@ -370,3 +370,56 @@ insert into public.room_requests (
     35, 'Sesiune de întrebări și recapitulare înainte de colocviu.',
     'pending', null, null, null, null, now() - interval '5 days'
   );
+
+-- TODO-72: where the emails about room requests go. The ".test" domain cannot receive email, so a
+-- local run never writes to a real person. The real address comes with OQ (the secretariat or the
+-- dean's office of each faculty), added with SQL by whoever runs the project.
+insert into public.faculty_admin_contacts (faculty_id, email, name) values
+  ('FMI', 'secretariat.fmi@example.test', 'Secretariatul FMI (demo)');
+
+-- TODO-72, local only: calls the room-request-email Edge Function when a request is created and
+-- when its status changes. Created after the demo requests above, so seeding them sends nothing.
+-- Same idea as the report webhook of TODO-47: on a hosted project the same call is a Database
+-- Webhook made in the dashboard (Database > Webhooks, on insert and on update), with its own URL
+-- and the same secret as the function's WEBHOOK_SECRET. Whatever goes wrong here must never stop a
+-- request or a decision from being saved: the error is caught and only reported as a warning.
+do $do$
+begin
+  if to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
+    raise notice 'pg_net not found: the room request email webhook is not installed';
+    return;
+  end if;
+
+  create function public.local_notify_room_request_email()
+  returns trigger
+  language plpgsql
+  security definer
+  set search_path = ''
+  as $fn$
+  begin
+    -- An update that does not change the status (the student marking requests as seen, for
+    -- example) sends nothing.
+    if tg_op = 'UPDATE' and old.status is not distinct from new.status then
+      return new;
+    end if;
+    begin
+      perform net.http_post(
+        url := 'http://host.docker.internal:54321/functions/v1/room-request-email',
+        body := jsonb_build_object('type', tg_op, 'table', 'room_requests', 'record', to_jsonb(new)),
+        headers := '{"Content-Type": "application/json", "x-webhook-secret": "local-dev-secret"}'::jsonb,
+        timeout_milliseconds := 5000
+      );
+    exception when others then
+      raise warning 'room request email webhook failed: %', sqlerrm;
+    end;
+    return new;
+  end;
+  $fn$;
+
+  revoke all on function public.local_notify_room_request_email() from public, anon, authenticated;
+
+  create trigger room_request_email_webhook
+    after insert or update of status on public.room_requests
+    for each row execute function public.local_notify_room_request_email();
+end
+$do$;
