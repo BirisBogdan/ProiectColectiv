@@ -10,9 +10,9 @@ UBB Campus este o aplicație web instalabilă pe telefon (PWA) pentru studenții
 
 | Modul | Pentru ce | Stare |
 |---|---|---|
-| **A. StudyRoom Finder** | Ce săli din FMI sunt libere acum, calculat din orarul facultății și din check-in-urile studenților | funcțional; „Cere sala” și pagina adminului de facultate sunt în lucru |
+| **A. StudyRoom Finder** | Ce săli din FMI sunt libere acum, calculat din orarul facultății și din check-in-urile studenților | funcțional; cererile de sală (formularul „Cere sala”, „Cererile mele”, pagina adminului de facultate) sunt făcute pe date demo, iar decizia adminului în baza de date, starea sălii și emailurile sunt în lucru |
 | **B. Tutor / Skill-Swap** | Studenții din anii mari ajută la materiile grele | neînceput |
-| **C. Cămin / Dorm Manager** | Pentru rezidenții din Hașdeu și Economica: spălătorie, raportări către administrator, anunțuri, cheltuieli, împrumuturi | funcțional pe datele demo; ștergerea contului cu toate tabelele căminului e în lucru |
+| **C. Cămin / Dorm Manager** | Pentru rezidenții din Hașdeu și Economica: spălătorie, raportări către administrator, anunțuri, cheltuieli, împrumuturi | funcțional pe datele demo și pe Supabase local |
 
 Fiecare modul are o listă **MVP** (ce construim întâi) și una **Extra** (ce adăugăm după ce validăm MVP-ul cu studenți reali; extra-urile sunt `[POSTPONED]` în `TODO.md`).
 
@@ -78,7 +78,7 @@ Răspunde la întrebarea „unde pot învăța acum?”.
 
 **Fluxul principal.** Orarul vine din importer. O funcție SQL, `room_status`, calculează dacă o sală e liberă acum, ținând cont de săptămâna pară / impară și de perioada de cursuri (`teaching_periods`). Studenții pot semnala că sunt într-o sală (check-in); numărul de persoane se vede la toată lumea, **fără să se spună cine sunt**.
 
-**În lucru (etapa „demo 2”, TODO-68..76):** un cont de administrator de facultate (`faculty_admin`) și „Cere sala”, adică studentul sau profesorul cere o sală, iar adminul aprobă sau respinge. Tabelele `room_requests` și rolul `faculty_admin` există (TODO-68, 69); decizia adminului, emailurile și paginile sunt încă de făcut.
+**În lucru (etapa „demo 2”, TODO-68..76):** un cont de administrator de facultate (`faculty_admin`) și „Cere sala”, adică studentul sau profesorul cere o sală, iar adminul aprobă sau respinge. Sunt gata rolul `faculty_admin` și tabelul `room_requests` (TODO-68, 69), „Cererile mele” (74) și pagina adminului (75), acestea două pe date demo. În lucru: formularul „Cere sala” (73) și QA-ul cu scenariul pentru demo 2 (76). De făcut: decizia adminului în baza de date (70), o cerere aprobată care ocupă sala (71) și emailurile (72).
 
 **Lista de săli**, cu starea fiecărei săli și bara de timp a zilei:
 
@@ -107,13 +107,13 @@ Pentru rezidenții din Hașdeu și Economica. Paginile sunt în `apps/web/app/(a
 | Login cu cod pe email, doar `@stud.ubbcluj.ro` | `/login` | gata |
 | Alăturare la cameră prin cod de invitație (aleator, expiră, se poate revoca) | `/dorm` | gata |
 | Spălătoria: sloturi de 90 de minute, rezervare, anulare, mașini defecte | `/dorm/laundry` | gata |
-| Reminder înainte de spălătorie (email, fișier `.ics`) | `/dorm/laundry` | cod gata; verificarea manuală (QA) neterminată (TODO-57) |
+| Reminder înainte de spălătorie (email, fișier `.ics`) | `/dorm/laundry` | gata (TODO-57); lista de verificare manuală e în `docs/qa/dorm-manager.md` |
 | Raportări către administrator, cu categorie, poză și status | `/dorm/reports` | gata |
 | Email automat către administrator din raport | funcția `maintenance-report-email` | gata; adresa reală a administratorului lipsește (OQ-3), local emailul apare în log |
 | Anunțuri pe etaj sau cămin, cu „Trimite pe WhatsApp” | `/dorm/announcements` | gata |
 | Cheltuieli pe cameră și „cine cui datorează” | `/dorm/expenses` | gata |
 | Împrumutul de obiecte între vecini | `/dorm/loans` | gata |
-| Consimțământ GDPR și „Șterge-mi contul” | `/consent`, `/settings/account` | consimțământul e gata; ștergerea contului cu toate tabelele căminului e în lucru (TODO-62) |
+| Consimțământ GDPR și „Șterge-mi contul” | `/consent`, `/settings/account` | gata (TODO-61, 62, 65), inclusiv ștergerea contului cu toate tabelele căminului |
 
 **Regulile din baza de date, pe scurt:**
 
@@ -203,7 +203,7 @@ erDiagram
 
 - **Doar adrese `@stud.ubbcluj.ro`** pot crea cont (verificat într-un hook al bazei de date, nu doar în formular).
 - **Consimțământ explicit** la înregistrare, cu versiunea politicii (`consents`, `/privacy`); scrierile din cămin sunt refuzate de baza de date dacă nu există consimțământul curent.
-- **Ștergerea contului** (`delete_my_account`) trebuie să acopere toate tabelele cu date personale; partea pentru tabelele căminului este în lucru (TODO-62).
+- **Ștergerea contului** (`delete_my_account`) trebuie să acopere toate tabelele cu date personale; funcția acoperă și tabelele căminului (TODO-62).
 - **Cheile secrete** nu se pun în repo: `.env.local` și `supabase/functions/.env` sunt ignorate de git. Emailurile reale (Resend) cer cont și adresa administratorului (OQ-3); fără cheie, emailul se scrie doar în logul funcției.
 
 ## Cum o pornești local
@@ -276,13 +276,13 @@ Fiecare item din `TODO.md` are un singur responsabil. Pe scurt, pe persoane (num
 
 | Persoană | Ce a făcut |
 |---|---|
-| **Alexia** | Motorul de stare al sălilor (TODO-03), importerul de orar: parserul FMI, scrierea în Supabase cu loturi și verificări, săptămâni pare / impare (TODO-12, 19, 27); raportarea problemelor dintr-o sală (36); emailul automat către administratorul căminului (47); paginile căminului pe Supabase în mod implicit (63); reminderul pentru spălătorie (57, în verificare) |
+| **Alexia** | Motorul de stare al sălilor (TODO-03), importerul de orar: parserul FMI, scrierea în Supabase cu loturi și verificări, săptămâni pare / impare (TODO-12, 19, 27); raportarea problemelor dintr-o sală (36); emailul automat către administratorul căminului (47); paginile căminului pe Supabase în mod implicit (63); reminderul pentru spălătorie (57); documentația proiectului (67) |
 | **Diana** | Orarul și detaliul sălii (04), check-in-ul și trecerea lui pe baza de date (09, 34), orarul pe săptămână (20), importerul care descarcă singur orarul (26), catalogul real al sălilor (28), aplicația pe Supabase (31), verificarea backendului căminului (59), consimțământul GDPR (61) |
 | **Darius** | Lista sălilor (02), Supabase local și prima migrație (17), `room_schedule` și `room_status` (18), codurile de invitație (43), rezervările la spălătorie (44), rolul `faculty_admin` și cererile de sală (68, 69) |
-| **Luca** | Filtrul „liberă cel puțin N ore” (10), planul clădirii (11), backendul pentru raportări, anunțuri, cheltuieli și împrumuturi (46, 48, 49, 50); ștergerea contului (62, în lucru) |
-| **Buruian Bogdan** | Aplicația instalabilă (23), `room_status` în SQL (30), `room_checkins` (33), login și `profiles` (41), tabelele căminului (42), mașinile de spălat (45), consimțământul și „Șterge-mi contul” în aplicație (65) |
-| **Bogdan** | Fundația tipurilor (01), filtrele (08, 16), planul clădirii în aplicație (15), login, spălătorie și raportări în aplicație (51, 52, 53) |
-| **Tudor** | Layout și navigare (05), butonul de check-in (13), traducerile RO / EN (22), testele Playwright pentru săli și cămin (24, 64), „Raportează o problemă” (37), cheltuieli și împrumuturi în aplicație (55, 56) |
+| **Luca** | Filtrul „liberă cel puțin N ore” (10), planul clădirii (11), backendul pentru raportări, anunțuri, cheltuieli și împrumuturi (46, 48, 49, 50); ștergerea contului cu toate tabelele căminului (62) |
+| **Buruian Bogdan** | Aplicația instalabilă (23), `room_status` în SQL (30), `room_checkins` (33), login și `profiles` (41), tabelele căminului (42), mașinile de spălat (45), consimțământul și „Șterge-mi contul” în aplicație (65); QA și scenariul pentru demo 2 (76, în lucru) |
+| **Bogdan** | Fundația tipurilor (01), filtrele (08, 16), planul clădirii în aplicație (15), login, spălătorie și raportări în aplicație (51, 52, 53), pagina adminului de facultate (75) |
+| **Tudor** | Layout și navigare (05), butonul de check-in (13), traducerile RO / EN (22), testele Playwright pentru săli și cămin (24, 64), „Raportează o problemă” (37), cheltuieli și împrumuturi în aplicație (55, 56), „Cererile mele” (74) |
 | **Raul** | Lista de săli (06), orarul pe săptămână în aplicație (21), restul textelor pe i18n (25), check-in-uri live (35), anunțurile cu „Trimite pe WhatsApp” (54); „Cere sala” (73, în lucru) |
 | **Bogdan Buruian** | Detaliul sălii (07) și semnalul „persoane aici” cu lista care se actualizează singură (14) |
 
