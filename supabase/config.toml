@@ -421,6 +421,10 @@ verify_jwt = false
 [functions.laundry-reminders]
 verify_jwt = false
 
+# TODO-72: called by a Database Webhook on room_requests, same shared secret as above.
+[functions.room-request-email]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

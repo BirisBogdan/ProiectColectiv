@@ -1,7 +1,8 @@
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-
+  
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -74,7 +75,7 @@ isOneToOne: false
                     "accepted_at"?: string,"policy_version"?: string,"user_id"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"dorm_admin_contacts": {
                   Row: {
@@ -168,7 +169,7 @@ isOneToOne: false
                     "campus"?: string,"created_at"?: string,"id"?: string,"name"?: string,"slug"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"expense_splits": {
                   Row: {
@@ -222,7 +223,27 @@ isOneToOne: false
                     "id"?: string,"name"?: string
                   }
                   Relationships: [
-
+                    
+                  ]
+                },"faculty_admin_contacts": {
+                  Row: {
+                    "email": string,"faculty_id": string,"name": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "email": string,"faculty_id": string,"name"?: string | null
+                  }
+                  Update: {
+                    "email"?: string,"faculty_id"?: string,"name"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "faculty_admin_contacts_faculty_id_fkey"
+      columns: ["faculty_id"]
+isOneToOne: true
+      referencedRelation: "faculties"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"laundry_bookings": {
                   Row: {
@@ -342,7 +363,7 @@ isOneToOne: false
                     "created_at"?: string,"display_name"?: string,"id"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"room_checkins": {
                   Row: {
@@ -398,14 +419,14 @@ isOneToOne: false
                   ]
                 },"room_requests": {
                   Row: {
-                    "attendees": number,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"ends_at": string,"faculty_id": string,"id": string,"reason": string,"requested_by": string,"room_id": string,"starts_at": string,"status": string,"student_seen_at": string | null
+                    "attendees": number,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"ends_at": string,"faculty_id": string,"id": string,"notified_status": string | null,"reason": string,"requested_by": string,"room_id": string,"starts_at": string,"status": string,"student_seen_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attendees": number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_at": string,"faculty_id": string,"id"?: string,"reason": string,"requested_by": string,"room_id": string,"starts_at": string,"status"?: string,"student_seen_at"?: string | null
+                    "attendees": number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_at": string,"faculty_id": string,"id"?: string,"notified_status"?: string | null,"reason": string,"requested_by": string,"room_id": string,"starts_at": string,"status"?: string,"student_seen_at"?: string | null
                   }
                   Update: {
-                    "attendees"?: number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_at"?: string,"faculty_id"?: string,"id"?: string,"reason"?: string,"requested_by"?: string,"room_id"?: string,"starts_at"?: string,"status"?: string,"student_seen_at"?: string | null
+                    "attendees"?: number,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"ends_at"?: string,"faculty_id"?: string,"id"?: string,"notified_status"?: string | null,"reason"?: string,"requested_by"?: string,"room_id"?: string,"starts_at"?: string,"status"?: string,"student_seen_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -552,7 +573,7 @@ isOneToOne: false
                     "end_date"?: string,"id"?: number,"start_date"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"user_roles": {
                   Row: {
@@ -589,7 +610,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-
+                    
                   ]
                 },"room_recent_reports": {
                   Row: {
@@ -744,6 +765,7 @@ isOneToOne: false
 "ends_at": string,
 "faculty_id": string,
 "id": string,
+"notified_status": string | null,
 "reason": string,
 "requested_by": string,
 "room_id": string,
@@ -996,11 +1018,11 @@ export type CompositeTypes<
 export const Constants = {
   "graphql_public": {
           Enums: {
-
+            
           }
         },"public": {
           Enums: {
-
+            
           }
         }
 } as const
