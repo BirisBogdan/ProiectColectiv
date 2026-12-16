@@ -626,6 +626,14 @@ isOneToOne: false
 "add_laundry_machine":
 { Args: { "p_dorm_id"?: string,"p_kind": string,"p_label": string }; Returns: string
                            },
+"admin_room_requests":
+{ Args: { "p_from"?: string,"p_status"?: string,"p_to"?: string }; Returns: {
+              "attendees": number,"building_id": string,"building_name": string,"capacity": number,"created_at": string,"decided_at": string,"decision_note": string,"effective_status": string,"ends_at": string,"faculty_id": string,"id": string,"overlapping_pending": number,"reason": string,"room_code": string,"room_id": string,"schedule_unknown": boolean,"starts_at": string,"status": string,"student_name": string
+            }[]
+                           },
+"approve_room_request":
+{ Args: { "p_id": string,"p_note"?: string }; Returns: number
+                           },
 "ask_to_borrow":
 { Args: { "p_item": string,"p_needed_until"?: string,"p_note"?: string }; Returns: string
                            },
@@ -636,6 +644,9 @@ isOneToOne: false
 { Args: { "p_machine_id": string,"p_starts_at": string }; Returns: {
               "cancel_reason": string,"ends_at": string,"id": string,"machine_id": string,"machine_label": string,"starts_at": string,"status": string
             }[]
+                           },
+"cancel_approved_room_request":
+{ Args: { "p_id": string,"p_note": string }; Returns: undefined
                            },
 "cancel_laundry_booking":
 { Args: { "p_booking_id": string }; Returns: undefined
@@ -723,6 +734,29 @@ isOneToOne: false
 "loan_request_lifetime":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"lock_room_request_for_decision":
+{ Args: { "p_id": string }; Returns: {
+              "attendees": number,
+"created_at": string,
+"decided_at": string | null,
+"decided_by": string | null,
+"decision_note": string | null,
+"ends_at": string,
+"faculty_id": string,
+"id": string,
+"reason": string,
+"requested_by": string,
+"room_id": string,
+"starts_at": string,
+"status": string,
+"student_seen_at": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "room_requests"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "mark_my_room_requests_seen":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -775,6 +809,9 @@ isOneToOne: false
 "redeem_dorm_invite":
 { Args: { "p_code": string }; Returns: string
                            },
+"reject_room_request":
+{ Args: { "p_id": string,"p_note": string }; Returns: undefined
+                           },
 "reject_schedule_batch":
 { Args: { "p_faculty_id": string,"p_reason": string,"p_row_count": number }; Returns: number
                            },
@@ -786,6 +823,9 @@ isOneToOne: false
                            },
 "report_room_problem":
 { Args: { "p_kind": string,"p_note"?: string,"p_room_id": string }; Returns: string
+                           },
+"required_decision_note":
+{ Args: { "p_note": string }; Returns: string
                            },
 "revoke_dorm_invite":
 { Args: { "p_code": string }; Returns: undefined
