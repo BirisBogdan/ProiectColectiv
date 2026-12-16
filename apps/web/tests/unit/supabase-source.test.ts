@@ -8,7 +8,8 @@ import { getRoomsSource, setRoomsSource } from "@/features/rooms/server/source";
 import { supabaseSource } from "@/features/rooms/server/supabase-source";
 
 // TODO-31: the Supabase side of the rooms source, on a fake client. The SQL behind it
-// (rooms_with_status, room_day_entries) is tested by supabase/tests/rooms_public_read.test.sql;
+// (rooms_with_status, room_day_entries) is tested by supabase/tests/rooms_public_read.test.sql,
+// the approved requests (room_approved_intervals, TODO-71) by room_status.test.sql;
 // tests/integration/ runs the whole path against a local Supabase.
 
 const MONDAY = new Date("2026-11-02T10:30:00+02:00");
@@ -96,18 +97,38 @@ const SCHEDULE_ROWS = [
   },
 ];
 
+/** room_approved_intervals: the approved requests of the week (TODO-71). */
+const APPROVED_ROWS = [
+  { room_id: "c-510", day: 1, start_time: "16:00", end_time: "18:00" },
+  { room_id: "c-510", day: 3, start_time: "18:00", end_time: "20:00" },
+];
+
+const reserved = (day: number, start: string, end: string) => ({
+  roomId: "c-510",
+  day,
+  start,
+  end,
+  subject: "Rezervată",
+  group: "",
+  kind: "approved_request",
+});
+
 type Result = { data: unknown; error: { message: string } | null };
 
 /** Just enough of the Supabase client for supabase-source.ts: rpc() and from().select().eq().order().maybeSingle(). */
-function fakeClient(opts: { failRpc?: boolean } = {}) {
+function fakeClient(opts: { failRpc?: boolean; failOn?: string; approved?: unknown[] } = {}) {
   const calls: { kind: string; name: string; args?: unknown; eq?: [string, unknown][] }[] = [];
 
   function rpc(name: string, args: Record<string, unknown>) {
     calls.push({ kind: "rpc", name, args });
-    if (opts.failRpc) return Promise.resolve<Result>({ data: null, error: { message: "boom" } });
+    if (opts.failRpc || opts.failOn === name) return Promise.resolve<Result>({ data: null, error: { message: "boom" } });
     const id = args.p_room_id as string | undefined;
-    const rows =
-      name === "rooms_with_status" ? ROOM_ROWS : name === "room_day_entries" ? DAY_ROWS : [];
+    const tables: Record<string, unknown[]> = {
+      rooms_with_status: ROOM_ROWS,
+      room_day_entries: DAY_ROWS,
+      room_approved_intervals: opts.approved ?? [],
+    };
+    const rows = (tables[name] ?? []) as { id?: string; room_id?: string }[];
     const byRoom = (r: { id?: string; room_id?: string }) =>
       id === undefined || (r.id ?? r.room_id) === id;
     return Promise.resolve<Result>({ data: rows.filter(byRoom), error: null });
@@ -187,7 +208,7 @@ describe("supabaseSource", () => {
   });
 
   it("reads the week from room_schedule with HH:MM times and odd/even as `weeks`", async () => {
-    const entries = await supabaseSource(fakeClient().client).weekEntries("c-510");
+    const entries = await supabaseSource(fakeClient().client).weekEntries("c-510", MONDAY);
     expect(entries).toEqual([
       {
         roomId: "c-510",
@@ -207,6 +228,33 @@ describe("supabaseSource", () => {
         weeks: "even",
       },
     ]);
+  });
+
+  it("adds the requests approved in that week to the week, without personal data (TODO-71)", async () => {
+    const { client, calls } = fakeClient({ approved: APPROVED_ROWS });
+    const entries = await supabaseSource(client).weekEntries("c-510", MONDAY);
+    expect(entries.filter((e) => e.kind)).toEqual([
+      reserved(1, "16:00", "18:00"),
+      reserved(3, "18:00", "20:00"),
+    ]);
+    expect(entries.filter((e) => !e.kind)).toHaveLength(2);
+    expect(calls.find((c) => c.name === "room_approved_intervals")?.args).toEqual({
+      p_at: "2026-11-02T08:30:00.000Z",
+      p_room_id: "c-510",
+    });
+  });
+
+  it("adds only today's approved requests to the day (TODO-71)", async () => {
+    const source = supabaseSource(fakeClient({ approved: APPROVED_ROWS }).client);
+    expect((await source.entriesOn(MONDAY)).filter((e) => e.kind)).toEqual([
+      reserved(1, "16:00", "18:00"),
+    ]);
+  });
+
+  it("throws when the approved requests cannot be read, instead of showing the room as free", async () => {
+    const source = supabaseSource(fakeClient({ failOn: "room_approved_intervals" }).client);
+    await expect(source.entriesOn(MONDAY)).rejects.toThrow(/room_approved_intervals: boom/);
+    await expect(source.weekEntries("c-510", MONDAY)).rejects.toThrow(/room_approved_intervals/);
   });
 
   it("knows which rooms exist", async () => {

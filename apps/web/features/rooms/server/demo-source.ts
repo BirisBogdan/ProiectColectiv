@@ -8,7 +8,8 @@ import { computeStatus } from "./status";
 // The demo data of features/rooms/data/ behind the same interface as Supabase (TODO-31).
 // Used only by the unit tests and the end-to-end tests (ROOMS_DATA_SOURCE=demo), which run
 // without a database. Status comes from computeStatus, the TypeScript twin of the SQL function
-// room_status: the pgTAP tests check that both give the same answers.
+// room_status: the pgTAP tests check that both give the same answers. The approved request of
+// data/schedule.ts (TODO-71) is an entry like the others, so every function below includes it.
 
 function rowsAt(now: Date): RoomRow[] {
   const names = new Map(buildings.map((b) => [b.id, b.name]));

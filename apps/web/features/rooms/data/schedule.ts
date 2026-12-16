@@ -11,6 +11,9 @@ import type { ScheduleEntry } from "../types";
 //   2-i, s-12, a-101, l-001  a few classes each
 //   5-i, s-10  no classes at all
 //
+// One approved room request (TODO-71): c-512 on Thursday 16:00. A real request has a date; the
+// demo data has none, so here it comes back every week, also outside the teaching periods.
+//
 // Odd/even weeks (`weeks`): gamma on Thursday 12:00 only in even weeks; a-101 on Friday has a
 // different class at 10:00 (odd weeks) and 12:00 (even weeks).
 type Day = ScheduleEntry["day"];
@@ -62,6 +65,7 @@ export const scheduleEntries: ScheduleEntry[] = [
   entry("c-512", 3, "14:00", "16:00", PROG, "Seminar 222"),
   entry("c-512", 5, "10:00", "12:00", ALG, "Seminar 121"),
   entry("c-512", 5, "14:00", "16:00", BD, "Seminar 221"),
+  { ...entry("c-512", 4, "16:00", "18:00", "Rezervată", ""), kind: "approved_request" },
 
   // gamma: large lecture hall, two classes a day
   entry("gamma", 2, "08:00", "10:00", SDA, "Curs anul 2"),

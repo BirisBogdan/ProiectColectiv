@@ -86,7 +86,7 @@
 | TODO-68 | `[DONE]` | Backend | Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă | Darius         |
 | TODO-69 | `[DONE]` | Backend | Cererile de sală: tabelul `room_requests` și trimiterea de către student | Darius         |
 | TODO-70 | `[DONE]`    | Backend | Decizia adminului: aprobă, respinge, anulează | Diana      |
-| TODO-71 | `[ ]`    | Backend | O cerere aprobată ocupă sala: starea, săptămâna și lista | _(liber)_      |
+| TODO-71 | `[DONE]`    | Backend | O cerere aprobată ocupă sala: starea, săptămâna și lista | Diana     |
 | TODO-72 | `[ ]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | _(liber)_      |
 | TODO-73 | `[~]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | Raul           |
 | TODO-74 | `[DONE]` | Frontend | „Cererile mele”: statusul și răspunsul decanatului | Tudor          |
@@ -1858,9 +1858,9 @@ TODO-68 și TODO-69 pe `main`.
 - [ ] Ca admin demo, aprobi o cerere `pending`; studentul o vede `approved` cu nota, iar a doua cerere pe același interval e `rejected` cu nota automată.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-75.
 
-### TODO-71 `[ ]` O cerere aprobată ocupă sala: starea, săptămâna și lista
+### TODO-71 `[DONE]` O cerere aprobată ocupă sala: starea, săptămâna și lista
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be19-approved-requests-status` · **Backlog:** #19 (extins)
+**Asignat:** Diana · **Branch:** `feat/srf-be19-approved-requests-status` · **Backlog:** #19 (extins)
 
 #### De ce
 Dacă decanatul a aprobat sala pentru joi 16:00–18:00, nimeni altcineva (nici un student, nici un profesor care caută o sală pentru recuperare) nu trebuie să o vadă „liberă” atunci. Fără asta, aprobarea nu schimbă nimic în finder.

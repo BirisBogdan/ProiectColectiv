@@ -26,6 +26,9 @@ export interface ScheduleEntry {
   subject: string; // ex. "Structuri de date și algoritmi"
   group: string; // ex. "Seminar 211"
   weeks?: "odd" | "even"; // doar în săptămânile impare / pare; lipsa câmpului = în fiecare săptămână
+  // "approved_request" = o cerere aprobată de decanat (TODO-71): doar intervalul, niciodată cine sau
+  // de ce a cerut. Lipsa câmpului = "class".
+  kind?: "class" | "approved_request";
 }
 
 export interface StatusResult {

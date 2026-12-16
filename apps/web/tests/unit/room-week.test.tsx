@@ -48,6 +48,26 @@ describe("RoomWeek", () => {
     expect(html).toContain("Duminică");
   });
 
+  it("shows an approved request only as reserved (TODO-71)", () => {
+    const data = week();
+    data.days[3] = {
+      ...data.days[3],
+      entries: [
+        {
+          roomId: "c-510",
+          day: 4,
+          start: "16:00",
+          end: "18:00",
+          subject: "Rezervată",
+          group: "",
+          kind: "approved_request",
+        },
+      ],
+    };
+    const html = renderToStaticMarkup(<RoomWeek week={data} today={1} />);
+    expect(html).toContain("16:00–18:00</span> · Rezervată (aprobat de decanat)</li>");
+  });
+
   it("renders classes and free intervals in time order", () => {
     const data = week();
     data.days[0] = {

@@ -830,6 +830,11 @@ isOneToOne: false
 "revoke_dorm_invite":
 { Args: { "p_code": string }; Returns: undefined
                            },
+"room_approved_intervals":
+{ Args: { "p_at": string,"p_room_id"?: string }; Returns: {
+              "day": number,"end_time": string,"room_id": string,"start_time": string
+            }[]
+                           },
 "room_balances":
 { Args: Record<PropertyKey, never>; Returns: {
               "balance_cents": number,"display_name": string,"is_active": boolean,"is_me": boolean,"user_id": string
