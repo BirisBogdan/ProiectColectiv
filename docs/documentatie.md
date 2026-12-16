@@ -225,10 +225,14 @@ Pe Windows, în PowerShell, copierea e `Copy-Item apps/web/.env.example apps/web
 ```bash
 pnpm dlx supabase start
 pnpm dlx supabase db reset        # migrațiile + datele demo
-pnpm dlx supabase status          # URL-ul și cheia anon pentru .env.local
+pnpm dlx supabase status          # URL-ul și cheia Publishable pentru .env.local
 ```
 
-Codul de login vine pe email și se vede în Mailpit, la <http://127.0.0.1:54324>.
+Din `status` copiezi două valori în `apps/web/.env.local`: **Project URL** în `NEXT_PUBLIC_SUPABASE_URL` și cheia **Publishable** (cea care începe cu `sb_publishable_`; în versiunile mai vechi se numea „anon key") în `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Cheia **Secret** nu se pune în `.env.local`. Scrie valorile direct după `=`, fără ghilimele, fără `<` `>` și pe un singur rând, apoi șterge din fișier liniile de mod demo (`ROOMS_DATA_SOURCE=demo`, `NEXT_PUBLIC_DORM_DATA_SOURCE=mock`) și repornește `pnpm dev`, pentru că variabilele se citesc la pornire.
+
+Codul de login (6 cifre) vine pe email și se vede în Mailpit, la <http://127.0.0.1:54324>. Dacă emailul din Mailpit se numește „Your sign-in link", fără cod, Supabase rulează cu o configurare veche: rulează `pnpm dlx supabase stop`, apoi din nou `start` și `db reset`.
+
+Dacă ai două copii ale proiectului pe același calculator, ele folosesc aceleași containere Docker (același nume de proiect). Rulează `pnpm dlx supabase stop` în cea veche înainte de `start` în cealaltă.
 
 **Emailurile din Edge Functions (raport către administrator, reminder spălătorie):**
 
