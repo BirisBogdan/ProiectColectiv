@@ -82,7 +82,7 @@
 | TODO-64 | `[DONE]` | Frontend | Teste Playwright pentru cămin | Tudor          |
 | TODO-65 | `[DONE]` | Frontend | Consimțământul și „Șterge-mi contul” în aplicație | Buruian Bogdan |
 | TODO-66 | `[POSTPONED]` | Backend | Pilotul: căminul real, mașinile și administratorul | _(amânat)_      |
-| TODO-67 | `[~]`    | Docs | Documentația completă a proiectului, pentru predare | Alexia         |
+| TODO-67 | `[DONE]` | Docs | Documentația completă a proiectului, pentru predare | Alexia         |
 | TODO-68 | `[DONE]` | Backend | Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă | Darius         |
 | TODO-69 | `[DONE]` | Backend | Cererile de sală: tabelul `room_requests` și trimiterea de către student | Darius         |
 | TODO-70 | `[ ]`    | Backend | Decizia adminului: aprobă, respinge, anulează | _(liber)_      |
@@ -2875,9 +2875,11 @@ TODO-48 și TODO-54 folosite o vreme de studenți reali, ca să știm dacă e ne
 
 ## Documentație
 
-### TODO-67 `[~]` Documentația completă a proiectului, pentru predare
+### TODO-67 `[DONE]` Documentația completă a proiectului, pentru predare
 
 **Asignat:** Alexia · **Branch:** `docs/project-documentation`
+
+Gata: `docs/documentatie.md` (arhitectură, module, model de date, securitate, pornire locală, echipă), cele zece capturi din `docs/img/` și comenzile verificate pe un clone curat, în ambele variante (doar interfața și cu Supabase local). PR-uri: #61, #63, #64. Citit și aprobat de colegi. Itemii din etapa „demo 2” încă deschise (70, 71, 72, 73, 76) sunt scriși în document ca „în lucru”; când se închid, se actualizează paragraful din secțiunea Modulul A și tabelul echipei.
 
 #### De ce
 `README.md`, `CLAUDE.md` și `TODO.md` sunt scrise pentru noi. Cineva din afară (de exemplu profesorul, la predare) are nevoie de o explicație cap-coadă. `docs/documentatie.md` are acum o variantă scurtă; itemul ăsta o duce la capăt.
