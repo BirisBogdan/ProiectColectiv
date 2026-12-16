@@ -36,9 +36,15 @@ export function RoomSchedule({ entries, now }: { entries: ScheduleEntry[]; now: 
                     {entry.start}–{entry.end}
                   </span>
                   {" · "}
-                  {entry.subject}
-                  {" · "}
-                  {entry.group}
+                  {entry.kind === "approved_request" ? (
+                    t.schedule.reserved
+                  ) : (
+                    <>
+                      {entry.subject}
+                      {" · "}
+                      {entry.group}
+                    </>
+                  )}
                 </p>
                 {isCurrent && (
                   <p className="mt-1.5 inline-flex rounded-sm bg-fg px-1.5 py-px text-[11px] font-semibold text-canvas">

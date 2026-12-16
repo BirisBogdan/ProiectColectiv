@@ -47,17 +47,18 @@ export function teachingWeek(now: Date): number | null {
 }
 
 /**
- * Today's classes in one room, sorted by start time. Entries with `weeks` only count in
- * their odd/even weeks. Outside the teaching periods there are no classes, so the list is empty.
+ * Today's classes and approved requests in one room, sorted by start time. Entries with `weeks`
+ * only count in their odd/even weeks. Outside the teaching periods there are no classes, only the
+ * approved requests (TODO-71).
  */
 export function entriesToday(roomId: string, entries: ScheduleEntry[], now: Date): ScheduleEntry[] {
   const week = teachingWeek(now);
-  if (week === null) return [];
-
   const { day } = bucharestNow(now);
-  const parity = week % 2 === 1 ? "odd" : "even";
+  const parity = week !== null && week % 2 === 1 ? "odd" : "even";
+  const counts = (e: ScheduleEntry) =>
+    e.kind === "approved_request" || (week !== null && (!e.weeks || e.weeks === parity));
 
   return entries
-    .filter((e) => e.roomId === roomId && e.day === day && (!e.weeks || e.weeks === parity))
+    .filter((e) => e.roomId === roomId && e.day === day && counts(e))
     .sort((a, b) => a.start.localeCompare(b.start));
 }

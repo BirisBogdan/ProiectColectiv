@@ -210,5 +210,13 @@ test("the request pages fit a narrow phone", async ({ page }) => {
   expect(await horizontalOverflow(page)).toBe(0);
 });
 
-// Needs TODO-71: until then an approved request does not reach the public week page.
-test.fixme("an approved request shows as „Rezervată” in the room's week, without the student", () => {});
+// The requests of these tests stay in the browser, so the server cannot know them: this one reads
+// the approved request of the demo timetable (c-512, Thursday 16:00, features/rooms/data/schedule.ts).
+test("an approved request shows as „Rezervată” in the room's week, without an account", async ({
+  page,
+}) => {
+  await page.goto("/rooms/c-512/week");
+  const thursday = page.getByRole("region", { name: "Joi" });
+  await expect(thursday).toContainText("16:00–18:00 · Rezervată (aprobat de decanat)");
+  await expect(thursday).toContainText("Liberă 08:00–16:00");
+});

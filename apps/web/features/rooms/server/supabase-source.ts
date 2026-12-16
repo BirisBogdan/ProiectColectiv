@@ -1,13 +1,15 @@
 import type { ServerSupabase } from "@/lib/supabase/server";
 import type { Building, RoomStatus, ScheduleEntry } from "../types";
 import type { RoomRow, RoomsSource } from "./source";
+import { bucharestNow } from "./time";
 
 // The rooms, the timetable and the status read from Supabase (TODO-31).
 //
 // The status is computed by the database (room_status, through rooms_with_status), not by
 // computeStatus: one place decides it for every client. The classes of the day come from
 // room_day_entries, which applies the teaching periods and the odd/even weeks the same way.
-// Both functions are in the migration rooms_public_read.
+// Both functions are in the migration rooms_public_read. The approved room requests come from
+// room_approved_intervals (TODO-71), which gives only the room and the interval.
 
 type Day = ScheduleEntry["day"];
 
@@ -61,6 +63,24 @@ function toEntry(row: ScheduleRowLike): ScheduleEntry {
 }
 
 export function supabaseSource(db: ServerSupabase): RoomsSource {
+  /** The requests approved in the week of `now`, as entries without any personal data. */
+  async function approvedEntries(now: Date, roomId?: string): Promise<ScheduleEntry[]> {
+    const { data, error } = await db.rpc("room_approved_intervals", {
+      p_at: now.toISOString(),
+      ...(roomId === undefined ? {} : { p_room_id: roomId }),
+    });
+    if (error) fail("room_approved_intervals", error);
+    return (data ?? []).map((row) => ({
+      roomId: row.room_id,
+      day: toDay(row.day),
+      start: row.start_time,
+      end: row.end_time,
+      subject: "Rezervată",
+      group: "",
+      kind: "approved_request",
+    }));
+  }
+
   return {
     async buildings() {
       const { data, error } = await db
@@ -98,23 +118,30 @@ export function supabaseSource(db: ServerSupabase): RoomsSource {
     },
 
     async entriesOn(now, roomId) {
-      const { data, error } = await db.rpc("room_day_entries", {
-        p_at: now.toISOString(),
-        ...(roomId === undefined ? {} : { p_room_id: roomId }),
-      });
+      const [{ data, error }, approved] = await Promise.all([
+        db.rpc("room_day_entries", {
+          p_at: now.toISOString(),
+          ...(roomId === undefined ? {} : { p_room_id: roomId }),
+        }),
+        approvedEntries(now, roomId),
+      ]);
       if (error) fail("room_day_entries", error);
-      return (data ?? []).map(toEntry);
+      const { day } = bucharestNow(now);
+      return [...(data ?? []).map(toEntry), ...approved.filter((e) => e.day === day)];
     },
 
-    async weekEntries(roomId) {
-      const { data, error } = await db
-        .from("room_schedule")
-        .select("room_id, day, start_time, end_time, subject, group_name, parity")
-        .eq("room_id", roomId)
-        .order("day")
-        .order("start_time");
+    async weekEntries(roomId, now) {
+      const [{ data, error }, approved] = await Promise.all([
+        db
+          .from("room_schedule")
+          .select("room_id, day, start_time, end_time, subject, group_name, parity")
+          .eq("room_id", roomId)
+          .order("day")
+          .order("start_time"),
+        approvedEntries(now, roomId),
+      ]);
       if (error) fail("room_schedule", error);
-      return (data ?? []).map(toEntry);
+      return [...(data ?? []).map(toEntry), ...approved];
     },
 
     async roomExists(roomId) {

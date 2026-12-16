@@ -8,17 +8,22 @@ type RoomWeekProps = {
 
 type DayItem =
   | { kind: "entry"; start: string; end: string; subject: string; group: string }
+  | { kind: "reserved"; start: string; end: string }
   | { kind: "free"; start: string; end: string };
 
 function dayItems(day: RoomWeekDay): DayItem[] {
   return [
-    ...day.entries.map((entry) => ({
-      kind: "entry" as const,
-      start: entry.start,
-      end: entry.end,
-      subject: entry.subject,
-      group: entry.group,
-    })),
+    ...day.entries.map((entry): DayItem =>
+      entry.kind === "approved_request"
+        ? { kind: "reserved", start: entry.start, end: entry.end }
+        : {
+            kind: "entry",
+            start: entry.start,
+            end: entry.end,
+            subject: entry.subject,
+            group: entry.group,
+          },
+    ),
     ...day.freeSlots.map((slot) => ({ kind: "free" as const, ...slot })),
   ].sort((a, b) => a.start.localeCompare(b.start) || (a.kind === "free" ? -1 : 1));
 }
@@ -80,9 +85,15 @@ export function RoomWeek({ week, today }: RoomWeekProps) {
                           {item.start}–{item.end}
                         </span>
                         {" · "}
-                        {item.subject}
-                        {" · "}
-                        {item.group}
+                        {item.kind === "reserved" ? (
+                          t.schedule.reserved
+                        ) : (
+                          <>
+                            {item.subject}
+                            {" · "}
+                            {item.group}
+                          </>
+                        )}
                       </>
                     )}
                   </li>

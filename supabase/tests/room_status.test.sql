@@ -1,12 +1,13 @@
 -- TODO-18: pgTAP tests for room_schedule RLS, constraints and room_status(p_room_id, p_at)
 -- mirroring every test case in apps/web/tests/unit/status.test.ts, plus (TODO-30) the
--- teaching periods, teaching_week and parity cases of apps/web/tests/unit/calendar.test.ts.
+-- teaching periods, teaching_week and parity cases of apps/web/tests/unit/calendar.test.ts, plus
+-- (TODO-71) the approved room requests.
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(60);
+select plan(81);
 
 -- 1-5: RLS on room_schedule (anon can read since TODO-31 but cannot write; authenticated can read, cannot insert/update/delete)
 set local role anon;
@@ -473,6 +474,139 @@ select results_eq(
   array[0],
   'no room is free on 24 December 2026 (unknown is never free)'
 );
+
+-- TODO-71 ------------------------------------------------------------------------------
+-- An approved request occupies the room. Monday 2 Nov 2026: class 10-12, approved 12-14 (back to
+-- back) and 16-18; pending, rejected and cancelled requests at 08-09 change nothing.
+delete from public.room_requests;
+delete from public.room_schedule;
+insert into public.room_schedule (room_id, day, start_time, end_time, subject, group_name)
+values ('c-510', 1, '10:00', '12:00', 'Baze de date', 'Seminar 211');
+insert into public.room_requests
+  (room_id, faculty_id, requested_by, starts_at, ends_at, attendees, reason, status)
+select v.room_id, 'FMI', 'a0000000-0000-4000-8000-000000000001', v.s::timestamptz, v.e::timestamptz,
+  17, 'Motiv secret care nu are voie să apară public.', v.status
+from (values
+  ('c-510', '2026-11-02 12:00+02', '2026-11-02 14:00+02', 'approved'),
+  ('c-510', '2026-11-02 16:00+02', '2026-11-02 18:00+02', 'approved'),
+  ('c-510', '2026-11-02 08:00+02', '2026-11-02 09:00+02', 'pending'),
+  ('c-510', '2026-11-02 08:00+02', '2026-11-02 09:00+02', 'rejected'),
+  ('c-510', '2026-11-02 08:00+02', '2026-11-02 09:00+02', 'cancelled'),
+  ('c-510', '2026-11-09 08:00+02', '2026-11-09 10:00+02', 'approved'),
+  ('c-510', '2026-12-24 12:00+02', '2026-12-24 14:00+02', 'approved'),
+  ('c-512', '2026-11-08 22:00+02', '2026-11-09 01:00+02', 'approved'),
+  ('gamma', '2026-11-03 22:00+02', '2026-11-04 00:00+02', 'approved')
+) as v (room_id, s, e, status);
+
+-- The app calls these as anon, who has no right on room_requests.
+set local role anon;
+
+select results_eq(
+  $$select status, until from public.room_status('c-510', '2026-11-02 16:00+02')$$,
+  $$values ('occupied'::text, '18:00'::text)$$,
+  'anon sees the room occupied from the start of an approved request'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-510', '2026-11-02 18:00+02')$$,
+  $$values ('free'::text, null::text)$$,
+  'the room is free again at the end of the approved request'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-510', '2026-11-02 14:30+02')$$,
+  $$values ('free'::text, '16:00'::text)$$,
+  'a free room is free until the approved request starts'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-510', '2026-11-02 11:00+02')$$,
+  $$values ('occupied'::text, '14:00'::text)$$,
+  'a class and the approved request right after it are one chain'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-510', '2026-11-02 08:30+02')$$,
+  $$values ('free'::text, '10:00'::text)$$,
+  'pending, rejected and cancelled requests change nothing'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-512', '2026-11-02 16:30+02')$$,
+  $$values ('free'::text, null::text)$$,
+  'another room is not affected'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-510', '2026-11-16 08:30+02')$$,
+  $$values ('free'::text, '10:00'::text)$$,
+  'a request is for one date, it does not come back the next week'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-510', '2026-12-24 12:30+02')$$,
+  $$values ('occupied'::text, '14:00'::text)$$,
+  'an approved request occupies the room in the holidays too'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-510', '2026-12-24 11:00+02')$$,
+  $$values ('unknown'::text, null::text)$$,
+  'outside the request the room stays unknown in the holidays, never free'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-512', '2026-11-08 23:00+02')$$,
+  $$values ('occupied'::text, '24:00'::text)$$,
+  'an interval past midnight is cut at the end of the day'
+);
+select results_eq(
+  $$select status, until from public.room_status('c-512', '2026-11-09 00:30+02')$$,
+  $$values ('occupied'::text, '01:00'::text)$$,
+  'and goes on the next day, also in the next week'
+);
+select results_eq(
+  $$select status, until from public.rooms_with_status('2026-11-02 16:30+02', 'c-510')$$,
+  $$values ('occupied'::text, '18:00'::text)$$,
+  'rooms_with_status follows'
+);
+
+-- room_approved_intervals: what the public may know.
+select results_eq(
+  $$select room_id, day::int, start_time, end_time from public.room_approved_intervals('2026-11-05 10:00+02')$$,
+  $$values ('c-510'::text, 1, '12:00'::text, '14:00'::text), ('c-510', 1, '16:00', '18:00'),
+           ('c-512', 7, '22:00', '24:00'), ('gamma', 2, '22:00', '24:00')$$,
+  'the approved intervals of that week, Monday to Sunday, for every room'
+);
+select results_eq(
+  $$select room_id, day::int, start_time, end_time from public.room_approved_intervals('2026-11-09 00:00+02')$$,
+  $$values ('c-510'::text, 1, '08:00'::text, '10:00'::text), ('c-512', 1, '00:00', '01:00')$$,
+  'the next week starts on Monday at midnight in Romania'
+);
+select results_eq(
+  $$select count(*)::int from public.room_approved_intervals('2026-11-05 10:00+02', 'c-510')$$,
+  array[2],
+  'only one room when asked'
+);
+select results_eq(
+  $$select distinct k from public.room_approved_intervals('2026-11-05 10:00+02') i,
+    lateral jsonb_object_keys(to_jsonb(i)) as k order by k$$,
+  $$values ('day'::text), ('end_time'), ('room_id'), ('start_time')$$,
+  'only the room and the interval: no student, reason, number of people or note'
+);
+select throws_ok(
+  'select * from public.room_requests', '42501', null,
+  'anon still cannot read room_requests'
+);
+
+-- The way there: the demo admin approves a request and takes the approval back (TODO-70).
+set local role postgres;
+insert into public.room_requests
+  (id, room_id, faculty_id, requested_by, starts_at, ends_at, attendees, reason)
+values ('71000000-0000-4000-8000-000000000001', '5-i', 'FMI', 'a0000000-0000-4000-8000-000000000001',
+  now() + interval '30 minutes', now() + interval '90 minutes', 5, 'Cerere aprobată chiar de adminul demo.');
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "a0000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select is((select status from public.room_status('5-i', now() + interval '1 hour')) = 'occupied', false,
+  'a request waiting for an answer does not occupy the room');
+select lives_ok($$select public.approve_room_request('71000000-0000-4000-8000-000000000001')$$,
+  'the admin approves it');
+select is((select status from public.room_status('5-i', now() + interval '1 hour')), 'occupied',
+  'the approved request occupies the room');
+select public.cancel_approved_room_request('71000000-0000-4000-8000-000000000001', 'Sala e luată.');
+select is((select status from public.room_status('5-i', now() + interval '1 hour')) = 'occupied', false,
+  'taking back the approval frees the room');
 
 select * from finish();
 

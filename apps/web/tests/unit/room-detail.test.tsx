@@ -91,6 +91,13 @@ describe("RoomSchedule", () => {
     expect(html.indexOf("Baze de date")).toBeLessThan(html.indexOf("Sisteme de operare"));
   });
 
+  it("shows an approved request only as reserved (TODO-71)", () => {
+    const html = scheduleMarkup("2026-11-02T05:00:00Z", [
+      entry({ subject: "Rezervată", group: "", kind: "approved_request" }),
+    ]);
+    expect(html).toContain("10:00–12:00</span> · Rezervată (aprobat de decanat)</p>");
+  });
+
   it.each([
     ["before the start", "2026-11-02T07:59:00Z", false],
     ["at the start", "2026-11-02T08:00:00Z", true],

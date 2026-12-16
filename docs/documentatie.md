@@ -78,7 +78,7 @@ Răspunde la întrebarea „unde pot învăța acum?”.
 
 **Fluxul principal.** Orarul vine din importer. O funcție SQL, `room_status`, calculează dacă o sală e liberă acum, ținând cont de săptămâna pară / impară și de perioada de cursuri (`teaching_periods`). Studenții pot semnala că sunt într-o sală (check-in); numărul de persoane se vede la toată lumea, **fără să se spună cine sunt**.
 
-**În lucru (etapa „demo 2”, TODO-68..76):** un cont de administrator de facultate (`faculty_admin`) și „Cere sala”, adică studentul sau profesorul cere o sală, iar adminul aprobă sau respinge. Sunt gata rolul `faculty_admin` și tabelul `room_requests` (TODO-68, 69), „Cererile mele” (74) și pagina adminului (75), acestea două pe date demo. În lucru: formularul „Cere sala” (73) și QA-ul cu scenariul pentru demo 2 (76). În lucru și decizia adminului în baza de date (70). De făcut: o cerere aprobată care ocupă sala (71) și emailurile (72).
+**În lucru (etapa „demo 2”, TODO-68..76):** un cont de administrator de facultate (`faculty_admin`) și „Cere sala”, adică studentul sau profesorul cere o sală, iar adminul aprobă sau respinge. Sunt gata rolul `faculty_admin` și tabelul `room_requests` (TODO-68, 69), „Cererile mele” (74) și pagina adminului (75), acestea două pe date demo. În lucru: formularul „Cere sala” (73) și QA-ul cu scenariul pentru demo 2 (76). Sunt scrise și decizia adminului în baza de date (70) și o cerere aprobată care ocupă sala (71). De făcut: emailurile (72).
 
 **Lista de săli**, cu starea fiecărei săli și bara de timp a zilei:
 

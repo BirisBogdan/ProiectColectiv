@@ -8,9 +8,10 @@ import { bucharestNow } from "./time";
  * Times are "HH:MM" with two digits, so comparing them as strings is the same as
  * comparing them as times ("09:00" < "10:00").
  *
- * Outside the teaching periods (holidays, exam sessions) we know nothing about the room,
- * so the status is "unknown", never "free". Classes that only run in odd or even weeks
- * (`weeks`) are handled by `entriesToday`.
+ * Outside the teaching periods (holidays, exam sessions) the timetable says nothing about the
+ * room, so the status is "unknown", never "free", except during an approved request, when it is
+ * "occupied" (TODO-71). Classes that only run in odd or even weeks (`weeks`) are handled by
+ * `entriesToday`.
  *
  * Not covered yet (needs the real data): admin overrides, check-ins.
  */
@@ -19,8 +20,6 @@ export function computeStatus(
   entries: ScheduleEntry[],
   now: Date,
 ): StatusResult {
-  if (teachingWeek(now) === null) return { status: "unknown", until: null };
-
   const { time } = bucharestNow(now);
   const today = entriesToday(roomId, entries, now);
 
@@ -42,6 +41,8 @@ export function computeStatus(
     }
     return { status: "occupied", until };
   }
+
+  if (teachingWeek(now) === null) return { status: "unknown", until: null };
 
   // Free: until the next entry today, or for the rest of the day.
   const next = today.find((e) => e.start > time);

@@ -50,13 +50,16 @@ export function freeSlots(entries: ScheduleEntry[]): FreeSlot[] {
   return slots;
 }
 
-/** The whole week of a room (7 days, with free slots), or null if the room does not exist. */
-export async function getRoomWeek(id: string): Promise<RoomWeek | null> {
+/**
+ * The whole week of a room (7 days, with free slots), or null if the room does not exist.
+ * `now` picks the week whose approved requests are included (TODO-71).
+ */
+export async function getRoomWeek(id: string, now: Date = new Date()): Promise<RoomWeek | null> {
   const source = getRoomsSource();
-  // The status is not used here; any moment works to read the room's code and building name.
+  // The status is not used here, only the room's code and building name.
   const [rows, roomEntries] = await Promise.all([
-    source.roomsWithStatus(new Date(), id),
-    source.weekEntries(id),
+    source.roomsWithStatus(now, id),
+    source.weekEntries(id, now),
   ]);
   const room = rows[0];
   if (!room) return null;

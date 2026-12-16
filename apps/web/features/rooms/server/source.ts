@@ -20,10 +20,16 @@ export interface RoomsSource {
   buildings(): Promise<Building[]>;
   /** Every room (or only `roomId`) with its status at `now`. In Supabase: room_status. */
   roomsWithStatus(now: Date, roomId?: string): Promise<RoomRow[]>;
-  /** The classes on the day of `now` (Romanian time), odd/even weeks already applied; [] outside the teaching periods. Sorted by start. */
+  /**
+   * The classes and the approved requests (`kind`, TODO-71) on the day of `now` (Romanian time),
+   * odd/even weeks already applied; no classes outside the teaching periods.
+   */
   entriesOn(now: Date, roomId?: string): Promise<ScheduleEntry[]>;
-  /** Every class of the room in the timetable, whatever the week; `weeks` is set for odd/even-only classes. */
-  weekEntries(roomId: string): Promise<ScheduleEntry[]>;
+  /**
+   * Every class of the room in the timetable, whatever the week (`weeks` is set for odd/even-only
+   * classes), plus the requests approved in the week of `now` (`kind`, TODO-71).
+   */
+  weekEntries(roomId: string, now: Date): Promise<ScheduleEntry[]>;
   roomExists(roomId: string): Promise<boolean>;
 }
 

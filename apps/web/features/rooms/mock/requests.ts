@@ -234,9 +234,8 @@ export function checkRoomRequest(
 
   // A class on that day (with its odd/even weeks), in the demo timetable.
   const classes = entriesToday(room.id, scheduleEntries, startDate);
-  if (classes.some((entry) => entry.start < endTime && startTime < entry.end)) {
-    return "room_has_class";
-  }
+  const busy = classes.find((entry) => entry.start < endTime && startTime < entry.end);
+  if (busy) return busy.kind === "approved_request" ? "room_taken" : "room_has_class";
 
   if (
     existing.some(
