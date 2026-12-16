@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
   CANCEL_ROOM_REQUEST_ERRORS,
+  DECIDE_ROOM_REQUEST_ERRORS,
   ROOM_REQUEST_ERRORS,
+  approveRoomRequest,
+  cancelApprovedRoomRequest,
   cancelMyRoomRequest,
   createRoomRequest,
+  getAdminRoomRequests,
   getMyRoomRequests,
   markMyRoomRequestsSeen,
+  rejectRoomRequest,
 } from "@/features/rooms/queries/requests";
 import type { SessionBrowserSupabase } from "@/lib/supabase/client";
 
 // TODO-69: unit tests for the student room request wrappers against a fake Supabase client.
 // Database validation rules, GiST overlap protection and RLS are covered by
-// supabase/tests/room_requests.test.sql.
+// supabase/tests/room_requests.test.sql. The faculty admin's wrappers (TODO-70) are at the end;
+// their rules are in supabase/tests/room_request_decisions.test.sql.
 
 type Answer = { data: unknown; error: { code?: string; message: string } | null };
 
@@ -231,5 +237,120 @@ describe("room request queries (student)", () => {
         createdAt: sampleRow.created_at,
       },
     ]);
+  });
+});
+
+describe("room request queries (faculty admin, TODO-70)", () => {
+  const adminRow = {
+    id: "req-1",
+    room_id: "c-510",
+    room_code: "C510",
+    capacity: null,
+    building_id: "fmi-central",
+    building_name: "Clădirea Centrală",
+    faculty_id: "FMI",
+    student_name: "ana.pop",
+    starts_at: sampleRow.starts_at,
+    ends_at: sampleRow.ends_at,
+    attendees: 20,
+    reason: sampleRow.reason,
+    status: "pending",
+    effective_status: "expired",
+    decision_note: null,
+    decided_at: null,
+    created_at: sampleRow.created_at,
+    overlapping_pending: 1,
+    schedule_unknown: true,
+  };
+
+  it("getAdminRoomRequests maps the rows and uses effective_status", async () => {
+    const { client, calls } = fakeClient(() => ok([adminRow]));
+    expect(await getAdminRoomRequests({}, client)).toEqual([
+      {
+        id: "req-1",
+        roomId: "c-510",
+        roomCode: "C510",
+        capacity: null,
+        buildingId: "fmi-central",
+        buildingName: "Clădirea Centrală",
+        facultyId: "FMI",
+        studentName: "ana.pop",
+        startsAt: sampleRow.starts_at,
+        endsAt: sampleRow.ends_at,
+        attendees: 20,
+        reason: sampleRow.reason,
+        status: "expired",
+        decisionNote: null,
+        decidedAt: null,
+        createdAt: sampleRow.created_at,
+        overlappingPending: 1,
+        scheduleUnknown: true,
+      },
+    ]);
+    expect(calls).toEqual([["admin_room_requests", {}]]);
+  });
+
+  it("getAdminRoomRequests sends only the filters that are set", async () => {
+    const { client, calls } = fakeClient(() => ok([]));
+    await getAdminRoomRequests({ status: "pending", from: sampleRow.starts_at, to: null }, client);
+    expect(calls).toEqual([
+      ["admin_room_requests", { p_status: "pending", p_from: sampleRow.starts_at }],
+    ]);
+  });
+
+  it("getAdminRoomRequests is null for a non-admin and throws on a real failure", async () => {
+    for (const key of ["not_faculty_admin", "not_signed_in"]) {
+      expect(await getAdminRoomRequests({}, fakeClient(() => raised(key)).client)).toBeNull();
+    }
+    const { client } = fakeClient(() => ({ data: null, error: { message: "boom" } }));
+    await expect(getAdminRoomRequests({}, client)).rejects.toThrow("getAdminRoomRequests: boom");
+  });
+
+  it("the decisions call their function and report the automatic rejections", async () => {
+    const { client, calls } = fakeClient((name) => ok(name === "approve_room_request" ? 2 : null));
+    expect(await approveRoomRequest("req-1", null, client)).toEqual({
+      ok: true,
+      data: { autoRejected: 2 },
+    });
+    await approveRoomRequest("req-1", "Cheia e la portar.", client);
+    expect(await rejectRoomRequest("req-1", "Sala e în renovare.", client)).toEqual({
+      ok: true,
+      data: { autoRejected: 0 },
+    });
+    expect(await cancelApprovedRoomRequest("req-1", "Altă ședință.", client)).toEqual({
+      ok: true,
+      data: { autoRejected: 0 },
+    });
+    expect(calls).toEqual([
+      ["approve_room_request", { p_id: "req-1" }],
+      ["approve_room_request", { p_id: "req-1", p_note: "Cheia e la portar." }],
+      ["reject_room_request", { p_id: "req-1", p_note: "Sala e în renovare." }],
+      ["cancel_approved_room_request", { p_id: "req-1", p_note: "Altă ședință." }],
+    ]);
+  });
+
+  it("the decisions map every known refusal and fall back to failed", async () => {
+    const decisions = [
+      (client: SessionBrowserSupabase) => approveRoomRequest("req-1", null, client),
+      (client: SessionBrowserSupabase) => rejectRoomRequest("req-1", "Motiv.", client),
+      (client: SessionBrowserSupabase) => cancelApprovedRoomRequest("req-1", "Motiv.", client),
+    ];
+    for (const decide of decisions) {
+      for (const key of DECIDE_ROOM_REQUEST_ERRORS) {
+        expect(await decide(fakeClient(() => raised(key)).client)).toEqual({
+          ok: false,
+          error: key,
+        });
+      }
+      expect(await decide(fakeClient(() => raised("new_key")).client)).toEqual({
+        ok: false,
+        error: "failed",
+      });
+      const { client } = fakeClient(() => ({
+        data: null,
+        error: { code: "23514", message: "room_taken" },
+      }));
+      expect(await decide(client)).toEqual({ ok: false, error: "failed" });
+    }
   });
 });

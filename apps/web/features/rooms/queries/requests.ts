@@ -1,8 +1,8 @@
 import { createBrowserSupabase, type SessionBrowserSupabase } from "@/lib/supabase/client";
 import type { RoomRequest, RoomRequestStatus } from "../types";
 
-// TODO-69: typed wrappers for student room request RPCs. Admin decision wrappers (TODO-70)
-// go at the end of this file.
+// Typed wrappers for the room request RPCs: the student's (TODO-69), then the faculty admin's
+// decisions (TODO-70) at the end of this file.
 
 export const ROOM_REQUEST_ERRORS = [
   "not_signed_in",
@@ -139,4 +139,145 @@ export async function markMyRoomRequestsSeen(
 ): Promise<void> {
   const { error } = await supabase.rpc("mark_my_room_requests_seen");
   if (error) throw new Error(`markMyRoomRequestsSeen: ${error.message}`);
+}
+
+// ---- Faculty admin (TODO-70, migration room_request_decisions) ----
+
+/** Reject and cancel need a note of at least 5 characters (required_decision_note). */
+export const DECISION_NOTE_MIN = 5;
+/** The room_requests_decision_note_length check. */
+export const DECISION_NOTE_MAX = 500;
+
+export const DECIDE_ROOM_REQUEST_ERRORS = [
+  "not_signed_in",
+  "not_faculty_admin",
+  "not_found",
+  "not_pending",
+  "not_approved",
+  "started",
+  "note_required",
+  "room_has_class",
+  "room_taken",
+] as const;
+
+export type DecideRoomRequestError = (typeof DECIDE_ROOM_REQUEST_ERRORS)[number] | "failed";
+
+/** A row of admin_room_requests(): the request plus what helps the admin decide. */
+export interface AdminRoomRequest extends Omit<RoomRequest, "studentSeenAt"> {
+  buildingId: string;
+  /** null = not checked yet (TODO-28): no "over capacity" warning then. */
+  capacity: number | null;
+  /** profiles.display_name, never the email. */
+  studentName: string;
+  /** Other `pending` requests on the same room that overlap this one. */
+  overlappingPending: number;
+  /** The room's timetable is not known on that day (holidays, exams): CLAUDE.md §6. */
+  scheduleUnknown: boolean;
+}
+
+export interface AdminRoomRequestFilter {
+  /** Only this status (`expired` included); null = all. */
+  status?: RoomRequestStatus | null;
+  /** Instants: requests that start at or after `from` and before `to`. */
+  from?: string | null;
+  to?: string | null;
+}
+
+export type DecideRoomRequestResult = RoomRequestResult<
+  { autoRejected: number },
+  DecideRoomRequestError
+>;
+
+function decisionResult(
+  error: { code?: string; message: string } | null,
+  autoRejected: number,
+): DecideRoomRequestResult {
+  if (!error) return { ok: true, data: { autoRejected } };
+  if (error.code === "P0001" && isOneOf(error.message, DECIDE_ROOM_REQUEST_ERRORS)) {
+    return { ok: false, error: error.message };
+  }
+  return { ok: false, error: "failed" };
+}
+
+/**
+ * The requests for the rooms of the caller's faculties, `pending` first, then the nearest in
+ * time. Null for someone who is not a faculty admin (or is signed out).
+ */
+export async function getAdminRoomRequests(
+  filter: AdminRoomRequestFilter = {},
+  supabase: SessionBrowserSupabase = createBrowserSupabase(),
+): Promise<AdminRoomRequest[] | null> {
+  const { data, error } = await supabase.rpc("admin_room_requests", {
+    ...(filter.status ? { p_status: filter.status } : {}),
+    ...(filter.from ? { p_from: filter.from } : {}),
+    ...(filter.to ? { p_to: filter.to } : {}),
+  });
+  if (error) {
+    if (
+      error.code === "P0001" &&
+      (error.message === "not_faculty_admin" || error.message === "not_signed_in")
+    ) {
+      return null;
+    }
+    throw new Error(`getAdminRoomRequests: ${error.message}`);
+  }
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    roomId: row.room_id,
+    roomCode: row.room_code,
+    capacity: row.capacity ?? null,
+    buildingId: row.building_id,
+    buildingName: row.building_name,
+    facultyId: row.faculty_id,
+    studentName: row.student_name,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    attendees: row.attendees,
+    reason: row.reason,
+    status: row.effective_status as RoomRequestStatus,
+    decisionNote: row.decision_note ?? null,
+    decidedAt: row.decided_at ?? null,
+    createdAt: row.created_at,
+    overlappingPending: row.overlapping_pending,
+    scheduleUnknown: row.schedule_unknown,
+  }));
+}
+
+/**
+ * Approves a `pending` request before its start. The other `pending` requests that overlap it on
+ * the same room become `rejected`; `autoRejected` says how many.
+ */
+export async function approveRoomRequest(
+  id: string,
+  note: string | null = null,
+  supabase: SessionBrowserSupabase = createBrowserSupabase(),
+): Promise<DecideRoomRequestResult> {
+  const { data, error } = await supabase.rpc("approve_room_request", {
+    p_id: id,
+    ...(note === null ? {} : { p_note: note }),
+  });
+  return decisionResult(error, data ?? 0);
+}
+
+/** Rejects a `pending` request; the note is required, so the student knows why. */
+export async function rejectRoomRequest(
+  id: string,
+  note: string,
+  supabase: SessionBrowserSupabase = createBrowserSupabase(),
+): Promise<DecideRoomRequestResult> {
+  const { error } = await supabase.rpc("reject_room_request", { p_id: id, p_note: note });
+  return decisionResult(error, 0);
+}
+
+/** Takes back an approval (the room is needed elsewhere); the note is required. */
+export async function cancelApprovedRoomRequest(
+  id: string,
+  note: string,
+  supabase: SessionBrowserSupabase = createBrowserSupabase(),
+): Promise<DecideRoomRequestResult> {
+  const { error } = await supabase.rpc("cancel_approved_room_request", {
+    p_id: id,
+    p_note: note,
+  });
+  return decisionResult(error, 0);
 }

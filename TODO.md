@@ -85,7 +85,7 @@
 | TODO-67 | `[DONE]` | Docs | Documentația completă a proiectului, pentru predare | Alexia         |
 | TODO-68 | `[DONE]` | Backend | Contul de admin al facultății: rolul `faculty_admin` și intrarea pe listă | Darius         |
 | TODO-69 | `[DONE]` | Backend | Cererile de sală: tabelul `room_requests` și trimiterea de către student | Darius         |
-| TODO-70 | `[ ]`    | Backend | Decizia adminului: aprobă, respinge, anulează | _(liber)_      |
+| TODO-70 | `[DONE]`    | Backend | Decizia adminului: aprobă, respinge, anulează | Diana      |
 | TODO-71 | `[ ]`    | Backend | O cerere aprobată ocupă sala: starea, săptămâna și lista | _(liber)_      |
 | TODO-72 | `[ ]`    | Backend | Emailurile: cererea nouă pentru admin, răspunsul pentru student | _(liber)_      |
 | TODO-73 | `[~]`    | Frontend | „Cere sala” pe pagina sălii: formularul de cerere | Raul           |
@@ -1832,9 +1832,9 @@ Nimic ca să începi. PR-ul intră după TODO-68 (politica de citire pentru admi
 - [ ] Ca admin demo FMI, cererea se vede cu `select`; ca alt student, nu.
 - [ ] `supabase test db` și `pnpm typecheck` trec. PR revizuit de cine are TODO-73.
 
-### TODO-70 `[ ]` Decizia adminului: aprobă, respinge, anulează
+### TODO-70 `[DONE]` Decizia adminului: aprobă, respinge, anulează
 
-**Asignat:** _(liber, scrie-ți numele aici)_ · **Branch:** `feat/srf-be18-request-decisions` · **Backlog:** #38, #18 (partea de admin)
+**Asignat:** Diana · **Branch:** `feat/srf-be18-request-decisions` · **Backlog:** #38, #18 (partea de admin)
 
 #### De ce
 Asta e funcționalitatea pe care o cere feedbackul: administrația facultății decide. Decizia trebuie să fie sigură (nu aprobi două cereri pe aceeași oră, nu aprobi o sală a altei facultăți) și să lase studentului un motiv.
