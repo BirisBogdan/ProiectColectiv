@@ -40,15 +40,16 @@ describe("checkRoomRequest (the rules of create_room_request, TODO-69)", () => {
     ).toBe("not_student");
   });
 
+  // The same codes as create_room_request, so the form explains each one on Supabase too.
   it.each([
-    ["an unknown room", request("18:00", "20:00", { roomId: "nu-exista" })],
-    ["an end before the start", request("20:00", "18:00")],
-    ["no attendees", request("18:00", "20:00", { attendees: 0 })],
-    ["a fractional count", request("18:00", "20:00", { attendees: 2.5 })],
-    ["a short reason", request("18:00", "20:00", { reason: "  prea scurt   " })],
-    ["a long reason", request("18:00", "20:00", { reason: "a".repeat(501) })],
-  ])("refuses %s as invalid", (_, input) => {
-    expect(checkRoomRequest(input, STUDENT, [], NOW)).toBe("invalid");
+    ["an unknown room", request("18:00", "20:00", { roomId: "nu-exista" }), "room_not_found"],
+    ["an end before the start", request("20:00", "18:00"), "invalid_time"],
+    ["no attendees", request("18:00", "20:00", { attendees: 0 }), "invalid_attendees"],
+    ["a fractional count", request("18:00", "20:00", { attendees: 2.5 }), "invalid_attendees"],
+    ["a short reason", request("18:00", "20:00", { reason: "  prea scurt   " }), "invalid_reason"],
+    ["a long reason", request("18:00", "20:00", { reason: "a".repeat(501) }), "invalid_reason"],
+  ] as const)("refuses %s as %s", (_, input, error) => {
+    expect(checkRoomRequest(input, STUDENT, [], NOW)).toBe(error);
   });
 
   it("needs 24 hours of notice and at most 30 days ahead", () => {
@@ -155,5 +156,22 @@ describe("the room request mock", () => {
     await verifyCode(STUDENT, DEMO_OTP);
     expect(await cancelMyRoomRequest(sent.data.id, NOW)).toEqual({ ok: true, data: null });
     expect((await getMyRoomRequests(NOW))[0].status).toBe("cancelled");
+  });
+
+  it("refuses to cancel twice, or after the start, with the codes of cancel_my_room_request", async () => {
+    await verifyCode(STUDENT, DEMO_OTP);
+    const sent = await createRoomRequest(request("18:00", "20:00"), NOW);
+    if (!sent.ok) throw new Error("the request should pass");
+
+    const afterStart = new Date(new Date(sent.data.startsAt).getTime() + 60_000);
+    expect(await cancelMyRoomRequest(sent.data.id, afterStart)).toEqual({
+      ok: false,
+      error: "already_started",
+    });
+    expect((await cancelMyRoomRequest(sent.data.id, NOW)).ok).toBe(true);
+    expect(await cancelMyRoomRequest(sent.data.id, NOW)).toEqual({
+      ok: false,
+      error: "invalid_status",
+    });
   });
 });

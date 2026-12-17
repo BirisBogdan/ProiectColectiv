@@ -10,6 +10,11 @@ import {
   isIsoDate,
 } from "@/features/dorm/lib/time";
 import {
+  createRoomRequest,
+  type RoomRequest,
+  type RoomRequestError,
+} from "@/features/rooms/request-source";
+import {
   CLOSES_AT,
   MAX_AHEAD_MS,
   MAX_DURATION_MS,
@@ -18,16 +23,13 @@ import {
   OPENS_AT,
   REASON_MAX,
   REASON_MIN,
-  createRoomRequest,
-  type RoomRequest,
-  type RoomRequestError,
-} from "@/features/rooms/mock/requests";
+} from "@/features/rooms/request-rules";
 import type { Messages } from "@/lib/i18n/messages";
 import { useLocale, useMessages } from "@/lib/i18n/use-locale";
 
 // TODO-73: the form of "Cere sala". It only asks; the room is not reserved until the
-// faculty_admin approves (TODO-70). The rules are in create_room_request (TODO-69, for now
-// features/rooms/mock/requests.ts); the checks here only point at the field to fix.
+// faculty_admin approves (TODO-70). The rules are in create_room_request (TODO-69, numbers in
+// features/rooms/request-rules.ts); the checks here only point at the field to fix.
 
 const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -116,9 +118,13 @@ export function initialRequestValues(
   return { ...empty, date: from.date, start: from.time, end: to.time };
 }
 
-/** Where an error of create_room_request is shown: next to the times, the people, or on top. */
-export function errorPlace(error: RoomRequestError): "when" | "attendees" | "form" {
+/**
+ * Where an error of create_room_request is shown: next to the times, the people, the reason, or
+ * on top.
+ */
+export function errorPlace(error: RoomRequestError): "when" | "attendees" | "reason" | "form" {
   switch (error) {
+    case "invalid_time":
     case "too_soon":
     case "too_far":
     case "too_long":
@@ -126,8 +132,11 @@ export function errorPlace(error: RoomRequestError): "when" | "attendees" | "for
     case "room_has_class":
     case "room_taken":
       return "when";
+    case "invalid_attendees":
     case "over_capacity":
       return "attendees";
+    case "invalid_reason":
+      return "reason";
     default:
       return "form";
   }
@@ -147,6 +156,8 @@ export function requestErrorText(error: RoomRequestError, t: Messages): string {
       return errors.outside_hours(OPENS_AT, CLOSES_AT);
     case "too_many_pending":
       return errors.too_many_pending(MAX_PENDING);
+    case "invalid_reason":
+      return errors.invalid_reason(REASON_MIN, REASON_MAX);
     default:
       return errors[error];
   }
@@ -238,7 +249,8 @@ export function RoomRequestForm({
   const place = error ? errorPlace(error) : null;
   const whenInvalid = has("date") || has("endBeforeStart") || place === "when";
   const reasonLength = values.reason.trim().length;
-  const reasonInvalid = has("reasonShort") || Boolean(errors.reasonLong);
+  const reasonInvalid =
+    has("reasonShort") || Boolean(errors.reasonLong) || place === "reason";
 
   return (
     <form
@@ -356,7 +368,9 @@ export function RoomRequestForm({
             ? r.fields.reasonShort(REASON_MIN)
             : errors.reasonLong
               ? r.fields.reasonLong(REASON_MAX)
-              : r.reasonCount(reasonLength, REASON_MIN, REASON_MAX)}
+              : place === "reason" && error
+                ? requestErrorText(error, t)
+                : r.reasonCount(reasonLength, REASON_MIN, REASON_MAX)}
         </span>
       </label>
 

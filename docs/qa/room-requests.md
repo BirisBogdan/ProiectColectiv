@@ -4,7 +4,7 @@ Checklist manual pentru cererile de sală: studentul cere, administrația facult
 
 **Pregătire (cu datele demo, fără Supabase):** `git checkout main && git pull`, `pnpm install`, în `apps/web/.env.local` `ROOMS_DATA_SOURCE=demo` și `NEXT_PUBLIC_DORM_DATA_SOURCE=mock`, apoi `pnpm dev`. Codul de login e `123456`. Cererile stau în `localStorage`, deci studentul și adminul se testează **în aceeași fereastră**, pe rând: ieși din cont, intri cu celălalt.
 
-**Pregătire (cu Supabase local):** `pnpm dlx supabase db reset`, fără `NEXT_PUBLIC_DORM_DATA_SOURCE` în `.env.local`. Codul de login vine pe email, în Mailpit (<http://127.0.0.1:54324>). Punctele marcate **[Supabase]** au sens abia după ce paginile nu mai folosesc mock-ul (`features/rooms/request-source.ts` și `RoomRequestForm.tsx`).
+**Pregătire (cu Supabase local):** `pnpm dlx supabase db reset`, fără `NEXT_PUBLIC_DORM_DATA_SOURCE` în `.env.local`. Codul de login vine pe email, în Mailpit (<http://127.0.0.1:54324>). Paginile citesc din Supabase când `NEXT_PUBLIC_DORM_DATA_SOURCE` lipsește (`features/rooms/request-source.ts`), deci punctele marcate **[Supabase]** se pot rula.
 
 **Conturi:** student `demo.rezident1@stud.ubbcluj.ro`, alt student `demo.rezident2@stud.ubbcluj.ro`, admin FMI `secretariat.demo@ubbcluj.ro`.
 

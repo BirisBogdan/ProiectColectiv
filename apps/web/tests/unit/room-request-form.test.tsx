@@ -10,7 +10,7 @@ import {
   validateRoomRequest,
   type RoomRequestFormValues,
 } from "@/features/rooms/components/RoomRequestForm";
-import { ROOM_REQUEST_ERRORS } from "@/features/rooms/mock/requests";
+import { ROOM_REQUEST_ERRORS } from "@/features/rooms/request-source";
 import { messages } from "@/lib/i18n/messages";
 
 const valid: RoomRequestFormValues = {
@@ -86,7 +86,7 @@ describe("initialRequestValues (?start=&end= from the week view)", () => {
 });
 
 describe("the errors of create_room_request", () => {
-  it.each(ROOM_REQUEST_ERRORS)("%s has its own message in both languages", (error) => {
+  it.each([...ROOM_REQUEST_ERRORS, "failed" as const])("%s has its own message in both languages", (error) => {
     const ro = requestErrorText(error, messages.ro);
     const en = requestErrorText(error, messages.en);
     expect(ro).toBeTruthy();
@@ -114,7 +114,11 @@ describe("the errors of create_room_request", () => {
     expect(errorPlace("room_taken")).toBe("when");
     expect(errorPlace("too_soon")).toBe("when");
     expect(errorPlace("outside_hours")).toBe("when");
+    expect(errorPlace("invalid_time")).toBe("when");
     expect(errorPlace("over_capacity")).toBe("attendees");
+    expect(errorPlace("invalid_attendees")).toBe("attendees");
+    expect(errorPlace("invalid_reason")).toBe("reason");
+    expect(errorPlace("room_not_found")).toBe("form");
     expect(errorPlace("too_many_pending")).toBe("form");
     expect(errorPlace("failed")).toBe("form");
   });

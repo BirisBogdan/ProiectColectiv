@@ -24,6 +24,10 @@ import {
   type RoomRequest,
   type RoomRequestStatus,
 } from "@/features/rooms/mock/requests";
+import {
+  CANCEL_ROOM_REQUEST_ERRORS,
+  ROOM_REQUESTS_DEMO,
+} from "@/features/rooms/request-source";
 import { selectedRoomId } from "@/features/rooms/room-route";
 import { messages } from "@/lib/i18n/messages";
 import { stubBrowserStorage } from "./dorm-test-storage";
@@ -224,5 +228,36 @@ describe("the header badge, on the mock", () => {
     const [cancelled] = await getMyRoomRequests(NOW);
     expect(cancelled.status).toBe("cancelled");
     expect(unseenCount([cancelled])).toBe(0);
+  });
+});
+
+describe("the cancel errors of cancel_my_room_request", () => {
+  it.each([...CANCEL_ROOM_REQUEST_ERRORS, "failed" as const])(
+    "%s has its own message in both languages",
+    (error) => {
+      const ro = messages.ro.rooms.myRequests.cancelErrors[error];
+      const en = messages.en.rooms.myRequests.cancelErrors[error];
+      expect(ro).toBeTruthy();
+      expect(en).toBeTruthy();
+      expect(ro).not.toBe(en);
+    },
+  );
+});
+
+describe("request-source", () => {
+  it("uses the mock only when NEXT_PUBLIC_DORM_DATA_SOURCE=mock (the tests)", () => {
+    expect(ROOM_REQUESTS_DEMO).toBe(true);
+  });
+
+  it("uses Supabase when the variable is unset", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DORM_DATA_SOURCE", "");
+    vi.resetModules();
+    try {
+      const source = await import("@/features/rooms/request-source");
+      expect(source.ROOM_REQUESTS_DEMO).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });

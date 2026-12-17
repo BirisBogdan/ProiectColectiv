@@ -1,8 +1,9 @@
 // Mock of features/rooms/queries/requests.ts (TODO-69 for the student, TODO-70 for the admin, at
-// the end of the file) and of my_admin_faculties() (TODO-68), for TODO-73..75 until they exist:
-// the same function names and results, and the rules of create_room_request, so the pages
-// behave as they will on Supabase. State in localStorage, like the dorm mocks.
-// The types move to features/rooms/types.ts with TODO-69; this file goes away with it.
+// the end of the file) and of my_admin_faculties() (TODO-68): the same function names, results
+// and error codes, and the rules of create_room_request, so the pages behave as they do on
+// Supabase. State in localStorage, like the dorm mocks. Since the pages moved to Supabase it is
+// only used when NEXT_PUBLIC_DORM_DATA_SOURCE=mock: the unit and end-to-end tests, which run
+// without a database (../request-source.ts picks it).
 
 import { getSession } from "@/features/dorm/backend";
 import { DEMO_STAFF_ALLOWLIST, isStudentEmail } from "@/features/dorm/lib/auth";
@@ -10,83 +11,57 @@ import { addDays, bucharestDate, bucharestTime, bucharestToUtc } from "@/feature
 import { buildings } from "../data/buildings";
 import { rooms } from "../data/rooms";
 import { scheduleEntries } from "../data/schedule";
+import type {
+  AdminRoomRequest,
+  AdminRoomRequestFilter,
+  CancelRoomRequestError,
+  CreateRoomRequestInput,
+  DecideRoomRequestError,
+  RoomRequestError,
+  RoomRequestResult,
+} from "../queries/requests";
+import { DECISION_NOTE_MAX, DECISION_NOTE_MIN } from "../queries/requests";
+import {
+  CLOSES_AT,
+  MAX_AHEAD_MS,
+  MAX_DURATION_MS,
+  MAX_PENDING,
+  MIN_NOTICE_MS,
+  OPENS_AT,
+  REASON_MAX,
+  REASON_MIN,
+} from "../request-rules";
 import { entriesToday, teachingWeek } from "../server/calendar";
+import type { RoomRequest, RoomRequestStatus } from "../types";
 
-export type QueryResult<T, E extends string> = { ok: true; data: T } | { ok: false; error: E };
+export type {
+  AdminRoomRequest,
+  AdminRoomRequestFilter,
+  CancelRoomRequestError,
+  DecideRoomRequestError,
+  RoomRequest,
+  RoomRequestError,
+  RoomRequestStatus,
+};
+export {
+  CANCEL_ROOM_REQUEST_ERRORS,
+  DECISION_NOTE_MAX,
+  DECISION_NOTE_MIN,
+  ROOM_REQUEST_ERRORS,
+} from "../queries/requests";
+export {
+  CLOSES_AT,
+  MAX_AHEAD_MS,
+  MAX_DURATION_MS,
+  MAX_PENDING,
+  MIN_NOTICE_MS,
+  OPENS_AT,
+  REASON_MAX,
+  REASON_MIN,
+} from "../request-rules";
 
-// ---- Types (TODO-69 puts them in features/rooms/types.ts) ----
-
-/** `expired` is not stored: a `pending` request whose start has passed, computed when read. */
-export type RoomRequestStatus = "pending" | "approved" | "rejected" | "cancelled" | "expired";
-
-/** A row of my_room_requests(). */
-export interface RoomRequest {
-  id: string;
-  roomId: string;
-  roomCode: string;
-  /** Added by TODO-74, as in features/rooms/types.ts. */
-  buildingName: string;
-  facultyId: string;
-  startsAt: string;
-  endsAt: string;
-  attendees: number;
-  reason: string;
-  status: RoomRequestStatus;
-  /** The admin's note: always there on `rejected`, and on `cancelled` by the admin. */
-  decisionNote: string | null;
-  decidedAt: string | null;
-  /** When the student opened "Cererile mele" after the decision (TODO-74's badge). */
-  studentSeenAt: string | null;
-  createdAt: string;
-}
-
-export interface NewRoomRequest {
-  roomId: string;
-  /** ISO 8601 instants. */
-  startsAt: string;
-  endsAt: string;
-  attendees: number;
-  reason: string;
-}
-
-/** The refusals of create_room_request (TODO-69), one key each, so the form can explain them. */
-export const ROOM_REQUEST_ERRORS = [
-  "not_signed_in",
-  "not_student",
-  "invalid",
-  "too_soon",
-  "too_far",
-  "too_long",
-  "outside_hours",
-  "over_capacity",
-  "room_has_class",
-  "room_taken",
-  "too_many_pending",
-  "failed",
-] as const;
-export type RoomRequestError = (typeof ROOM_REQUEST_ERRORS)[number];
-
-export type CancelRoomRequestError = "not_found" | "not_allowed" | "failed";
-
-// ---- The rules: "demo, de confirmat cu decanatul" (TODO.md, etapa a 7-a) ----
-
-const HOUR_MS = 60 * 60_000;
-const DAY_MS = 24 * HOUR_MS;
-
-/** At least 24 hours before the start. */
-export const MIN_NOTICE_MS = DAY_MS;
-/** At most 30 days ahead. */
-export const MAX_AHEAD_MS = 30 * DAY_MS;
-/** At most 4 hours long. */
-export const MAX_DURATION_MS = 4 * HOUR_MS;
-/** Between 08:00 and 22:00, Romanian time. */
-export const OPENS_AT = "08:00";
-export const CLOSES_AT = "22:00";
-/** At most 3 requests waiting for an answer, per student. */
-export const MAX_PENDING = 3;
-/** The reason: 20 to 500 characters, like the room_requests.reason check. */
-export const REASON_MIN = 20;
-export const REASON_MAX = 500;
+export type QueryResult<T, E extends string> = RoomRequestResult<T, E>;
+export type NewRoomRequest = CreateRoomRequestInput;
 
 // ---- Demo state ----
 
@@ -195,22 +170,21 @@ export function checkRoomRequest(
 ): Exclude<RoomRequestError, "not_signed_in" | "failed"> | null {
   if (!isStudentEmail(email)) return "not_student";
 
+  // In the order of create_room_request.
   const room = rooms.find((candidate) => candidate.id === input.roomId);
+  if (!room) return "room_not_found";
+
+  const reason = input.reason.trim();
+  if (reason.length < REASON_MIN || reason.length > REASON_MAX) return "invalid_reason";
+
+  if (!Number.isInteger(input.attendees) || input.attendees < 1) return "invalid_attendees";
+
+  // An unchecked capacity (null, TODO-28) is never guessed: no limit until it is known.
+  if (room.capacity !== null && input.attendees > room.capacity) return "over_capacity";
+
   const start = new Date(input.startsAt).getTime();
   const end = new Date(input.endsAt).getTime();
-  const reason = input.reason.trim();
-  if (
-    !room ||
-    !Number.isFinite(start) ||
-    !Number.isFinite(end) ||
-    start >= end ||
-    !Number.isInteger(input.attendees) ||
-    input.attendees < 1 ||
-    reason.length < REASON_MIN ||
-    reason.length > REASON_MAX
-  ) {
-    return "invalid";
-  }
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) return "invalid_time";
 
   if (start - now.getTime() < MIN_NOTICE_MS) return "too_soon";
   if (start - now.getTime() > MAX_AHEAD_MS) return "too_far";
@@ -228,9 +202,6 @@ export function checkRoomRequest(
   ) {
     return "outside_hours";
   }
-
-  // An unchecked capacity (null, TODO-28) is never guessed: no limit until it is known.
-  if (room.capacity !== null && input.attendees > room.capacity) return "over_capacity";
 
   // A class on that day (with its odd/even weeks), in the demo timetable.
   const classes = entriesToday(room.id, scheduleEntries, startDate);
@@ -319,10 +290,11 @@ export async function cancelMyRoomRequest(
   const state = readState();
   const row = state.find((candidate) => candidate.id === id);
   if (!session || !row || row.email !== session.email) return { ok: false, error: "not_found" };
-  const status = effectiveStatus(row, now);
-  if ((status !== "pending" && status !== "approved") || new Date(row.startsAt) <= now) {
-    return { ok: false, error: "not_allowed" };
+  // Like cancel_my_room_request: the stored status first, then the start.
+  if (row.status !== "pending" && row.status !== "approved") {
+    return { ok: false, error: "invalid_status" };
   }
+  if (new Date(row.startsAt) <= now) return { ok: false, error: "already_started" };
   writeState(
     state.map((candidate) =>
       candidate.id === id ? { ...candidate, status: "cancelled" as const } : candidate,
@@ -377,46 +349,8 @@ export async function getMyAdminFaculties(): Promise<string[]> {
   return demoAdminFacultiesOf(getSession()?.email);
 }
 
-/** A row of admin_room_requests() (TODO-70). */
-export interface AdminRoomRequest extends Omit<RoomRequest, "studentSeenAt"> {
-  buildingId: string;
-  buildingName: string;
-  facultyId: string;
-  /** null = not checked yet (TODO-28): no "over capacity" warning then. */
-  capacity: number | null;
-  /** profiles.display_name, never the email. */
-  studentName: string;
-  /** Other `pending` requests on the same room that overlap this one. */
-  overlappingPending: number;
-  /** The room's timetable is not known on that day (holidays, exams): CLAUDE.md §6. */
-  scheduleUnknown: boolean;
-}
-
-export interface AdminRoomRequestFilter {
-  /** Only this status (`expired` included); null = all. */
-  status?: RoomRequestStatus | null;
-  /** Instants: requests that start at or after `from` and before `to`. */
-  from?: string | null;
-  to?: string | null;
-}
-
-export type DecideRoomRequestError =
-  | "not_signed_in"
-  | "not_faculty_admin"
-  | "not_found"
-  | "not_pending"
-  | "not_approved"
-  | "started"
-  | "note_required"
-  | "room_has_class"
-  | "room_taken"
-  | "failed";
-
 /** The note of the requests rejected because another one got the room (TODO-70). */
 export const AUTO_REJECT_NOTE = "Sala a fost aprobată pentru o altă cerere în acest interval.";
-/** reject and cancel_approved need a note of at least 5 characters (TODO-70). */
-export const DECISION_NOTE_MIN = 5;
-export const DECISION_NOTE_MAX = 500;
 
 function facultyOfRoom(roomId: string): string | null {
   const room = rooms.find((candidate) => candidate.id === roomId);

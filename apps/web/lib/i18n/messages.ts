@@ -89,7 +89,11 @@ const ro = {
       errors: {
         not_signed_in: "Intră în cont ca să trimiți cererea.",
         not_student: "Doar studenții pot cere o sală.",
-        invalid: "Cererea nu e completă. Verifică ziua, orele și motivul.",
+        room_not_found: "Sala nu mai există în aplicație. Întoarce-te la lista de săli.",
+        invalid_reason: (min: number, max: number) =>
+          `Motivul trebuie să aibă între ${min} și ${max} de caractere.`,
+        invalid_attendees: "Scrie câte persoane vin, cel puțin una.",
+        invalid_time: "Ora de sfârșit trebuie să fie după ora de început.",
         too_soon: (hours: number) => `Cererea se trimite cu cel puțin ${hours} de ore înainte.`,
         too_far: (days: number) => `Poți cere o sală cu cel mult ${days} de zile înainte.`,
         too_long: (hours: number) => `O cerere poate dura cel mult ${hours} ore.`,
@@ -138,7 +142,8 @@ const ro = {
       cancelled: "Cererea a fost anulată.",
       cancelErrors: {
         not_found: "Cererea nu mai există.",
-        not_allowed: "Cererea nu mai poate fi anulată.",
+        invalid_status: "Cererea nu mai poate fi anulată: a fost deja respinsă sau anulată.",
+        already_started: "Cererea nu mai poate fi anulată: intervalul a început deja.",
         failed: "Nu am putut anula cererea.",
       },
       unseen: (count: number) =>
@@ -905,7 +910,10 @@ const en: Messages = {
       errors: {
         not_signed_in: "Sign in to send the request.",
         not_student: "Only students can request a room.",
-        invalid: "The request is incomplete. Check the day, the times and the reason.",
+        room_not_found: "This room no longer exists in the app. Go back to the list of rooms.",
+        invalid_reason: (min, max) => `The reason must have between ${min} and ${max} characters.`,
+        invalid_attendees: "Enter how many people are coming, at least one.",
+        invalid_time: "The end time must be after the start time.",
         too_soon: (hours) => `Requests must be sent at least ${hours} hours ahead.`,
         too_far: (days) => `You can request a room at most ${days} days ahead.`,
         too_long: (hours) => `A request can last at most ${hours} hours.`,
@@ -953,7 +961,8 @@ const en: Messages = {
       cancelled: "The request was cancelled.",
       cancelErrors: {
         not_found: "The request no longer exists.",
-        not_allowed: "The request can no longer be cancelled.",
+        invalid_status: "The request can no longer be cancelled: it was already rejected or cancelled.",
+        already_started: "The request can no longer be cancelled: its time has already started.",
         failed: "We could not cancel the request.",
       },
       unseen: (count) => (count === 1 ? "1 request with a new answer" : `${count} requests with a new answer`),
